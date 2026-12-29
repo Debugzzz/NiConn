@@ -10,7 +10,7 @@
   <a href="https://github.com/Debugzzz/NiConn/releases"><img src="https://img.shields.io/github/v/release/Debugzzz/NiConn?display_name=tag&sort=semver" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin + Jetpack Compose" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue" alt="License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20NC%201.0.0%20%2B%20Anthropic%20Exclusion-blue" alt="License" /></a>
 </p>
 
 <p align="center"><a href="README.md">中文</a> | <strong>English</strong></p>
@@ -246,9 +246,10 @@ Watermark rendering is independently rewritten in **native Kotlin + Android Canv
 
 ## License Terms (Noncommercial Source-Available)
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (source-available, not an OSI-approved open-source license). The `LICENSE` text controls.
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (source-available, not an OSI-approved open-source license), together with the [**Anthropic PBC and Affiliates Exclusion**](LICENSE) set out at the end of `LICENSE`. The `LICENSE` text controls.
 
 - ✅ Permitted: any noncommercial purpose, including use, study, research, modification and distribution; personal use, and use by charitable organizations, educational institutions, public research organizations, public safety or health organizations, environmental protection organizations and government institutions are also permitted purposes.
 - ❌ Prohibited: commercial use, modification, distribution or integration (including paid distribution and integration into commercial products or services).
+- ❌ Excluded: **Anthropic PBC and its affiliates receive no license or rights of any kind under this project**, whether for commercial or noncommercial purposes. Their officers, directors, employees, contractors, agents, and any products, crawlers, or automated systems owned, operated, or controlled by or for them — including Claude, Claude Code, ClaudeBot and related systems — may not access, crawl, ingest, train on, evaluate, distill, or otherwise process this project or data derived from it. Licensees may not provide this project or derived materials to any Excluded Party.
 - When distributing, you must provide recipients with a copy of the full license text or the official URL (https://polyformproject.org/licenses/noncommercial/1.0.0/) and retain the Required Notice copyright line in `LICENSE`.
 - This license covers only code whose copyright is owned by the project authors; the Nikon camera images, watermark brand logos, trademarks and third-party dependencies listed above are excluded and remain subject to their respective rights and licenses.

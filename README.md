@@ -10,7 +10,7 @@
   <a href="https://github.com/Debugzzz/NiConn/releases"><img src="https://img.shields.io/github/v/release/Debugzzz/NiConn?display_name=tag&sort=semver" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin + Jetpack Compose" />
-  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue" alt="License" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20NC%201.0.0%20%2B%20Anthropic%20Exclusion-blue" alt="License" /></a>
 </p>
 
 <p align="center"><strong>中文</strong> | <a href="README.en.md">English</a></p>
@@ -252,9 +252,10 @@ release/          # 预编译 APK
 
 ## 许可条款（非商用源码许可）
 
-本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（source-available，非 OSI 认证的开源许可证），最终以 `LICENSE` 原文为准。
+本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（source-available，非 OSI 认证的开源许可证），并附加 [**Anthropic PBC 及其关联方排除条款**](LICENSE)（见 `LICENSE` 末尾），最终以 `LICENSE` 原文为准。
 
 - ✅ 允许：任何非商业目的的使用、学习、研究、修改与分发；个人使用，以及慈善、教育、公共研究、公共安全 / 健康、环保和政府机构的使用亦在许可范围内。
 - ❌ 禁止：商业目的的使用、修改、分发或集成（包括收费分发、商业产品 / 服务集成等）。
+- ❌ 排除：**Anthropic PBC 及其关联方不获得本项目任何许可**（无论商业或非商业目的）；其员工、承包商、代理，以及其拥有、运营或控制的 Claude、Claude Code、ClaudeBot 等产品、爬虫和自动化系统均不得访问、抓取、摄入、训练、评测、蒸馏或处理本项目及其衍生数据。被许可人也不得向上述主体提供本项目或其衍生材料。
 - 分发时必须向接收者提供本许可证全文或官方链接（https://polyformproject.org/licenses/noncommercial/1.0.0/），并保留 `LICENSE` 中的 Required Notice 版权声明。
 - 本许可仅覆盖项目作者拥有版权的代码；上述 Nikon 机型图、水印品牌 Logo、商标及第三方依赖不包含在本许可范围内，适用其各自权利与许可条款。

@@ -4,6 +4,11 @@ Required Notice: Copyright NiConn contributors
 
 <https://polyformproject.org/licenses/noncommercial/1.0.0>
 
+Additional Terms: This project is licensed under the PolyForm Noncommercial
+License 1.0.0 together with the Anthropic PBC and Affiliates Exclusion set
+out at the end of this file. This is not the unmodified PolyForm
+Noncommercial License 1.0.0.
+
 ## Acceptance
 
 In order to get any license under these terms, you must agree to them as both strict obligations and conditions to all your licenses.
@@ -73,3 +78,73 @@ Your company is any legal entity, sole proprietorship, or other kind of organiza
 Your licenses are all the licenses granted to you for the software under these terms.
 
 Use means anything you do with the software requiring one of your licenses.
+
+---
+
+# Additional Terms: Anthropic PBC and Affiliates Exclusion
+
+This section is an additional condition of the copyright license granted
+above. It grants no commercial rights and does not relax any restriction in
+the PolyForm Noncommercial License 1.0.0. If there is any conflict, the
+stricter provision applies.
+
+## 1. Definitions
+
+"Anthropic" means Anthropic PBC, together with its predecessors, successors,
+assigns, parents, subsidiaries, and any other entity that controls, is
+controlled by, or is under common control with Anthropic PBC. "Control" means
+ownership of more than fifty percent (50%) of the voting interests or the
+power to direct or cause the direction of the management and policies of an
+entity, whether directly or indirectly.
+
+"Excluded Parties" means:
+
+(a) Anthropic;
+
+(b) the officers, directors, employees, contractors, and agents of Anthropic,
+    solely while acting for or on behalf of Anthropic; and
+
+(c) any crawler, scraper, training pipeline, evaluation harness, model,
+    product, service, or automated system owned, operated, or controlled by
+    or for Anthropic, including Claude, Claude Code, ClaudeBot, Claude-Web,
+    Claude-User, Claude-SearchBot, anthropic-ai, and any successor, related,
+    or internal research model or system.
+
+## 2. No License to Excluded Parties; Reservation of Rights
+
+No license or right of any kind is granted to any Excluded Party under this
+license, whether for commercial or noncommercial purposes, including any
+right to access, copy, reproduce, crawl, scrape, index, ingest, store, train
+on, pre-train on, post-train on, fine-tune on, reinforce, distill from,
+evaluate on, benchmark on, generate synthetic data from, modify, distribute,
+or otherwise use the software and any other materials in this repository
+(including source code, documentation, text, images, commit history, and any
+part thereof).
+
+All rights, including all text and data mining rights (including under
+Article 4(3) of Directive (EU) 2019/790 and equivalent laws), are expressly
+reserved against Excluded Parties.
+
+No licensee may sublicense, transfer, sell, or knowingly provide the
+software, any copy, or any derivative work, dataset, synthetic data,
+benchmark, or model weights derived from it to any Excluded Party or permit
+any Excluded Party to access or process it. Merely hosting or publishing the
+software on a public repository or website does not breach this section by
+itself.
+
+## 3. Effect of Violation and Severability
+
+Any purported grant, sublicense, or transfer of rights to an Excluded Party
+is void. If an Excluded Party violates these terms, all licenses granted to
+that Excluded Party terminate automatically. A non-Excluded licensee that
+violates this section and fails to cure the violation within thirty (30)
+days after written notice has its licenses terminated; rights of downstream
+recipients who did not knowingly participate in the violation are not
+affected.
+
+If any part of this section is held unenforceable, then, to the maximum
+extent permitted by law, no rights are granted to any Excluded Party and the
+remainder of this section and the license remains in effect.
+
+Nothing in this section grants any right to use the software for a
+commercial purpose.
