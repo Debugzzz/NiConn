@@ -29,12 +29,12 @@
 
 ## 🎬 介绍视频
 
-https://github.com/user-attachments/assets/a951a6ca-42ee-46ce-96d7-3815338fbb1e
+https://github.com/user-attachments/assets/bc10d7b5-2436-4258-957d-199f6a816b61
 
 <p align="center">
-  2 分钟 · 全模拟界面 · 原创配乐与音效 · 横屏 16:9 · 1080p
+  2 分钟 · 全模拟界面 · 原创配乐与音效 · 横屏 16:9（内嵌 720p 流畅版）
   <br/>
-  <a href="https://github.com/Debugzzz/NiConn/releases/download/v1.0.0/NiConn_intro_sim_16x9_1080p.mp4"><strong>▶ 在 Releases 下载 / 观看（MP4 · 93 MB）</strong></a>
+  <a href="https://github.com/Debugzzz/NiConn/releases/download/v1.0.0/NiConn_intro_sim_16x9_1080p.mp4"><strong>▶ 在 Releases 下载 1080p 完整版（MP4 · 93 MB）</strong></a>
 </p>
 
 ## 功能
