@@ -216,6 +216,11 @@ release/          # Prebuilt APKs
 - During camera built-in interval shooting, some camera menus and parameters are locked by the camera firmware.
 - The screen-off guard uses a `specialUse` foreground service; declare its purpose in Play Console if publishing to an app store.
 
+## Asset Sources
+
+- **Camera images**: `app/src/main/res/drawable-nodpi/camera_nikon_*_front.webp` (Z9 / Z8 / Zf / Z6III / Z5II / Z5IIC / Z50II / Z70 / ZR) and the lineup `docs/expeed7-camera-lineup.jpg` come from the `product_01_01.jpg` product images on Nikon's official product pages for each model, processed by removing the white background, cropping and compressing to transparent WebP. Copyright in these images belongs to Nikon Corporation; they are shown only to identify the corresponding camera models and do not imply authorization or endorsement by Nikon.
+- **Photo watermark**: the classic and artistic layouts are inspired by [photix-mark-web](https://github.com/LeoonLiang/photix-mark-web) by [@LeoonLiang](https://github.com/LeoonLiang) (MIT License); the brand logos used by the watermark come from that repository's `public/logos/` (e.g. `nikon.png`). Copyright and trademark rights in those logos belong to their respective owners, and they are used only to add brand marks based on photo EXIF brand information.
+
 ## Acknowledgements
 
 The **photo watermark** feature is inspired by the open-source project [**photix-mark-web**](https://github.com/LeoonLiang/photix-mark-web) by [@LeoonLiang](https://github.com/LeoonLiang) (MIT License):
@@ -234,14 +239,16 @@ Watermark rendering is independently rewritten in **native Kotlin + Android Canv
 
 ## Legal & Compliance
 
-- This is an independent third-party compatibility tool. It is not affiliated with, partnered with, authorized by or endorsed by Nikon Corporation, and contains no code or binaries from Nikon software (SnapBridge / WTU etc.).
-- "Nikon" and "SnapBridge" are trademarks used only for compatibility descriptions.
-- Nikon official product images used on the connection page remain the property of Nikon Corporation and are shown only to identify the corresponding camera models.
+- This is an independent third-party compatibility tool. It is not affiliated with, partnered with, authorized by or endorsed by Nikon Corporation, and contains no source code or binaries from Nikon software (SnapBridge / WTU etc.).
+- "Nikon" and "SnapBridge" and other names and trademarks belong to their respective owners. They are used only as necessary to describe device compatibility and identify camera models, and do not imply any official endorsement or authorization.
+- The nine camera front images on the connection page, the lineup image and the camera images shown in the documentation come from Nikon's official product pages (see [Asset Sources](#asset-sources)). Copyright belongs to Nikon Corporation; they are shown only to identify the corresponding camera models, and will be removed if the rights holder objects.
+- The brand logos used by the photo watermark come from the `public/logos/` directory of the photix-mark-web repository and are used only to add the corresponding brand marks based on photo EXIF brand information. Copyright and trademark rights belong to their respective owners (see [Asset Sources](#asset-sources)).
 
-## License
+## License Terms (Noncommercial Source-Available)
 
-Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (source-available, not an OSI-approved open-source license). The `LICENSE` text controls.
 
-- ✅ Permitted: study, research, modification, secondary development and noncommercial distribution
-- ❌ Prohibited: any commercial use (paid distribution, commercial products / service integration, etc.)
-- This license notice and copyright notice must be retained when distributing
+- ✅ Permitted: any noncommercial purpose, including use, study, research, modification and distribution; personal use, and use by charitable organizations, educational institutions, public research organizations, public safety or health organizations, environmental protection organizations and government institutions are also permitted purposes.
+- ❌ Prohibited: commercial use, modification, distribution or integration (including paid distribution and integration into commercial products or services).
+- When distributing, you must provide recipients with a copy of the full license text or the official URL (https://polyformproject.org/licenses/noncommercial/1.0.0/) and retain the Required Notice copyright line in `LICENSE`.
+- This license covers only code whose copyright is owned by the project authors; the Nikon camera images, watermark brand logos, trademarks and third-party dependencies listed above are excluded and remain subject to their respective rights and licenses.

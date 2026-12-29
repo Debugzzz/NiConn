@@ -222,6 +222,11 @@ release/          # 预编译 APK
 - 相机内置间隔拍摄进行中，部分相机菜单与参数设置会被相机禁止，这是相机固件行为。
 - 使用 `specialUse` 类型前台服务（熄屏守护）；如需上架应用商店，需在 Play Console 声明用途。
 
+## 素材来源
+
+- **机型图片**：`app/src/main/res/drawable-nodpi/camera_nikon_*_front.webp`（Z9 / Z8 / Zf / Z6III / Z5II / Z5IIC / Z50II / Z70 / ZR）及合图 `docs/expeed7-camera-lineup.jpg` 来自 Nikon 官网各机型产品页 `product_01_01.jpg`，经去白底、裁切和透明 WebP 压缩处理；图片版权归 Nikon Corporation 所有，仅用于对应相机型号的识别展示，不代表 Nikon 的授权或认可。
+- **照片水印**：经典版式与艺术版式参考 [photix-mark-web](https://github.com/LeoonLiang/photix-mark-web)（作者 [@LeoonLiang](https://github.com/LeoonLiang)，MIT License）；水印使用的品牌 Logo 取自该仓库 `public/logos/`（如 `nikon.png`），相关版权与商标归各自权利人所有，仅用于根据照片 EXIF 品牌信息添加品牌标识。
+
 ## 致谢
 
 本项目的**照片水印**功能在设计上借鉴了开源项目 [**photix-mark-web**](https://github.com/LeoonLiang/photix-mark-web)（作者 [@LeoonLiang](https://github.com/LeoonLiang)，MIT License）：
@@ -240,14 +245,16 @@ release/          # 预编译 APK
 
 ## 法律与合规声明
 
-- 本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属、合作、授权或认可关系，不包含尼康官方软件（SnapBridge / WTU 等）的任何代码或二进制文件。
-- 「Nikon」「SnapBridge」等商标仅用于兼容性描述。
-- 连接页机型主视觉使用的 Nikon 官方产品图版权归 Nikon Corporation 所有，仅用于对应相机型号的识别展示。
+- 本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属、合作、授权或认可关系，不包含尼康官方软件（SnapBridge / WTU 等）的任何源代码或二进制文件。
+- 「Nikon」「SnapBridge」等名称及商标归其权利人所有，本项目仅在说明设备兼容性与识别相机型号的必要范围内使用，不表示任何官方认可或授权。
+- 连接页 9 款机型正面图、九机型合图及文档中展示的机型图片均来自 Nikon 官方产品页（详见[素材来源](#素材来源)），版权归 Nikon Corporation 所有，仅用于对应相机型号的识别展示；如权利人提出异议，将及时移除相关内容。
+- 照片水印的品牌 Logo 取自 photix-mark-web 仓库 `public/logos/`，仅用于根据照片 EXIF 品牌信息添加对应品牌标识，相关版权与商标归各自权利人所有（详见[素材来源](#素材来源)）。
 
-## 开源许可
+## 许可条款（非商用源码许可）
 
-本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)。
+本项目采用 [PolyForm Noncommercial License 1.0.0](LICENSE)（source-available，非 OSI 认证的开源许可证），最终以 `LICENSE` 原文为准。
 
-- ✅ 允许：学习、研究、二次开发、修改，以及非商业目的的分发
-- ❌ 严禁：任何形式的商业使用（包括收费分发、商业产品 / 服务集成等）
-- 分发时必须保留本许可声明与版权声明
+- ✅ 允许：任何非商业目的的使用、学习、研究、修改与分发；个人使用，以及慈善、教育、公共研究、公共安全 / 健康、环保和政府机构的使用亦在许可范围内。
+- ❌ 禁止：商业目的的使用、修改、分发或集成（包括收费分发、商业产品 / 服务集成等）。
+- 分发时必须向接收者提供本许可证全文或官方链接（https://polyformproject.org/licenses/noncommercial/1.0.0/），并保留 `LICENSE` 中的 Required Notice 版权声明。
+- 本许可仅覆盖项目作者拥有版权的代码；上述 Nikon 机型图、水印品牌 Logo、商标及第三方依赖不包含在本许可范围内，适用其各自权利与许可条款。
