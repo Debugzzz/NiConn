@@ -4,11 +4,14 @@ import android.content.Context
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-/** 取景轮询档位：省电(约5fps) / 均衡(约10fps) / 流畅(最高速率)。 */
+/**
+ * 取景轮询档位：省电(约5fps) / 均衡(约12fps) / 流畅(最高约60fps，实际受相机响应与无线链路限制)。
+ * intervalMs 是两帧起始的最小周期，通信耗时计入其中，不再在取帧后固定叠加等待。
+ */
 enum class FrameRateMode(@androidx.annotation.StringRes val labelRes: Int, val intervalMs: Long) {
     POWER(com.niconn.app.R.string.framerate_power, 200),
     BALANCED(com.niconn.app.R.string.framerate_balanced, 80),
-    SMOOTH(com.niconn.app.R.string.framerate_smooth, 33),
+    SMOOTH(com.niconn.app.R.string.framerate_smooth, 16),
 }
 
 /** 外观主题：跟随系统 / 浅色 / 深色（默认深色，保持 Matte Graphite 原貌）。 */

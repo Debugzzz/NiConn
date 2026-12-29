@@ -76,8 +76,12 @@ import com.niconn.interval.IntervalShootingHeroArt
 import com.niconn.interval.IntervalShootingRunningScreen
 import com.niconn.interval.IntervalShootingSetupScreen
 import com.niconn.interval.IntervalShootingViewModel
+import com.niconn.tools.bulb.BulbTimerScreen
+import com.niconn.tools.bulb.BulbTimerViewModel
 import com.niconn.tools.dof.DepthOfFieldScreen
 import com.niconn.tools.fov.FieldOfViewScreen
+import com.niconn.tools.level.LevelScreen
+import com.niconn.tools.level.LevelViewModel
 import com.niconn.tools.nd.NdLongExposureScreen
 import com.niconn.tools.storage.StorageEstimatorScreen
 
@@ -89,6 +93,8 @@ private enum class ToolsRoute {
     DOF,
     FOV,
     STORAGE,
+    BULB,
+    LEVEL,
 }
 
 /**
@@ -110,6 +116,15 @@ fun ToolsScreen(
             getSession = { connectionViewModel.liveSession },
             getDetails = { (connectionViewModel.state.value as? ConnectionState.Session)?.details },
         )
+    }
+    val bulbTimerViewModel: BulbTimerViewModel = viewModel {
+        BulbTimerViewModel(
+            appContext = appContext,
+            getSession = { connectionViewModel.liveSession },
+        )
+    }
+    val levelViewModel: LevelViewModel = viewModel {
+        LevelViewModel(getSession = { connectionViewModel.liveSession })
     }
     val connectionState by connectionViewModel.state.collectAsState()
     val connected = connectionState is ConnectionState.Session
@@ -240,6 +255,14 @@ fun ToolsScreen(
                     cameraDetails = if (connected) details else null,
                     onBack = { navigate(ToolsRoute.HUB) },
                 )
+                ToolsRoute.BULB -> BulbTimerScreen(
+                    viewModel = bulbTimerViewModel,
+                    onBack = { navigate(ToolsRoute.HUB) },
+                )
+                ToolsRoute.LEVEL -> LevelScreen(
+                    viewModel = levelViewModel,
+                    onBack = { navigate(ToolsRoute.HUB) },
+                )
             }
         }
     }
@@ -303,13 +326,8 @@ private fun ToolsHubScreen(
     onOpenTool: (ToolsRoute) -> Unit,
     onGoConnect: () -> Unit,
 ) {
-    val context = LocalContext.current
     val cameraName = shortCameraName(details?.model)
     val eyebrow = "TOOLBOX  /  ${cameraName?.uppercase() ?: "NIKON"}"
-    val plannedLabel = stringResource(R.string.tools_planned)
-    val plannedToast = { title: String ->
-        Toast.makeText(context, context.getString(R.string.tools_planned_toast, title), Toast.LENGTH_SHORT).show()
-    }
 
     Column(
         Modifier
@@ -447,8 +465,6 @@ private fun ToolsHubScreen(
                 ToolGridCard(
                     title = stringResource(R.string.tool_nd_title),
                     desc = stringResource(R.string.tool_nd_sub),
-                    planned = false,
-                    plannedLabel = plannedLabel,
                     onClick = { onOpenTool(ToolsRoute.ND) },
                     modifier = Modifier.weight(1f),
                 ) {
@@ -463,8 +479,6 @@ private fun ToolsHubScreen(
                 ToolGridCard(
                     title = stringResource(R.string.tool_dof_title),
                     desc = stringResource(R.string.tool_dof_sub),
-                    planned = false,
-                    plannedLabel = plannedLabel,
                     onClick = { onOpenTool(ToolsRoute.DOF) },
                     modifier = Modifier.weight(1f),
                 ) {
@@ -480,8 +494,6 @@ private fun ToolsHubScreen(
                 ToolGridCard(
                     title = stringResource(R.string.tool_fov_title),
                     desc = stringResource(R.string.tool_fov_sub),
-                    planned = false,
-                    plannedLabel = plannedLabel,
                     onClick = { onOpenTool(ToolsRoute.FOV) },
                     modifier = Modifier.weight(1f),
                 ) {
@@ -496,8 +508,6 @@ private fun ToolsHubScreen(
                 ToolGridCard(
                     title = stringResource(R.string.tool_storage_title),
                     desc = stringResource(R.string.tool_storage_sub),
-                    planned = false,
-                    plannedLabel = plannedLabel,
                     onClick = { onOpenTool(ToolsRoute.STORAGE) },
                     modifier = Modifier.weight(1f),
                 ) {
@@ -511,16 +521,15 @@ private fun ToolsHubScreen(
             }
         }
 
-        ToolsSectionHeader(stringResource(R.string.tools_section_aid), plannedLabel)
+        ToolsSectionHeader(stringResource(R.string.tools_section_aid))
         Column(
             modifier = Modifier.padding(horizontal = 18.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
-            PlannedToolRow(
+            ToolRow(
                 title = stringResource(R.string.tool_bulb_title),
                 desc = stringResource(R.string.tool_bulb_sub),
-                plannedLabel = plannedLabel,
-                onClick = { plannedToast(context.getString(R.string.tool_bulb_title)) },
+                onClick = { onOpenTool(ToolsRoute.BULB) },
             ) {
                 Icon(
                     Icons.Outlined.Timer,
@@ -529,11 +538,10 @@ private fun ToolsHubScreen(
                     modifier = Modifier.size(20.dp),
                 )
             }
-            PlannedToolRow(
+            ToolRow(
                 title = stringResource(R.string.tool_level_title),
                 desc = stringResource(R.string.tool_level_sub),
-                plannedLabel = plannedLabel,
-                onClick = { plannedToast(context.getString(R.string.tool_level_title)) },
+                onClick = { onOpenTool(ToolsRoute.LEVEL) },
             ) {
                 LevelGlyph(color = Graphite.accentText, modifier = Modifier.size(20.dp))
             }
@@ -571,8 +579,6 @@ private fun ToolsSectionHeader(title: String, trailing: String? = null) {
 private fun ToolGridCard(
     title: String,
     desc: String,
-    planned: Boolean,
-    plannedLabel: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     icon: @Composable () -> Unit,
@@ -604,23 +610,19 @@ private fun ToolGridCard(
                     contentAlignment = Alignment.Center,
                 ) { icon() }
                 Spacer(Modifier.weight(1f))
-                if (planned) {
-                    PlannedBadge(plannedLabel)
-                } else {
-                    Box(
-                        Modifier
-                            .size(24.dp)
-                            .clip(CircleShape)
-                            .background(Graphite.accent.copy(alpha = 0.12f)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.ChevronRight,
-                            contentDescription = null,
-                            tint = Graphite.accentText,
-                            modifier = Modifier.size(17.dp),
-                        )
-                    }
+                Box(
+                    Modifier
+                        .size(24.dp)
+                        .clip(CircleShape)
+                        .background(Graphite.accent.copy(alpha = 0.12f)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ChevronRight,
+                        contentDescription = null,
+                        tint = Graphite.accentText,
+                        modifier = Modifier.size(17.dp),
+                    )
                 }
             }
             Spacer(Modifier.height(6.dp))
@@ -646,10 +648,9 @@ private fun ToolGridCard(
 }
 
 @Composable
-private fun PlannedToolRow(
+private fun ToolRow(
     title: String,
     desc: String,
-    plannedLabel: String,
     onClick: () -> Unit,
     icon: @Composable () -> Unit,
 ) {
@@ -696,25 +697,20 @@ private fun PlannedToolRow(
             )
         }
         Spacer(Modifier.width(8.dp))
-        PlannedBadge(plannedLabel)
-    }
-}
-
-@Composable
-private fun PlannedBadge(text: String) {
-    Box(
-        Modifier
-            .clip(RoundedCornerShape(50))
-            .background(Graphite.surfaceHigh)
-            .padding(horizontal = 7.dp, vertical = 3.dp),
-    ) {
-        Text(
-            text = text,
-            color = Graphite.muted,
-            fontSize = 9.sp,
-            fontWeight = FontWeight.Medium,
-            maxLines = 1,
-        )
+        Box(
+            Modifier
+                .size(24.dp)
+                .clip(CircleShape)
+                .background(Graphite.accent.copy(alpha = 0.12f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = Graphite.accentText,
+                modifier = Modifier.size(17.dp),
+            )
+        }
     }
 }
 

@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Level -->
+    <string name="level_back">Back</string>
+    <string name="level_breadcrumb">TOOLS  /  LEVEL</string>
+    <string name="level_title">Level</string>
+    <string name="level_status_connected">Camera connected</string>
+    <string name="level_status_disconnected">Not connected</string>
+    <string name="level_value_placeholder">--</string>
+
+    <string name="level_roll_label">Roll</string>
+    <string name="level_roll_subtitle">Camera tilt around the lens axis</string>
+    <string name="level_roll_hint">0° level · 90° portrait</string>
+    <string name="level_pitch_label">Pitch</string>
+    <string name="level_pitch_subtitle">Tilt up / down</string>
+    <string name="level_yaw_label">Portrait Yaw</string>
+    <string name="level_yaw_subtitle">Level reference for portrait grip (grip side up or down)</string>
+
+    <string name="level_status_no_data">No data</string>
+    <string name="level_status_level">Level</string>
+    <string name="level_status_vertical">Vertical</string>
+    <string name="level_status_tilt_left">Tilted left</string>
+    <string name="level_status_tilt_right">Tilted right</string>
+    <string name="level_status_pitch_up">Tilted up</string>
+    <string name="level_status_pitch_down">Tilted down</string>
+    <string name="level_status_offset">Off level</string>
+
+    <string name="level_pitch_scale_down">Down</string>
+    <string name="level_pitch_scale_zero">0°</string>
+    <string name="level_pitch_scale_up">Up</string>
+    <string name="level_yaw_scale_left">-30°</string>
+    <string name="level_yaw_scale_center">0°</string>
+    <string name="level_yaw_scale_right">+30°</string>
+
+    <string name="level_summary_title">Sensor readings</string>
+    <string name="level_summary_roll">Roll</string>
+    <string name="level_summary_pitch">Pitch</string>
+    <string name="level_summary_yaw">Portrait Yaw</string>
+
+    <string name="level_disconnected_title">Camera not connected</string>
+    <string name="level_disconnected_hint">Connect a camera to view its level sensor data</string>
+    <string name="level_unavailable_title">Level data unavailable</string>
+    <string name="level_unavailable_hint">This camera did not return roll, pitch, or portrait yaw angles. Make sure it supports the level sensor.</string>
+
+    <string name="level_gauge_description">Roll level gauge</string>
+    <string name="level_pitch_gauge_description">Pitch scale</string>
+    <string name="level_yaw_gauge_description">Portrait yaw scale</string>
+
+    <string name="level_footer_note">Level data is polled live from the camera sensor (not pushed).</string>
+</resources>

@@ -11,6 +11,7 @@ object DevicePropValueCodec {
     const val TYPE_UINT8 = 0x0002
     const val TYPE_INT16 = 0x0003
     const val TYPE_UINT16 = 0x0004
+    const val TYPE_INT32 = 0x0005
     const val TYPE_UINT32 = 0x0006
 
     fun decodeUInt8(data: ByteArray): Int {
@@ -33,6 +34,15 @@ object DevicePropValueCodec {
         var v = 0L
         for (i in 0 until 4) v = v or ((data[i].toLong() and 0xFF) shl (8 * i))
         return v
+    }
+
+    /**
+     * 有符号 INT32（小端），如角度属性 0xD067/0xD07D/0xD07E。
+     * 注意 0xFFFFFFFF 在 INT32 下返回 -1，调用方需另行判无效值。
+     */
+    fun decodeInt32(data: ByteArray): Int {
+        require(data.size >= 4) { "int32 prop value too short" }
+        return ByteBuffer.wrap(data, 0, 4).order(ByteOrder.LITTLE_ENDIAN).int
     }
 
     fun encode(type: Int, value: Long): ByteArray {

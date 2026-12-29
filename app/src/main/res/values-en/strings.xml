@@ -51,7 +51,7 @@
     <string name="settings_title">Settings</string>
     <string name="settings_liveview">Live View</string>
     <string name="settings_frame_rate">Frame Rate</string>
-    <string name="settings_frame_rate_hint">Power saver ~5fps · Balanced ~10fps · Smooth polls at maximum rate</string>
+    <string name="settings_frame_rate_hint">Power saver ~5fps · Balanced ~12fps · Smooth up to ~60fps (limited by camera and Wi-Fi)</string>
     <string name="framerate_power">Power Saver</string>
     <string name="framerate_balanced">Balanced</string>
     <string name="framerate_smooth">Smooth</string>
@@ -215,7 +215,7 @@
     <string name="tool_storage_title">Storage &amp; Battery</string>
     <string name="tool_storage_sub">Estimate shots by format</string>
     <string name="tool_bulb_title">Bulb / Long Exposure</string>
-    <string name="tool_bulb_sub">Countdown reminder for long exposures</string>
+    <string name="tool_bulb_sub">Camera shutter readout, countdown &amp; bulb control</string>
     <string name="tool_level_title">Level</string>
-    <string name="tool_level_sub">Phone tilt &amp; level reference</string>
+    <string name="tool_level_sub">Camera roll, pitch &amp; portrait reference</string>
 </resources>

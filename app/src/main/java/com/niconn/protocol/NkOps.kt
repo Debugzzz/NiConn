@@ -27,11 +27,14 @@ object NkOps {
     const val AfDrive = 0x90C1
     const val ChangeAfArea = 0x9205
     const val InitiateCaptureRecInMedia = 0x9207
+    const val TerminateCapture = 0x920C
     const val StartLiveView = 0x9201
     const val EndLiveView = 0x9202
     const val GetLiveViewImageEx = 0x9428
     const val GetEventEx = 0x941C
     const val GetDevicePropValueEx = 0x943B
+    const val RegisterDevicePropGroup = 0x943D
+    const val GetDevicePropValueList = 0x943F
     const val InitiateOpenCaptureV = 0x9445
     const val TerminateOpenCaptureV = 0x9446
     const val GetOpenCaptureInfo = 0x9447
@@ -52,6 +55,8 @@ object NkOps {
     const val CAPTURE_ALREADY_TERMINATED = 0x2018
     const val DEVICE_BUSY = 0x2019
     const val OUT_OF_FOCUS = 0xA002
+    const val BULB_RELEASE_BUSY = 0xA200
+    const val SILENT_RELEASE_BUSY = 0xA201
     const val NOT_LIVE_VIEW = 0xA00B
     const val NO_FULLHD_PRESENT = 0xA00F
 }

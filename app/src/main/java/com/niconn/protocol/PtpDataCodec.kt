@@ -303,6 +303,47 @@ object PtpDataCodec {
     /** 仅取枚举值列表（保留旧接口）。 */
     fun parsePropDescEnums(data: ByteArray): List<Long> = parsePropDesc(data)?.values ?: emptyList()
 
+    /**
+     * 解析 GetDevicePropValueList (0x943F) 的 DevicePropValue List 数据集：
+     * NumberOfElements(4 LE) + N × [DevicePropCode(4 LE) + DataType(2 LE) + DevicePropValue(DTS)]。
+     * 支持常见整数类型 0x0001..0x0008；遇到未知类型/截断返回 null。
+     * 返回值按属性码映射；有符号类型返回符号扩展后的值，UINT32 返回无符号值。
+     */
+    fun parsePropValueList(data: ByteArray): Map<Int, Long>? {
+        if (data.size < 4) return null
+        val count = littleEndianUInt(data, 0)
+        if (count < 0 || count > 10_000L) return null
+        var offset = 4
+        val result = LinkedHashMap<Int, Long>()
+        repeat(count.toInt()) {
+            if (offset + 6 > data.size) return null
+            val code = littleEndianInt(data, offset)
+            val type = littleEndianUShort(data, offset + 4)
+            offset += 6
+            val size = when (type) {
+                0x0001, 0x0002 -> 1
+                0x0003, 0x0004 -> 2
+                0x0005, 0x0006 -> 4
+                0x0007, 0x0008 -> 8
+                else -> return null
+            }
+            if (offset + size > data.size) return null
+            val value: Long = when (type) {
+                0x0001 -> data[offset].toByte().toLong() // INT8
+                0x0002 -> (data[offset].toInt() and 0xFF).toLong() // UINT8
+                0x0003 -> littleEndianUShort(data, offset).toShort().toLong() // INT16
+                0x0004 -> littleEndianUShort(data, offset).toLong() // UINT16
+                0x0005 -> littleEndianInt(data, offset).toLong() // INT32
+                0x0006 -> littleEndianUInt(data, offset) // UINT32
+                0x0007, 0x0008 -> littleEndianInt64(data, offset) // signed/unsigned 64 (bit pattern)
+                else -> return null
+            }
+            result[code] = value
+            offset += size
+        }
+        return result
+    }
+
     private fun indexOf(data: ByteArray, b0: Byte, b1: Byte, from: Int): Int {
         var i = from
         while (i < data.size - 1) {
@@ -335,6 +376,12 @@ object PtpDataCodec {
             ((bytes[offset + 1].toInt() and 0xFF) shl 8) or
             ((bytes[offset + 2].toInt() and 0xFF) shl 16) or
             ((bytes[offset + 3].toInt() and 0xFF) shl 24)
+
+    private fun littleEndianInt64(bytes: ByteArray, offset: Int): Long {
+        var v = 0L
+        for (i in 0 until 8) v = v or ((bytes[offset + i].toLong() and 0xFF) shl (8 * i))
+        return v
+    }
 
     /** 解析 PTP 数据集用的顺序小端游标；越界返回 null。 */
     private class Cursor(private val data: ByteArray) {

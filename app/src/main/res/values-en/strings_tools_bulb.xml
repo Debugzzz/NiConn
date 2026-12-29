@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Bulb / long exposure timer -->
+    <string name="bulb_breadcrumb">TOOLS  /  LONG EXPOSURE</string>
+    <string name="bulb_title">Long Exposure</string>
+    <string name="bulb_back">Back</string>
+    <string name="bulb_camera_connected">Connected</string>
+    <string name="bulb_camera_disconnected">Offline</string>
+    <string name="bulb_camera_section_title">Camera</string>
+    <string name="bulb_camera_section_subtitle">Current exposure settings</string>
+    <string name="bulb_camera_mode">Shooting mode</string>
+    <string name="bulb_camera_shutter">Shutter speed</string>
+    <string name="bulb_camera_remaining">Exposing · %1$d s left</string>
+    <string name="bulb_camera_sync">Sync camera</string>
+    <string name="bulb_camera_disconnected_hint">Connect a camera to read the shutter and control Bulb</string>
+    <string name="bulb_target_section_title">Duration</string>
+    <string name="bulb_target_section_subtitle">Countdown or Bulb exposure length</string>
+    <string name="bulb_target_caption">Target</string>
+    <string name="bulb_adjust_minus_5">-5s</string>
+    <string name="bulb_adjust_minus_1">-1s</string>
+    <string name="bulb_adjust_plus_1">+1s</string>
+    <string name="bulb_adjust_plus_5">+5s</string>
+    <string name="bulb_start">Start timing</string>
+    <string name="bulb_stop">Stop</string>
+    <string name="bulb_reset">Reset</string>
+    <string name="bulb_phase_idle">READY</string>
+    <string name="bulb_phase_timing">TIMING</string>
+    <string name="bulb_phase_bulb">BULB EXPOSING</string>
+    <string name="bulb_phase_arming">PREPARING CAMERA…</string>
+    <string name="bulb_phase_stopping">ENDING…</string>
+    <string name="bulb_phase_completed">COMPLETE</string>
+    <string name="bulb_phase_stopped">STOPPED</string>
+    <string name="bulb_phase_error">ERROR</string>
+    <string name="bulb_phase_bulb_desc">The camera is exposing; the shutter will be released and settings restored when the timer ends</string>
+    <string name="bulb_timer_hint">Timing works without a camera. Turn on Camera Bulb control below to trigger and end the exposure automatically</string>
+    <string name="bulb_elapsed_prefix">Elapsed %1$s</string>
+    <string name="bulb_exposed_prefix">Exposed %1$s</string>
+    <string name="bulb_remote_section_title">Camera Bulb control</string>
+    <string name="bulb_remote_section_subtitle">Press and release the shutter automatically</string>
+    <string name="bulb_remote_desc">When on, the app switches the camera to M + Bulb, presses the shutter, and releases it when the timer ends. The original shooting mode and shutter settings are restored afterwards. Camera settings are changed briefly while shooting.</string>
+    <string name="bulb_remote_disabled_hint">Connect a camera to enable</string>
+    <string name="bulb_remote_status_arming">Switching camera…</string>
+    <string name="bulb_remote_status_exposing">Exposing · shutter releases when the timer ends</string>
+    <string name="bulb_remote_status_stopping">Ending exposure and restoring settings…</string>
+    <string name="bulb_error_dismiss">Dismiss</string>
+    <string name="bulb_records_section_title">Exposure log</string>
+    <string name="bulb_records_section_subtitle">Last 30 kept on this device</string>
+    <string name="bulb_records_clear">Clear</string>
+    <string name="bulb_records_empty">No exposures recorded yet</string>
+    <string name="bulb_record_remote">Camera Bulb</string>
+    <string name="bulb_record_local">Timer</string>
+</resources>

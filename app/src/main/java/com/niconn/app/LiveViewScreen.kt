@@ -74,6 +74,7 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
@@ -584,6 +585,9 @@ private fun ControlsBlock(
     val apertureEnabled by lvViewModel.apertureEnabled.collectAsState()
     val electronicShutter by lvViewModel.electronicShutter.collectAsState()
     val wbLabel = wbDisplayLabel(wbCode)
+    // 横屏时按钮自身旋转 90°，视觉高度等于其未旋转宽度；记录宽度以撑开快门行，避免超出屏幕底部。
+    var shutterToggleWidthPx by remember { mutableStateOf(0) }
+    val density = LocalDensity.current
 
     var lastPicker by remember { mutableStateOf<PropKey?>(null) }
     LaunchedEffect(activePicker) { if (activePicker != null) lastPicker = activePicker }
@@ -681,8 +685,17 @@ private fun ControlsBlock(
                 modifier = Modifier.weight(1f),
             )
         }
+        val rotatedToggleHeightDp = with(density) { shutterToggleWidthPx.toDp() }
+        val shutterRowHeightDp = if (landscape && shutterToggleWidthPx > 0) {
+            maxOf(66.dp, rotatedToggleHeightDp)
+        } else {
+            66.dp
+        }
         Box(
-            modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(vertical = 4.dp)
+                .height(shutterRowHeightDp),
             contentAlignment = Alignment.Center,
         ) {
             ShutterButton(onClick = onShutter, rotated = landscape)
@@ -690,6 +703,9 @@ private fun ControlsBlock(
                 checked = electronicShutter,
                 rotated = landscape,
                 onToggle = { lvViewModel.toggleElectronicShutter() },
+                onMeasuredWidth = { width ->
+                    if (width != shutterToggleWidthPx) shutterToggleWidthPx = width
+                },
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
                     .padding(end = 4.dp),
@@ -1063,6 +1079,7 @@ private fun ElectronicShutterToggle(
     checked: Boolean,
     onToggle: () -> Unit,
     rotated: Boolean = false,
+    onMeasuredWidth: (Int) -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(50)
@@ -1085,6 +1102,7 @@ private fun ElectronicShutterToggle(
     )
     Row(
         modifier = modifier
+            .onSizeChanged { onMeasuredWidth(it.width) }
             .graphicsLayer {
                 if (rotated) rotationZ = 90f
                 scaleX = scale

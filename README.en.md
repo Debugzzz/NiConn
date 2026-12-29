@@ -25,7 +25,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v1.0.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v1.1.1**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -47,7 +47,7 @@ https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
 
 ### Live View
 
-- ~10 fps wireless live view with portrait / landscape switch
+- Wireless live view with portrait / landscape switch; three frame-rate modes (Power saver ~5 fps / Balanced ~12 fps / Smooth up to ~60 fps, limited by camera response and Wi-Fi link)
 - Tap-to-focus: single-point AF area mode plus camera-reported AF box, mapped precisely from the LiveView header whole / image sizes
 - Exposure compensation / white balance / ISO / shutter speed / aperture tiles expand an inline wheel picker above them (no overlay, usable in landscape)
 - Values, supported enums and writability stay in sync with the camera (~0.8 s polling); tiles turn gray when the shooting mode makes a parameter AUTO / read-only
@@ -95,8 +95,8 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 | Depth of Field / Hyperfocal | DOF range, hyperfocal distance, near / far limits |
 | Equivalent Focal Length / FOV | DX ↔ FX equivalence and horizontal / vertical / diagonal angles of view |
 | Storage & Battery Estimator | Shots, recordable duration and battery estimate by format and capacity |
-| Bulb / Long Exposure Timer | Planned |
-| Level | Planned |
+| Bulb / Long Exposure Timer | Reads camera mode, shutter and remaining exposure; preset / custom countdown, exposure history, optional remote Bulb control that restores camera settings |
+| Level | Live roll, pitch and portrait yaw gauges from the camera's level-sensor properties |
 
 ### Gallery
 
@@ -141,14 +141,15 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v1.0.0.apk](release/NiConn-v1.0.0.apk)
-- Version: **v1.0.0** (versionCode 13, debug signed)
+- APK: [release/NiConn-v1.1.1.apk](release/NiConn-v1.1.1.apk)
+- Version: **v1.1.1** (versionCode 15, debug signed)
 - Build date: 2026-12-29
-- Unit tests: 282 test cases, all passing
+- Unit tests: 327 test cases, all passing
+- Release notes: [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md)
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v1.0.0.apk
+adb install -r release/NiConn-v1.1.1.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).

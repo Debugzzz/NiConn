@@ -13,6 +13,7 @@ import com.niconn.service.LiveViewController
 import com.niconn.service.LiveViewFrame
 import com.niconn.service.PropSpecs
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -152,14 +153,15 @@ class LiveViewViewModel(
             return
         }
         if (liveController != null) return
-        val controller = LiveViewController(session) { settings?.frameIntervalMs ?: 33L }
+        val controller = LiveViewController(session) { settings?.frameIntervalMs ?: 16L }
         liveController = controller
         _isLive.value = true
         controller.start {
             _error.value = it
             _isLive.value = false
         }
-        viewModelScope.launch {
+        // JPEG 解码放后台线程，避免逐帧解码阻塞主线程（Compose 渲染 / 手势）。
+        viewModelScope.launch(Dispatchers.Default) {
             controller.frame.collect { liveFrame: LiveViewFrame? ->
                 liveFrame?.let {
                     _afFrame.value = it.af

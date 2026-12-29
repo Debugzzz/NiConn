@@ -12,7 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 
 /**
- * LiveView 控制器：StartLiveView → 轮询 GetLiveViewImageEx（~10fps）→ EndLiveView。
+ * LiveView 控制器：StartLiveView → 轮询 GetLiveViewImageEx → EndLiveView。
  * 帧以 JPEG 字节暴露，解码交给 UI 层。
  */
 data class LiveViewFrame(
@@ -23,11 +23,13 @@ data class LiveViewFrame(
 
 class LiveViewController(
     private val session: PtpIpSession,
-    /** 每帧轮询间隔，按调用方读取以支持运行中调整帧率。 */
-    private val frameIntervalMs: () -> Long = { 33L },
+    /** 每帧最小周期（毫秒），按调用方读取以支持运行中调整帧率；<=0 表示不限速。 */
+    private val frameIntervalMs: () -> Long = { 16L },
 ) {
     private var headerLogged = false
     private var frameCount = 0
+    private var fpsWindowStartNs = 0L
+    private var fpsWindowFrames = 0
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val _frame = MutableStateFlow<LiveViewFrame?>(null)
     val frame: StateFlow<LiveViewFrame?> = _frame
@@ -42,11 +44,28 @@ class LiveViewController(
                 session.sendCommand(NkOps.StartLiveView)
                 waitDeviceReady()
                 while (running) {
+                    val cycleStartNs = System.nanoTime()
                     val response = session.sendCommand(NkOps.GetLiveViewImageEx)
                     when (response.code) {
                         NkOps.OK -> response.data.takeIf { it.isNotEmpty() }?.let { data ->
                             val jpeg = PtpDataCodec.extractJpeg(data) ?: return@let
                             frameCount++
+                            val nowNs = System.nanoTime()
+                            if (fpsWindowStartNs == 0L) {
+                                fpsWindowStartNs = nowNs
+                                fpsWindowFrames = 0
+                            }
+                            fpsWindowFrames++
+                            if (nowNs - fpsWindowStartNs >= 2_000_000_000L) {
+                                val elapsedSec = (nowNs - fpsWindowStartNs) / 1_000_000_000.0
+                                val fps = (fpsWindowFrames / elapsedSec * 10.0).toInt() / 10.0
+                                com.niconn.AppLog.d(
+                                    "LV",
+                                    "measured fps=$fps interval=${frameIntervalMs()}ms",
+                                )
+                                fpsWindowStartNs = nowNs
+                                fpsWindowFrames = 0
+                            }
                             if (!headerLogged || frameCount % 200 == 0) {
                                 headerLogged = true
                                 val major = if (data.size > 1) data[0].toInt() and 0xFF else -1
@@ -80,7 +99,13 @@ class LiveViewController(
                         NkOps.DEVICE_BUSY -> delay(100)
                         else -> Unit
                     }
-                    delay(frameIntervalMs())
+                    // 周期调度：通信耗时计入帧周期，避免"取帧耗时 + 固定延迟"叠加压低帧率。
+                    val targetMs = frameIntervalMs()
+                    if (targetMs > 0L) {
+                        val elapsedMs = (System.nanoTime() - cycleStartNs) / 1_000_000L
+                        val waitMs = targetMs - elapsedMs
+                        if (waitMs > 0L) delay(waitMs)
+                    }
                 }
             } catch (e: Exception) {
                 if (running) onError(e.message ?: "实时取景失败")

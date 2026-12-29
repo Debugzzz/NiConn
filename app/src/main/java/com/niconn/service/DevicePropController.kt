@@ -4,11 +4,14 @@ import com.niconn.protocol.DevicePropValueCodec
 import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpDataCodec
 import com.niconn.protocol.PtpIpSession
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 
 enum class PropType(val mtoCode: Int) {
     UINT8(DevicePropValueCodec.TYPE_UINT8),
     UINT16(DevicePropValueCodec.TYPE_UINT16),
     INT16(DevicePropValueCodec.TYPE_INT16),
+    INT32(DevicePropValueCodec.TYPE_INT32),
     UINT32(DevicePropValueCodec.TYPE_UINT32),
 }
 
@@ -17,7 +20,10 @@ object PropSpecs {
 
     val BATTERY = PropSpec(0x5001, PropType.UINT8)
     val ISO = PropSpec(0x500F, PropType.UINT16)
+    /** ExposureTime：快门速度 × 10000（1/10000 s），0xFFFFFFFF=Bulb，0xFFFFFFFD=Time。 */
     val SHUTTER = PropSpec(0x500D, PropType.UINT32)
+    /** ShutterSpeed：高 16 位分子 / 低 16 位分母，0xFFFFFFFF=Bulb，0xFFFFFFFD=Time。 */
+    val SHUTTER_SPEED = PropSpec(0xD100, PropType.UINT32)
     val APERTURE = PropSpec(0x5007, PropType.UINT16)
     val EV = PropSpec(0x5010, PropType.INT16)
     val WHITE_BALANCE = PropSpec(0x5005, PropType.UINT16)
@@ -25,6 +31,14 @@ object PropSpecs {
     val EXPOSURE_MODE = PropSpec(0x500E, PropType.UINT16)
     val LENS_ID = PropSpec(0xD0E0, PropType.UINT16)
     val LENS_SORT = PropSpec(0xD0E1, PropType.UINT8)
+    /** 长曝光剩余曝光秒数（M 档扩展快门速度拍摄时 0–900 s）。 */
+    val REMAINING_EXPOSURE_TIME = PropSpec(0xD0BE, PropType.UINT16)
+    /** 相机水平旋转角（16.16 定点，0–360°，0xFFFFFFFF 无效）。 */
+    val ANGLE_LEVEL = PropSpec(0xD067, PropType.INT32)
+    /** 相机俯仰角（16.16 定点，0/180° 为水平，0xFFFFFFFF 无效）。 */
+    val ANGLE_PITCH = PropSpec(0xD07D, PropType.INT32)
+    /** 竖拍偏航/滚转角（16.16 定点，0/180° 为水平，0xFFFFFFFF 无效）。 */
+    val ANGLE_YAW = PropSpec(0xD07E, PropType.INT32)
 }
 
 /**
@@ -53,6 +67,7 @@ class DevicePropController(private val session: PtpIpSession) {
             PropType.UINT8 -> DevicePropValueCodec.decodeUInt8(response.data).toLong()
             PropType.UINT16 -> DevicePropValueCodec.decodeUInt16(response.data).toLong()
             PropType.INT16 -> DevicePropValueCodec.decodeInt16(response.data).toLong()
+            PropType.INT32 -> DevicePropValueCodec.decodeInt32(response.data).toLong()
             PropType.UINT32 -> DevicePropValueCodec.decodeUInt32(response.data)
         }
     }
@@ -62,5 +77,33 @@ class DevicePropController(private val session: PtpIpSession) {
         // SnapBridge fb/cd/mb：写入用 0x1016 SetDevicePropValue（2 字节属性码 + 裸值数据）。
         return session.sendCommandWithData(NkOps.SetDevicePropValue, listOf(spec.code), payload)
             .code == NkOps.OK
+    }
+
+    /**
+     * 注册属性组（规范 6.2.2.8，0x943D）：
+     * 数据阶段为 NumElement(4 LE) + DevicePropCode[](4 LE each)；组号范围 1..32，
+     * 注册信息在会话结束前一直有效，之后可用 [readPropGroupValues] 一次命令读取整组。
+     */
+    suspend fun registerPropGroup(group: Int, specs: List<PropSpecs.PropSpec>): Boolean {
+        if (group !in 1..32 || specs.isEmpty()) return false
+        val buffer = ByteBuffer.allocate(4 + specs.size * 4).order(ByteOrder.LITTLE_ENDIAN)
+        buffer.putInt(specs.size)
+        specs.forEach { buffer.putInt(it.code) }
+        val response = session.sendCommandWithData(
+            NkOps.RegisterDevicePropGroup,
+            listOf(group),
+            buffer.array(),
+        )
+        return response.code == NkOps.OK
+    }
+
+    /**
+     * 一次命令读取已注册属性组内全部属性值（规范 6.2.2.10，0x943F）。
+     * 失败/不支持/解析失败返回 null，由调用方回退逐属性读取。
+     */
+    suspend fun readPropGroupValues(group: Int): Map<Int, Long>? {
+        val response = session.sendCommand(NkOps.GetDevicePropValueList, listOf(group))
+        if (response.code != NkOps.OK) return null
+        return PtpDataCodec.parsePropValueList(response.data)
     }
 }

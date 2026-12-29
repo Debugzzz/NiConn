@@ -51,7 +51,7 @@
     <string name="settings_title">设置</string>
     <string name="settings_liveview">实时取景</string>
     <string name="settings_frame_rate">帧率</string>
-    <string name="settings_frame_rate_hint">省电约 5fps · 均衡约 10fps · 流畅按最高速率轮询</string>
+    <string name="settings_frame_rate_hint">省电约 5fps · 均衡约 12fps · 流畅最高约 60fps（受相机与无线链路限制）</string>
     <string name="framerate_power">省电</string>
     <string name="framerate_balanced">均衡</string>
     <string name="framerate_smooth">流畅</string>
@@ -215,7 +215,7 @@
     <string name="tool_storage_title">存储 / 续航估算</string>
     <string name="tool_storage_sub">按格式预估可拍张数</string>
     <string name="tool_bulb_title">B 门 / 长曝光计时</string>
-    <string name="tool_bulb_sub">倒计时提醒，记录长曝光</string>
+    <string name="tool_bulb_sub">读取相机快门，倒计时与 B 门控制</string>
     <string name="tool_level_title">水平仪</string>
-    <string name="tool_level_sub">手机俯仰与水平参考</string>
+    <string name="tool_level_sub">相机水平、俯仰与竖拍参考</string>
 </resources>

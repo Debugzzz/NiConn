@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 水平仪 -->
+    <string name="level_back">返回</string>
+    <string name="level_breadcrumb">实用功能  /  水平仪</string>
+    <string name="level_title">水平仪</string>
+    <string name="level_status_connected">相机已连接</string>
+    <string name="level_status_disconnected">未连接</string>
+    <string name="level_value_placeholder">--</string>
+
+    <string name="level_roll_label">横滚 Roll</string>
+    <string name="level_roll_subtitle">相机绕镜头轴倾斜</string>
+    <string name="level_roll_hint">0° 水平 · 90° 竖拍</string>
+    <string name="level_pitch_label">俯仰 Pitch</string>
+    <string name="level_pitch_subtitle">上仰 / 下俯角度</string>
+    <string name="level_yaw_label">竖拍 Yaw</string>
+    <string name="level_yaw_subtitle">竖拍握持侧朝上或朝下时的水平参考</string>
+
+    <string name="level_status_no_data">无数据</string>
+    <string name="level_status_level">水平</string>
+    <string name="level_status_vertical">垂直</string>
+    <string name="level_status_tilt_left">向左倾斜</string>
+    <string name="level_status_tilt_right">向右倾斜</string>
+    <string name="level_status_pitch_up">上仰</string>
+    <string name="level_status_pitch_down">下俯</string>
+    <string name="level_status_offset">偏移</string>
+
+    <string name="level_pitch_scale_down">下俯</string>
+    <string name="level_pitch_scale_zero">0°</string>
+    <string name="level_pitch_scale_up">上仰</string>
+    <string name="level_yaw_scale_left">-30°</string>
+    <string name="level_yaw_scale_center">0°</string>
+    <string name="level_yaw_scale_right">+30°</string>
+
+    <string name="level_summary_title">传感器读数</string>
+    <string name="level_summary_roll">横滚 Roll</string>
+    <string name="level_summary_pitch">俯仰 Pitch</string>
+    <string name="level_summary_yaw">竖拍 Yaw</string>
+
+    <string name="level_disconnected_title">相机未连接</string>
+    <string name="level_disconnected_hint">连接相机后显示相机水平仪数据</string>
+    <string name="level_unavailable_title">相机未提供水平数据</string>
+    <string name="level_unavailable_hint">当前相机未返回横滚、俯仰或竖拍角度，请确认机型支持水平传感器。</string>
+
+    <string name="level_gauge_description">横滚水平仪</string>
+    <string name="level_pitch_gauge_description">俯仰刻度</string>
+    <string name="level_yaw_gauge_description">竖拍偏航刻度</string>
+
+    <string name="level_footer_note">数据来自相机水平传感器实时轮询（不会主动推送）。</string>
+</resources>
