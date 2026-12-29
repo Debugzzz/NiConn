@@ -62,8 +62,9 @@ class CameraService(
                 // 重连前先关闭旧会话并取消旧的信息读取，避免两个会话并存/残留 socket
                 infoJob?.cancel()
                 infoJob = null
-                session?.close()
+                val previous = session
                 session = null
+                previous?.close()
                 val newSession = sessionFactory(camera)
                 val info = newSession.connect(
                     host = camera.host,
@@ -80,6 +81,9 @@ class CameraService(
                 } else {
                     newSession.attachSession(info.sessionId)
                     session = newSession
+                    newSession.onConnectionLost = {
+                        scope.launch { handleSessionLost(newSession) }
+                    }
                     val initial = CameraDetails.fromSession(info)
                     infoJob = scope.launch { loadCameraDetails(newSession, info) }
                     ConnectionState.Session(info, camera, initial)
@@ -145,6 +149,24 @@ class CameraService(
             details = details.copy(loading = false)
             publish()
         }
+    }
+
+    /**
+     * 会话心跳 / 事件通道发现连接断开：仅在仍是当前会话时更新状态，
+     * 避免重连或主动断开期间的旧会话回调覆盖最新状态。
+     */
+    private fun handleSessionLost(target: PtpIpSession) {
+        if (session !== target) return
+        infoJob?.cancel()
+        infoJob = null
+        session = null
+        discoveryHandle?.cancel()
+        discoveryHandle = null
+        scope.launch { runCatching { target.close() } }
+        _state.value = ConnectionState.Error(
+            reason = "与相机的连接已断开，请重新连接",
+            recoverable = true,
+        )
     }
 
     fun disconnect() {

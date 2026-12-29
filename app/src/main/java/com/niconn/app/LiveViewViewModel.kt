@@ -71,6 +71,24 @@ internal fun formatShutterValue(v: Long?, supportsUltraFast: Boolean = false): S
 private fun trimDecimal(value: Double): String =
     if (value == value.toLong().toDouble()) value.toLong().toString() else value.toString()
 
+/** 对焦模式切换顺序（StillFocusMode 0xD061）：AF-S → AF-C → AF-A → MF → AF-S。 */
+internal val FOCUS_MODE_ORDER = listOf(0L, 1L, 5L, 4L)
+
+/** 当前对焦模式的下一个模式；未知/未同步时从 AF-S 开始。 */
+internal fun nextFocusMode(current: Long?): Long {
+    val index = FOCUS_MODE_ORDER.indexOf(current)
+    return FOCUS_MODE_ORDER[(index + 1) % FOCUS_MODE_ORDER.size]
+}
+
+/** StillFocusMode 原始值 → 显示标签。 */
+internal fun focusModeLabel(value: Long?): String = when (value) {
+    0L -> "AF-S"
+    1L -> "AF-C"
+    5L -> "AF-A"
+    4L -> "MF"
+    else -> "--"
+}
+
 class LiveViewViewModel(
     private val getSession: () -> PtpIpSession?,
     private val settings: AppSettingsStore? = null,
@@ -126,6 +144,8 @@ class LiveViewViewModel(
     val isLive: StateFlow<Boolean> = _isLive
     private val _electronicShutter = MutableStateFlow(false)
     val electronicShutter: StateFlow<Boolean> = _electronicShutter
+    private val _focusMode = MutableStateFlow<Long?>(null)
+    val focusMode: StateFlow<Long?> = _focusMode
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
     private val _focusPoint = MutableStateFlow<Pair<Int, Int>?>(null)
@@ -137,6 +157,8 @@ class LiveViewViewModel(
     private var liveController: LiveViewController? = null
     private var focusJob: Job? = null
     private var syncJob: Job? = null
+    private var errorAutoDismissJob: Job? = null
+    @Volatile private var focusModeUpdating = false
     private val propMutex = Mutex()
     private var currentMode: Int? = null
     // 对焦坐标换算系数（相机 Whole 坐标 / 位图像素）：始终由每帧 LiveView 头部 whole/image 尺寸推导，
@@ -146,10 +168,20 @@ class LiveViewViewModel(
     private var wholeWidth = 0
     private var wholeHeight = 0
 
+    /** 顶部提示条短暂展示后自动消失（默认 3 秒）；新提示会重置计时。 */
+    private fun showTransientError(message: String, durationMs: Long = 3_000L) {
+        errorAutoDismissJob?.cancel()
+        _error.value = message
+        errorAutoDismissJob = viewModelScope.launch {
+            delay(durationMs)
+            if (_error.value == message) _error.value = null
+        }
+    }
+
     fun start() {
         val session = getSession()
         if (session == null) {
-            _error.value = AppLanguage.tr("请先在连接页连接相机", "Connect to a camera first")
+            showTransientError(AppLanguage.tr("请先在连接页连接相机", "Connect to a camera first"))
             return
         }
         if (liveController != null) return
@@ -222,6 +254,9 @@ class LiveViewViewModel(
         val props = DevicePropController(session)
         props.desc(PropSpecs.EXPOSURE_MODE)?.currentValue?.let { currentMode = it.toInt() }
         val mode = currentMode
+        props.read(PropSpecs.FOCUS_MODE)?.let { value ->
+            if (value != _focusMode.value) _focusMode.value = value
+        }
         for (spec in SYNC_SPECS) {
             val desc = props.desc(spec)
             if (desc != null) {
@@ -319,6 +354,45 @@ class LiveViewViewModel(
 
     fun toggleElectronicShutter() {
         _electronicShutter.value = !_electronicShutter.value
+    }
+
+    /** 循环切换对焦模式（相机 StillFocusMode 0xD061）：AF-S → AF-C → AF-A → MF。 */
+    fun cycleFocusMode() {
+        if (focusModeUpdating) return
+        val session = getSession()
+        if (session == null) {
+            showTransientError(AppLanguage.tr("请先在连接页连接相机", "Connect to a camera first"))
+            return
+        }
+        val target = nextFocusMode(_focusMode.value)
+        focusModeUpdating = true
+        viewModelScope.launch {
+            try {
+                val ok = propMutex.withLock {
+                    val props = DevicePropController(session)
+                    if (props.write(PropSpecs.FOCUS_MODE, target)) {
+                        _focusMode.value = target
+                        true
+                    } else {
+                        false
+                    }
+                }
+                _error.value = if (ok) {
+                    null
+                } else {
+                    AppLanguage.tr(
+                        "设置对焦模式失败：相机拒绝了该模式",
+                        "Failed to set focus mode: the camera rejected this mode",
+                    )
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (e: Exception) {
+                _error.value = AppLanguage.tr("设置对焦模式失败", "Failed to set focus mode") + ": ${e.message}"
+            } finally {
+                focusModeUpdating = false
+            }
+        }
     }
 
     fun takePhoto() {
@@ -478,7 +552,12 @@ class LiveViewViewModel(
                                 delay(120)
                                 session.sendCommand(NkOps.AfDrive)
                             } else {
-                                _error.value = AppLanguage.tr("未合焦（对焦点缺少对比度，请换个位置）", "Out of focus (no contrast at the point; try another spot)")
+                                showTransientError(
+                                    AppLanguage.tr(
+                                        "未合焦（对焦点缺少对比度，请换个位置）",
+                                        "Out of focus (no contrast at the point; try another spot)",
+                                    ),
+                                )
                                 return@launch
                             }
                         }

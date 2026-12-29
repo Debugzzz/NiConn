@@ -35,6 +35,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,6 +45,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ScreenRotation
+import androidx.compose.material.icons.outlined.CenterFocusStrong
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -584,9 +586,11 @@ private fun ControlsBlock(
     val shutterEnabled by lvViewModel.shutterEnabled.collectAsState()
     val apertureEnabled by lvViewModel.apertureEnabled.collectAsState()
     val electronicShutter by lvViewModel.electronicShutter.collectAsState()
+    val focusMode by lvViewModel.focusMode.collectAsState()
     val wbLabel = wbDisplayLabel(wbCode)
     // 横屏时按钮自身旋转 90°，视觉高度等于其未旋转宽度；记录宽度以撑开快门行，避免超出屏幕底部。
     var shutterToggleWidthPx by remember { mutableStateOf(0) }
+    var focusButtonWidthPx by remember { mutableStateOf(0) }
     val density = LocalDensity.current
 
     var lastPicker by remember { mutableStateOf<PropKey?>(null) }
@@ -686,18 +690,32 @@ private fun ControlsBlock(
             )
         }
         val rotatedToggleHeightDp = with(density) { shutterToggleWidthPx.toDp() }
-        val shutterRowHeightDp = if (landscape && shutterToggleWidthPx > 0) {
-            maxOf(66.dp, rotatedToggleHeightDp)
+        val rotatedFocusHeightDp = with(density) { focusButtonWidthPx.toDp() }
+        val shutterRowHeightDp = if (landscape) {
+            maxOf(66.dp, rotatedToggleHeightDp, rotatedFocusHeightDp)
         } else {
             66.dp
         }
-        Box(
+        BoxWithConstraints(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(vertical = 4.dp)
+                .padding(horizontal = 2.dp, vertical = 4.dp)
                 .height(shutterRowHeightDp),
             contentAlignment = Alignment.Center,
         ) {
+            // 左右两侧按钮各占快门按钮之外的一半宽度，避免英文长文案与快门重叠 / 越界。
+            val sideSlotWidth = ((maxWidth - 66.dp - 4.dp) / 2).coerceAtLeast(0.dp)
+            FocusModeButton(
+                mode = focusMode,
+                onClick = { lvViewModel.cycleFocusMode() },
+                rotated = landscape,
+                onMeasuredWidth = { width ->
+                    if (width != focusButtonWidthPx) focusButtonWidthPx = width
+                },
+                modifier = Modifier
+                    .align(Alignment.CenterStart)
+                    .widthIn(max = sideSlotWidth),
+            )
             ShutterButton(onClick = onShutter, rotated = landscape)
             ElectronicShutterToggle(
                 checked = electronicShutter,
@@ -708,7 +726,7 @@ private fun ControlsBlock(
                 },
                 modifier = Modifier
                     .align(Alignment.CenterEnd)
-                    .padding(end = 4.dp),
+                    .widthIn(max = sideSlotWidth),
             )
         }
       }
@@ -1073,6 +1091,52 @@ internal fun wbDisplayLabel(v: Long?): String {
     }
 }
 
+/** 快门左侧的对焦模式按钮：样式与「使用电子快门」胶囊一致，点击循环切换 AF-S / AF-C / AF-A / MF。 */
+@Composable
+private fun FocusModeButton(
+    mode: Long?,
+    onClick: () -> Unit,
+    rotated: Boolean = false,
+    onMeasuredWidth: (Int) -> Unit = {},
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(50)
+    val interaction = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(interaction, 0.94f)
+    val fg = Graphite.textDim
+    Row(
+        modifier = modifier
+            .onSizeChanged { onMeasuredWidth(it.width) }
+            .graphicsLayer {
+                if (rotated) rotationZ = 90f
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .background(Graphite.surfaceHigh)
+            .border(1.dp, Graphite.lineStrong, shape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onClick)
+            .padding(horizontal = 7.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Outlined.CenterFocusStrong,
+            contentDescription = null,
+            tint = fg,
+            modifier = Modifier.size(12.dp),
+        )
+        Spacer(Modifier.width(2.dp))
+        Text(
+            text = "${stringResource(R.string.lv_focus_label)} ${focusModeLabel(mode)}",
+            color = fg,
+            fontSize = 9.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+        )
+    }
+}
+
 /** 快门旁的「使用电子快门」开关：开启后单张拍摄临时切到相机静音模式（电子快门）再恢复。 */
 @Composable
 private fun ElectronicShutterToggle(
@@ -1112,22 +1176,23 @@ private fun ElectronicShutterToggle(
             .background(bg)
             .border(1.dp, borderColor, shape)
             .clickable(interactionSource = interaction, indication = null, onClick = onToggle)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .padding(horizontal = 7.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Icon(
             imageVector = Icons.Filled.Bolt,
             contentDescription = null,
             tint = fg,
-            modifier = Modifier.size(13.dp),
+            modifier = Modifier.size(12.dp),
         )
-        Spacer(Modifier.width(4.dp))
+        Spacer(Modifier.width(2.dp))
         Text(
             text = stringResource(R.string.lv_electronic_shutter),
             color = fg,
-            fontSize = 10.5.sp,
+            fontSize = 9.5.sp,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
         )
     }
 }

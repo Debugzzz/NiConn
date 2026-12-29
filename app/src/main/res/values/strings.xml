@@ -59,6 +59,9 @@
     <string name="settings_default_landscape_hint">进入取景页时自动旋转为横屏</string>
     <string name="settings_keep_screen_on">屏幕常亮</string>
     <string name="settings_keep_screen_on_hint">取景页保持屏幕不锁定</string>
+    <string name="settings_connection">连接</string>
+    <string name="settings_background_keepalive">后台保活</string>
+    <string name="settings_background_keepalive_hint">连接相机后保持 Wi-Fi 与相机会话（显示常驻通知；锁屏或切到后台不轻易断开）</string>
     <string name="settings_gallery">相册</string>
     <string name="settings_grid_columns">缩略图列数</string>
     <string name="settings_language">语言</string>
@@ -174,6 +177,7 @@
     <string name="conn_discovered_count">已发现 %1$d 台相机</string>
     <string name="conn_connecting_hint">正在建立 PTP/IP 会话…</string>
     <string name="conn_saved_last">上次连接</string>
+    <string name="lv_focus_label">对焦</string>
     <string name="lv_electronic_shutter">使用电子快门</string>
     <string name="lv_standby">待机</string>
     <string name="gallery_selected_count">已选 %1$d 张</string>

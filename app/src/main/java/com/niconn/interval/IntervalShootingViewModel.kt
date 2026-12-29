@@ -22,6 +22,7 @@ import com.niconn.service.readIntervalPlan
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
@@ -71,6 +72,17 @@ class IntervalShootingViewModel(
 
     private val _startError = MutableStateFlow<String?>(null)
     val startError: StateFlow<String?> = _startError
+    private var startErrorDismissJob: Job? = null
+
+    /** 短暂展示「请先连接相机」后自动清除（默认 3 秒）。 */
+    private fun showTransientStartError(message: String, durationMs: Long = 3_000L) {
+        startErrorDismissJob?.cancel()
+        _startError.value = message
+        startErrorDismissJob = viewModelScope.launch {
+            delay(durationMs)
+            if (_startError.value == message) _startError.value = null
+        }
+    }
 
     private var appController: AppIntervalController? = null
     private var appProgressJob: Job? = null
@@ -99,6 +111,7 @@ class IntervalShootingViewModel(
     }
 
     fun clearStartError() {
+        startErrorDismissJob?.cancel()
         _startError.value = null
     }
 
@@ -158,7 +171,7 @@ class IntervalShootingViewModel(
         if (_appProgress.value.phase.isOngoing) return false
         val session = getSession()
         if (session == null) {
-            _startError.value = AppLanguage.tr("请先连接相机", "Connect to a camera first")
+            showTransientStartError(AppLanguage.tr("请先连接相机", "Connect to a camera first"))
             return false
         }
         _startError.value = null
@@ -354,7 +367,7 @@ class IntervalShootingViewModel(
         if (_progress.value.phase.isOngoing || _appProgress.value.phase.isOngoing) return false
         val session = getSession()
         if (session == null) {
-            _startError.value = AppLanguage.tr("请先连接相机", "Connect to a camera first")
+            showTransientStartError(AppLanguage.tr("请先连接相机", "Connect to a camera first"))
             return false
         }
         _startError.value = null

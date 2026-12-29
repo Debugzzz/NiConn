@@ -27,6 +27,8 @@ object PropSpecs {
     val APERTURE = PropSpec(0x5007, PropType.UINT16)
     val EV = PropSpec(0x5010, PropType.INT16)
     val WHITE_BALANCE = PropSpec(0x5005, PropType.UINT16)
+    /** StillFocusMode (0xD061)：0=AF-S / 1=AF-C / 4=MF / 5=AF-A，Get/Set。 */
+    val FOCUS_MODE = PropSpec(0xD061, PropType.UINT8)
     val AF_AREA_MODE = PropSpec(0xD05D, PropType.UINT16)
     val EXPOSURE_MODE = PropSpec(0x500E, PropType.UINT16)
     val LENS_ID = PropSpec(0xD0E0, PropType.UINT16)

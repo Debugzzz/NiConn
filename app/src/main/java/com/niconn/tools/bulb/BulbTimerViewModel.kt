@@ -104,6 +104,7 @@ class BulbTimerViewModel(
     private var runModeSnapshot: Long? = null
     private var runShutterSnapshot: Long? = null
     private var pendingStopAfterArm: Boolean = false
+    private var errorDismissJob: Job? = null
     private var toneGenerator: ToneGenerator? = null
 
     // ---------------- 生命周期 ----------------
@@ -239,16 +240,18 @@ class BulbTimerViewModel(
         if (current.remoteControl) {
             val session = getSession()
             if (session == null) {
+                val message = AppLanguage.tr("请先连接相机", "Connect to a camera first")
                 _state.update {
                     it.copy(
                         phase = BulbTimerPhase.ERROR,
-                        error = AppLanguage.tr("请先连接相机", "Connect to a camera first"),
+                        error = message,
                         elapsedMs = 0L,
                         remainingMs = targetMs,
                         connected = false,
                         remoteControl = false,
                     )
                 }
+                scheduleErrorAutoDismiss(message, resetErrorPhase = true)
                 return
             }
             startRemote(session, targetMs)
@@ -291,6 +294,8 @@ class BulbTimerViewModel(
 
     /** 关闭错误提示；若处于 ERROR 阶段则回到空闲状态。 */
     fun dismissError() {
+        errorDismissJob?.cancel()
+        errorDismissJob = null
         _state.update {
             val nextPhase = if (it.phase == BulbTimerPhase.ERROR) BulbTimerPhase.IDLE else it.phase
             val resetToIdle = nextPhase == BulbTimerPhase.IDLE
@@ -320,13 +325,15 @@ class BulbTimerViewModel(
         viewModelScope.launch {
             val session = getSession()
             if (session == null) {
+                val message = AppLanguage.tr("请先连接相机", "Connect to a camera first")
                 _state.update {
                     it.copy(
                         connected = false,
                         remoteControl = false,
-                        error = AppLanguage.tr("请先连接相机", "Connect to a camera first"),
+                        error = message,
                     )
                 }
+                scheduleErrorAutoDismiss(message, resetErrorPhase = false)
                 return@launch
             }
             val reading = try {
@@ -845,6 +852,32 @@ class BulbTimerViewModel(
     }
 
     // ---------------- 错误文案 / 工具 ----------------
+
+    /** 连接提示等临时错误 3 秒后自动清除；若处于 ERROR 阶段且 resetErrorPhase 则回到空闲。 */
+    private fun scheduleErrorAutoDismiss(message: String, resetErrorPhase: Boolean) {
+        errorDismissJob?.cancel()
+        errorDismissJob = viewModelScope.launch {
+            delay(3_000L)
+            _state.update { state ->
+                if (state.error != message) {
+                    state
+                } else {
+                    val nextPhase = if (resetErrorPhase && state.phase == BulbTimerPhase.ERROR) {
+                        BulbTimerPhase.IDLE
+                    } else {
+                        state.phase
+                    }
+                    val backToIdle = nextPhase == BulbTimerPhase.IDLE
+                    state.copy(
+                        error = null,
+                        phase = nextPhase,
+                        elapsedMs = if (backToIdle) 0L else state.elapsedMs,
+                        remainingMs = if (backToIdle) state.targetMs else state.remainingMs,
+                    )
+                }
+            }
+        }
+    }
 
     private fun monoNow(): Long = System.nanoTime() / 1_000_000L
 

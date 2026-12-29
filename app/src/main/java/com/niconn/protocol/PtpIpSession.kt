@@ -1,9 +1,16 @@
 package com.niconn.protocol
 
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.io.InputStream
 import java.io.OutputStream
 import java.net.InetSocketAddress
@@ -12,6 +19,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.charset.Charset
 import java.util.concurrent.ThreadLocalRandom
+import java.util.concurrent.atomic.AtomicBoolean
 
 data class SessionInfo(
     val guid: String,
@@ -54,6 +62,8 @@ enum class ConnectionMode(val code: Int, val charset: Charset, val displayName: 
 open class PtpIpSession(
     private val connectTimeoutMs: Int = 10_000,
     private val readTimeoutMs: Int = 10_000,
+    /** 事件通道保活心跳间隔（PTP/IP type13 / type14）；默认 10 秒。 */
+    private val keepAliveIntervalMs: Long = 10_000L,
 ) {
     private var socket: Socket? = null
     private var input: InputStream? = null
@@ -64,6 +74,13 @@ open class PtpIpSession(
     private val commandMutex = Mutex()
     private var activeSessionId = 0
     private var txn = 0
+    private val eventWriteLock = Any()
+    private val connectionLostNotified = AtomicBoolean(false)
+    @Volatile private var closed = false
+    @Volatile private var keepAliveStarted = false
+    private var sessionScope: CoroutineScope? = null
+    /** 会话在后台因心跳 / 事件通道异常断开时回调（由 CameraService 更新连接状态）。 */
+    @Volatile var onConnectionLost: (() -> Unit)? = null
 
     /** 当前命令会话号（由连接成功后的 ACK 解析得到，通常为 1）。 */
     val sessionId: Int get() = activeSessionId
@@ -85,6 +102,9 @@ open class PtpIpSession(
     ): SessionInfo =
         withContext(Dispatchers.IO) {
             require(uuid.size == 16) { "client uuid must be 16 bytes" }
+            closed = false
+            connectionLostNotified.set(false)
+            keepAliveStarted = false
             val sock = Socket()
             sock.connect(InetSocketAddress(host, port), connectTimeoutMs)
             sock.soTimeout = readTimeoutMs
@@ -126,6 +146,7 @@ open class PtpIpSession(
                 runStep("OpenSession") {
                     sendAndReadResponse(CommandRequest(sessionId, NkOps.OpenSession, nextTxn(), listOf(2)))
                 }
+                startKeepAlive()
                 return@withContext info.copy(pairingCode = null, deviceInfo = deviceInfo)
             }
             runStep("OpenSession") {
@@ -308,6 +329,9 @@ open class PtpIpSession(
 
     open suspend fun close() {
         com.niconn.AppLog.d("SESSION", "closing")
+        closed = true
+        sessionScope?.cancel()
+        sessionScope = null
         withContext(Dispatchers.IO) {
             socket?.close()
             socket = null
@@ -317,6 +341,77 @@ open class PtpIpSession(
             eventSocket = null
             eventInput = null
             eventOutput = null
+        }
+    }
+
+    /**
+     * 启动事件通道读取与保活心跳：
+     * - 持续读取事件通道，消费相机事件并避免 TCP 接收缓冲堆积；
+     * - 每 [keepAliveIntervalMs] 发送 PTP/IP type13 Ping，相机回 type14 Pong；
+     * - 任一通道读写出错（非主动 close）判定连接丢失并通知上层。
+     */
+    private fun startKeepAlive() {
+        if (keepAliveStarted || closed) return
+        val eventIn = eventInput ?: return
+        keepAliveStarted = true
+        runCatching { eventSocket?.soTimeout = 0 }
+        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        sessionScope = scope
+        scope.launch { eventReadLoop(eventIn) }
+        scope.launch { keepAliveLoop() }
+    }
+
+    private suspend fun eventReadLoop(stream: InputStream) {
+        try {
+            while (!closed && isActiveCoroutine()) {
+                val frame = readFrame(stream)
+                if (frame == null) {
+                    if (!closed) notifyConnectionLost()
+                    return
+                }
+                // type8 事件 / type14 Pong 目前只需消费，保持帧流同步。
+                when (frame.packetType) {
+                    8 -> com.niconn.AppLog.d("SESSION", "event code=${frame.payload.take(2).joinToString("") { "%02x".format(it) }}")
+                    else -> Unit
+                }
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!closed) notifyConnectionLost()
+        }
+    }
+
+    private suspend fun keepAliveLoop() {
+        val intervalMs = keepAliveIntervalMs.coerceAtLeast(100L)
+        try {
+            while (!closed) {
+                delay(intervalMs)
+                if (closed) break
+                sendEventPing()
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (!closed) notifyConnectionLost()
+        }
+    }
+
+    private fun sendEventPing() {
+        val out = eventOutput ?: error("事件通道已关闭")
+        synchronized(eventWriteLock) {
+            out.write(PtpIpCodec.encodeFrame(13, ByteArray(0)))
+            out.flush()
+        }
+    }
+
+    private fun isActiveCoroutine(): Boolean = sessionScope != null
+
+    private fun notifyConnectionLost() {
+        if (closed) return
+        if (connectionLostNotified.compareAndSet(false, true)) {
+            com.niconn.AppLog.d("SESSION", "connection lost (keep-alive)")
+            onConnectionLost?.invoke()
         }
     }
 
@@ -347,6 +442,9 @@ open class PtpIpSession(
     }
 
     private fun closeQuietly() {
+        closed = true
+        sessionScope?.cancel()
+        sessionScope = null
         runCatching { socket?.close() }
         runCatching { eventSocket?.close() }
         socket = null

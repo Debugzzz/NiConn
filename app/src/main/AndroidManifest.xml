@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+    <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
+    <uses-permission android:name="android.permission.CHANGE_WIFI_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
     <!-- 延时摄影「熄屏守护」：前台服务 + 常驻通知 + 部分唤醒锁 -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
@@ -22,6 +24,7 @@
     </queries>
 
     <application
+        android:name=".NiConnApplication"
         android:label="@string/app_name"
         android:theme="@style/Theme.NiConn"
         android:allowBackup="true"
@@ -45,6 +48,16 @@
             <property
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Remote camera interval shooting monitoring keeps the Wi-Fi PTP session and wake lock active while the screen is off." />
+        </service>
+
+        <!-- 后台保活：连接相机期间保持进程、Wi-Fi 与 PTP/IP 会话存活 -->
+        <service
+            android:name="com.niconn.service.ConnectionKeepAliveService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Keeps the Wi-Fi PTP/IP camera connection alive while NiConn is in the background." />
         </service>
 
         <provider

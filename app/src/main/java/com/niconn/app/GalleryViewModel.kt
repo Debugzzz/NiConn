@@ -14,7 +14,9 @@ import com.niconn.service.GalleryController
 import com.niconn.service.ThumbCache
 import com.niconn.service.extractLargestEmbeddedJpegFromFile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
@@ -77,6 +79,17 @@ class GalleryViewModel(
     private val cancelRequested = java.util.concurrent.atomic.AtomicBoolean(false)
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
+    private var errorDismissJob: Job? = null
+
+    /** 短暂展示连接提示后自动清除（默认 3 秒）。 */
+    private fun showTransientError(message: String, durationMs: Long = 3_000L) {
+        errorDismissJob?.cancel()
+        _error.value = message
+        errorDismissJob = viewModelScope.launch {
+            delay(durationMs)
+            if (_error.value == message) _error.value = null
+        }
+    }
 
     /** 句柄 → 已解码缩略图。增量发布，条目到达不重建网格列表。 */
     private val _thumbs = MutableStateFlow<Map<Int, Bitmap>>(emptyMap())
@@ -123,10 +136,11 @@ class GalleryViewModel(
     fun refresh() {
         val session = getSession()
         if (session == null) {
-            _error.value = AppLanguage.tr("请先在连接页连接相机", "Connect to a camera first")
+            showTransientError(AppLanguage.tr("请先在连接页连接相机", "Connect to a camera first"))
             return
         }
         viewModelScope.launch {
+            errorDismissJob?.cancel()
             _error.value = null
             try {
                 val controller = GalleryController(session)

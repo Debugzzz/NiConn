@@ -59,6 +59,9 @@
     <string name="settings_default_landscape_hint">Auto-rotate to landscape when entering live view</string>
     <string name="settings_keep_screen_on">Keep Screen On</string>
     <string name="settings_keep_screen_on_hint">Keep the screen awake on the live view page</string>
+    <string name="settings_connection">Connection</string>
+    <string name="settings_background_keepalive">Background Keep-alive</string>
+    <string name="settings_background_keepalive_hint">Keep Wi-Fi and the camera session alive while connected (shows an ongoing notification; helps when locked or in background)</string>
     <string name="settings_gallery">Gallery</string>
     <string name="settings_grid_columns">Thumbnail Columns</string>
     <string name="settings_language">Language</string>
@@ -174,6 +177,7 @@
     <string name="conn_discovered_count">%1$d cameras found</string>
     <string name="conn_connecting_hint">Establishing PTP/IP session…</string>
     <string name="conn_saved_last">Last connected</string>
+    <string name="lv_focus_label">Focus</string>
     <string name="lv_electronic_shutter">Electronic shutter</string>
     <string name="lv_standby">STANDBY</string>
     <string name="gallery_selected_count">%1$d selected</string>

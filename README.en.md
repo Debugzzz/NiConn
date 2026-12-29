@@ -25,7 +25,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v1.1.1**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v1.2.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -55,6 +55,8 @@ https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
 - **Use Electronic Shutter** toggle next to the shutter button:
   - Each capture reads the camera's `SilentMode (0x0001D011)` value, temporarily sets it to `1` (silent mode / electronic shutter), then restores the original value after capture, failure or cancellation
   - No redundant write when silent mode is already on; camera rejection or communication failure is logged and never blocks the capture
+- **Focus mode** button to the left of the shutter: reads/writes camera `StillFocusMode (0xD061)` and cycles `AF-S / AF-C / AF-A / MF`
+- Transient hints such as out-of-focus or camera-not-connected disappear automatically after about 3 seconds
 
 ### Interval Shooting (Tools → 间隔拍摄)
 
@@ -127,6 +129,7 @@ Open the settings drawer from the NiConn title or gear icon on the connection pa
 - Theme: System / Light / Dark (applied instantly)
 - Live view frame rate: Battery saver / Balanced / Smooth
 - Default landscape, keep screen on, gallery column count
+- Connection: Background keep-alive (on by default) — foreground service, wake / Wi-Fi locks and PTP/IP type13/14 heartbeat while connected; session is held at process level so Activity recreation keeps the connection
 - In-app language: System / 中文 / English
 - Diagnostics: export / clear app logs
 - About: version info and **Check for Updates** (reads GitHub Releases web endpoints of `https://github.com/Debugzzz/NiConn`, avoiding GitHub API rate limits)
@@ -141,15 +144,15 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v1.1.1.apk](release/NiConn-v1.1.1.apk)
-- Version: **v1.1.1** (versionCode 15, debug signed)
+- APK: [release/NiConn-v1.2.0.apk](release/NiConn-v1.2.0.apk)
+- Version: **v1.2.0** (versionCode 16, debug signed)
 - Build date: 2026-12-29
-- Unit tests: 327 test cases, all passing
-- Release notes: [docs/releases/v1.1.1.md](docs/releases/v1.1.1.md)
+- Unit tests: 330 test cases, all passing
+- Release notes: [docs/releases/v1.2.0.md](docs/releases/v1.2.0.md)
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v1.1.1.apk
+adb install -r release/NiConn-v1.2.0.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).

@@ -131,6 +131,7 @@ fun SettingsDrawer(
                 val frameRate by settings.frameRate.collectAsState()
                 val defaultLandscape by settings.defaultLandscape.collectAsState()
                 val keepScreenOn by settings.keepScreenOn.collectAsState()
+                val backgroundKeepAlive by settings.backgroundKeepAlive.collectAsState()
                 // 语言：应用内切换（AppCompatDelegate 持久化，Activity 自动重建）
                 GraphiteSectionHeader(stringResource(R.string.settings_language))
                 GraphiteCard(Modifier.padding(horizontal = 16.dp)) {
@@ -187,6 +188,16 @@ fun SettingsDrawer(
                             subtitle = stringResource(R.string.settings_keep_screen_on_hint),
                             checked = keepScreenOn,
                         ) { settings.setKeepScreenOn(it) }
+                    }
+                }
+                GraphiteSectionHeader(stringResource(R.string.settings_connection))
+                GraphiteCard(Modifier.padding(horizontal = 16.dp)) {
+                    Column(Modifier.padding(horizontal = 12.dp, vertical = 4.dp)) {
+                        SwitchRow(
+                            title = stringResource(R.string.settings_background_keepalive),
+                            subtitle = stringResource(R.string.settings_background_keepalive_hint),
+                            checked = backgroundKeepAlive,
+                        ) { settings.setBackgroundKeepAlive(it) }
                     }
                 }
                 val gridColumns by settings.gridColumns.collectAsState()

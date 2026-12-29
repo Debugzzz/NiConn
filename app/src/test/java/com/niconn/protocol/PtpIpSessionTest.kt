@@ -1,5 +1,6 @@
 package com.niconn.protocol
 
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -63,6 +64,28 @@ class PtpIpSessionTest {
                 assertEquals("04b004550000100180013cbee158f492", info.guid)
                 assertTrue(info.modelSerial.contains("Z50_2_8095684"))
                 assertEquals("5077", info.pairingCode)
+                session.close()
+            }
+        }
+    }
+
+    @Test
+    fun `keep alive pings event channel without breaking command channel`() {
+        MockCameraServer().use { server ->
+            val session = PtpIpSession(keepAliveIntervalMs = 50L)
+            runBlocking {
+                val info = session.connect(
+                    host = "127.0.0.1",
+                    port = server.port,
+                    uuid = generateClientUuid(ConnectionMode.COMPUTER),
+                    clientName = "NiConn-Test",
+                    mode = ConnectionMode.COMPUTER,
+                    pairingPhase = false,
+                )
+                assertEquals("Z50_2_8095684", info.modelSerial)
+                delay(250)
+                val response = session.sendCommand(NkOps.DeviceReady)
+                assertEquals(NkOps.OK, response.code)
                 session.close()
             }
         }

@@ -25,7 +25,7 @@
 
 手机开启热点，相机通过「连接至智能设备」的 STA 模式加入热点后，NiConn 可以完成相机发现、配对、实时取景、参数调节、间隔拍摄、相册管理与照片水印等完整工作流。
 
-> 当前正式版本：**v1.1.1**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
+> 当前正式版本：**v1.2.0**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
 
 ## 🎬 介绍视频
 
@@ -55,6 +55,8 @@ https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
 - 快门按钮旁提供「**使用电子快门**」开关：
   - 开启后每次单张拍摄会先读取相机 `SilentMode (0x0001D011)` 原值，临时写为 `1`（静音模式，即电子快门），拍摄完成 / 失败 / 取消后恢复原设置
   - 原值本就开启时不重复写入；相机拒绝或通信异常只记录日志，不阻断正常拍摄
+- 快门左侧提供「**对焦**」模式按钮：读取并写入相机 `StillFocusMode (0xD061)`，点击循环切换 `AF-S / AF-C / AF-A / MF`
+- 未合焦、未连接相机等短暂提示约 3 秒后自动消失
 
 ### 间隔拍摄（工具 → 实用功能 → 间隔拍摄）
 
@@ -127,6 +129,7 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 - 主题：跟随系统 / 浅色 / 深色（全应用即时切换）
 - 取景帧率：省电 / 均衡 / 流畅
 - 默认横屏、屏幕常亮、相册缩略图列数
+- 连接：后台保活（默认开启）——连接相机时通过前台服务、唤醒锁 / Wi-Fi 锁与 PTP/IP type13/14 心跳保持后台连接；进程级持有会话，Activity 重建不丢连接
 - 应用内语言：跟随系统 / 中文 / English
 - 诊断：导出 / 清空应用日志，便于排查协议问题
 - 关于：版本信息与「检查更新」（读取 `https://github.com/Debugzzz/NiConn` 的 Releases 网页端点，避免 GitHub API 限流）
@@ -147,15 +150,15 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 
 ## 下载安装
 
-- 安装包：[release/NiConn-v1.1.1.apk](release/NiConn-v1.1.1.apk)
-- 版本：**v1.1.1**（versionCode 15，debug 签名）
+- 安装包：[release/NiConn-v1.2.0.apk](release/NiConn-v1.2.0.apk)
+- 版本：**v1.2.0**（versionCode 16，debug 签名）
 - 构建日期：2026-12-29
-- 单元测试：327 个用例全部通过
-- 更新说明：[docs/releases/v1.1.1.md](docs/releases/v1.1.1.md)
+- 单元测试：330 个用例全部通过
+- 更新说明：[docs/releases/v1.2.0.md](docs/releases/v1.2.0.md)
 - 安装：允许「安装未知来源应用」，或执行：
 
 ```bash
-adb install -r release/NiConn-v1.1.1.apk
+adb install -r release/NiConn-v1.2.0.apk
 ```
 
 历史版本见 [Releases](https://github.com/Debugzzz/NiConn/releases)。

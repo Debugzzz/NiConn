@@ -38,6 +38,10 @@ class AppSettingsStore(context: Context) {
     private val _keepScreenOn = MutableStateFlow(prefs.getBoolean(KEY_KEEP_SCREEN_ON, true))
     val keepScreenOn: StateFlow<Boolean> = _keepScreenOn
 
+    /** 连接相机后在后台保持 Wi-Fi / PTP 会话（前台服务 + 常驻通知）。默认开启。 */
+    private val _backgroundKeepAlive = MutableStateFlow(prefs.getBoolean(KEY_BACKGROUND_KEEP_ALIVE, true))
+    val backgroundKeepAlive: StateFlow<Boolean> = _backgroundKeepAlive
+
     private val _gridColumns = MutableStateFlow(prefs.getInt(KEY_GRID_COLUMNS, 3))
     val gridColumns: StateFlow<Int> = _gridColumns
 
@@ -66,6 +70,11 @@ class AppSettingsStore(context: Context) {
         prefs.edit().putBoolean(KEY_KEEP_SCREEN_ON, value).apply()
     }
 
+    fun setBackgroundKeepAlive(value: Boolean) {
+        _backgroundKeepAlive.value = value
+        prefs.edit().putBoolean(KEY_BACKGROUND_KEEP_ALIVE, value).apply()
+    }
+
     fun setGridColumns(columns: Int) {
         _gridColumns.value = columns
         prefs.edit().putInt(KEY_GRID_COLUMNS, columns).apply()
@@ -80,6 +89,7 @@ class AppSettingsStore(context: Context) {
         const val KEY_FRAME_RATE = "frame_rate"
         const val KEY_DEFAULT_LANDSCAPE = "default_landscape"
         const val KEY_KEEP_SCREEN_ON = "keep_screen_on"
+        const val KEY_BACKGROUND_KEEP_ALIVE = "background_keep_alive"
         const val KEY_GRID_COLUMNS = "grid_columns"
         const val KEY_THEME_MODE = "theme_mode"
     }
