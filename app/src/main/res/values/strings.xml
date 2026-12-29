@@ -198,7 +198,6 @@
     <string name="tools_subtitle">把参数算清楚，把时间拍下来</string>
     <string name="tools_connected_pill">%1$s 已连接</string>
     <string name="tools_disconnected_pill">相机未连接</string>
-    <string name="tools_featured_badge">推荐</string>
     <string name="tools_back">返回</string>
     <string name="tools_camera_fallback">相机</string>
     <string name="tools_interval_title">间隔拍摄</string>
@@ -218,6 +217,8 @@
     <string name="tool_fov_sub">DX ↔ FX 与视场角</string>
     <string name="tool_storage_title">存储 / 续航估算</string>
     <string name="tool_storage_sub">按格式预估可拍张数</string>
+    <string name="tool_bracket_title">自动包围</string>
+    <string name="tool_bracket_sub">相机原生包围 · 曝光 / 白平衡 / ADL</string>
     <string name="tool_bulb_title">B 门 / 长曝光计时</string>
     <string name="tool_bulb_sub">读取相机快门，倒计时与 B 门控制</string>
     <string name="tool_level_title">水平仪</string>

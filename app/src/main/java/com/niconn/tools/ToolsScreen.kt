@@ -76,6 +76,10 @@ import com.niconn.interval.IntervalShootingHeroArt
 import com.niconn.interval.IntervalShootingRunningScreen
 import com.niconn.interval.IntervalShootingSetupScreen
 import com.niconn.interval.IntervalShootingViewModel
+import com.niconn.tools.bracket.BracketHubSummary
+import com.niconn.tools.bracket.BracketScreen
+import com.niconn.tools.bracket.BracketUiState
+import com.niconn.tools.bracket.BracketViewModel
 import com.niconn.tools.bulb.BulbTimerScreen
 import com.niconn.tools.bulb.BulbTimerViewModel
 import com.niconn.tools.dof.DepthOfFieldScreen
@@ -83,12 +87,18 @@ import com.niconn.tools.fov.FieldOfViewScreen
 import com.niconn.tools.level.LevelScreen
 import com.niconn.tools.level.LevelViewModel
 import com.niconn.tools.nd.NdLongExposureScreen
+import com.niconn.tools.params.CameraParamsScreen
+import com.niconn.tools.params.CameraParamsViewModel
+import com.niconn.tools.params.ParamsHubSummary
+import com.niconn.tools.params.ParamsUiState
 import com.niconn.tools.storage.StorageEstimatorScreen
 
 private enum class ToolsRoute {
     HUB,
+    PARAMS,
     INTERVAL_SETUP,
     INTERVAL_RUNNING,
+    BRACKET,
     ND,
     DOF,
     FOV,
@@ -126,7 +136,15 @@ fun ToolsScreen(
     val levelViewModel: LevelViewModel = viewModel {
         LevelViewModel(getSession = { connectionViewModel.liveSession })
     }
+    val bracketViewModel: BracketViewModel = viewModel {
+        BracketViewModel(getSession = { connectionViewModel.liveSession })
+    }
+    val paramsViewModel: CameraParamsViewModel = viewModel {
+        CameraParamsViewModel(getSession = { connectionViewModel.liveSession })
+    }
     val connectionState by connectionViewModel.state.collectAsState()
+    val bracketState by bracketViewModel.state.collectAsState()
+    val paramsState by paramsViewModel.state.collectAsState()
     val connected = connectionState is ConnectionState.Session
     val details = (connectionState as? ConnectionState.Session)?.details
     val intervalMode by shootingViewModel.mode.collectAsState()
@@ -158,6 +176,30 @@ fun ToolsScreen(
     LaunchedEffect(route) { onImmersiveChanged(route != ToolsRoute.HUB) }
     DisposableEffect(Unit) {
         onDispose { onImmersiveChanged(false) }
+    }
+    // 工具页存活期间驱动自动包围状态轮询；离开工具页仅停止轮询，不中断进行中的拍摄（配置变化 / 旋转可继续）
+    DisposableEffect(Unit) {
+        bracketViewModel.start()
+        onDispose { bracketViewModel.stopPolling() }
+    }
+    // 仅在工具首页 / 自动包围页且已连接时轮询，避免与其他工具抢 PTP 会话
+    LaunchedEffect(route, connected) {
+        if (connected && (route == ToolsRoute.HUB || route == ToolsRoute.BRACKET)) {
+            bracketViewModel.start()
+        } else {
+            bracketViewModel.stopPolling()
+        }
+    }
+    // 参数设置：仅在工具首页 / 参数页且已连接时同步，避免与其他相机工具抢 PTP 会话
+    LaunchedEffect(route, connected) {
+        if (connected && (route == ToolsRoute.HUB || route == ToolsRoute.PARAMS)) {
+            paramsViewModel.start()
+        } else {
+            paramsViewModel.stop()
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose { paramsViewModel.stop() }
     }
 
     // 运行中相机连接断开：
@@ -223,9 +265,17 @@ fun ToolsScreen(
                 ToolsRoute.HUB -> ToolsHubScreen(
                     connected = connected,
                     details = details,
+                    paramsState = paramsState,
+                    bracketState = bracketState,
+                    onOpenParams = { navigate(ToolsRoute.PARAMS) },
                     onOpenIntervalShooting = { navigate(ToolsRoute.INTERVAL_SETUP) },
+                    onOpenBracket = { navigate(ToolsRoute.BRACKET) },
                     onOpenTool = { target -> navigate(target) },
                     onGoConnect = goConnect,
+                )
+                ToolsRoute.PARAMS -> CameraParamsScreen(
+                    viewModel = paramsViewModel,
+                    onBack = { navigate(ToolsRoute.HUB) },
                 )
                 ToolsRoute.INTERVAL_SETUP -> IntervalShootingSetupScreen(
                     viewModel = shootingViewModel,
@@ -248,6 +298,11 @@ fun ToolsScreen(
                         onExitToSetup = { navigate(ToolsRoute.INTERVAL_SETUP) },
                     )
                 }
+                ToolsRoute.BRACKET -> BracketScreen(
+                    viewModel = bracketViewModel,
+                    onBack = { navigate(ToolsRoute.HUB) },
+                    onGoConnect = goConnect,
+                )
                 ToolsRoute.ND -> NdLongExposureScreen(onBack = { navigate(ToolsRoute.HUB) })
                 ToolsRoute.DOF -> DepthOfFieldScreen(onBack = { navigate(ToolsRoute.HUB) })
                 ToolsRoute.FOV -> FieldOfViewScreen(onBack = { navigate(ToolsRoute.HUB) })
@@ -322,7 +377,11 @@ internal fun CameraStatusPill(
 private fun ToolsHubScreen(
     connected: Boolean,
     details: CameraDetails?,
+    paramsState: ParamsUiState,
+    bracketState: BracketUiState,
+    onOpenParams: () -> Unit,
     onOpenIntervalShooting: () -> Unit,
+    onOpenBracket: () -> Unit,
     onOpenTool: (ToolsRoute) -> Unit,
     onGoConnect: () -> Unit,
 ) {
@@ -369,7 +428,12 @@ private fun ToolsHubScreen(
             )
         }
 
-        Spacer(Modifier.height(14.dp))
+        ParamsHubSummary(
+            state = paramsState,
+            onClick = { if (connected) onOpenParams() else onGoConnect() },
+        )
+
+        Spacer(Modifier.height(12.dp))
 
         // 主推：间隔拍摄
         Box(
@@ -387,21 +451,6 @@ private fun ToolsHubScreen(
                 ),
         ) {
             IntervalShootingHeroArt(Modifier.matchParentSize())
-            Box(
-                Modifier
-                    .align(Alignment.TopStart)
-                    .padding(start = 18.dp, top = 14.dp)
-                    .clip(RoundedCornerShape(50))
-                    .background(Graphite.accent)
-                    .padding(horizontal = 10.dp, vertical = 4.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.tools_featured_badge),
-                    color = Graphite.accentInk,
-                    fontSize = 10.5.sp,
-                    fontWeight = FontWeight.Bold,
-                )
-            }
             Column(
                 Modifier
                     .align(Alignment.BottomStart)
@@ -455,6 +504,11 @@ private fun ToolsHubScreen(
                 )
             }
         }
+
+        BracketHubSummary(
+            state = bracketState,
+            onClick = onOpenBracket,
+        )
 
         ToolsSectionHeader(stringResource(R.string.tools_section_calc), trailing = null)
         Column(

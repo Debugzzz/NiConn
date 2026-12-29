@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 自动包围：运行 / 完成 / 停止 / 错误页 -->
+    <string name="bracket_run_back">返回</string>
+    <string name="bracket_run_camera_name">Z50II</string>
+    <string name="bracket_run_hero_readout">%1$s · %2$s · %3$s</string>
+
+    <string name="bracket_run_pill_starting">正在准备</string>
+    <string name="bracket_run_pill_running">包围拍摄中</string>
+    <string name="bracket_run_pill_stopping">正在恢复设置</string>
+    <string name="bracket_run_pill_completed">已完成</string>
+    <string name="bracket_run_pill_stopped">已停止</string>
+    <string name="bracket_run_pill_error">出错</string>
+
+    <string name="bracket_run_title_starting">正在准备…</string>
+    <string name="bracket_run_title_running">包围拍摄中</string>
+    <string name="bracket_run_title_stopping">正在恢复设置…</string>
+    <string name="bracket_run_title_completed">包围完成</string>
+    <string name="bracket_run_title_stopped">已停止</string>
+    <string name="bracket_run_title_error">拍摄中断</string>
+
+    <!-- 进度卡 -->
+    <string name="bracket_run_ring_caption_taken">已拍摄</string>
+    <string name="bracket_run_ring_caption_done">已完成</string>
+    <string name="bracket_run_progress_title_active">第 %1$d 张 / 共 %2$d 张</string>
+    <string name="bracket_run_progress_title_completed">本组包围完成</string>
+    <string name="bracket_run_progress_title_stopped">已停止 · 已拍 %1$d/%2$d 张</string>
+    <string name="bracket_run_progress_title_error">拍摄中断 · 已拍 %1$d/%2$d 张</string>
+    <string name="bracket_run_progress_sub_running">正在拍摄 %1$s</string>
+    <string name="bracket_run_progress_sub_running_fallback">正在拍摄…</string>
+    <string name="bracket_run_progress_sub_starting">正在写入相机包围设置…</string>
+    <string name="bracket_run_progress_sub_stopping">正在结束并恢复相机设置…</string>
+    <string name="bracket_run_progress_sub_completed">%1$s · 原设置已恢复</string>
+    <string name="bracket_run_progress_sub_stopped">相机原设置已恢复，已拍照片保留在存储卡</string>
+    <string name="bracket_run_progress_sub_restore_failed">未能确认相机设置已恢复，请检查相机菜单</string>
+    <string name="bracket_run_error_fallback">拍摄中断，请检查相机连接后重试</string>
+
+    <string name="bracket_run_time_started">%1$s 开始</string>
+    <string name="bracket_run_time_estimated_end">预计结束 %1$s</string>
+    <string name="bracket_run_time_completed">完成 %1$s</string>
+    <string name="bracket_run_time_stopped">已停止 %1$s</string>
+    <string name="bracket_run_metric_placeholder">--:--</string>
+
+    <string name="bracket_run_metric_elapsed">已用时间</string>
+    <string name="bracket_run_metric_remaining">预计剩余</string>
+    <string name="bracket_run_metric_taken">已拍摄</string>
+    <string name="bracket_run_metric_taken_value">%1$d/%2$d</string>
+    <string name="bracket_run_metric_dash">—</string>
+
+    <!-- 序列胶片条卡 -->
+    <string name="bracket_run_seq_title_ae">曝光序列</string>
+    <string name="bracket_run_seq_title_wb">白平衡序列</string>
+    <string name="bracket_run_seq_title_adl">动态 D-Lighting 序列</string>
+    <string name="bracket_run_seq_order_ae">顺序 %1$s</string>
+    <string name="bracket_run_seq_order_wb">步长 %1$s 档</string>
+    <string name="bracket_run_seq_order_adl">关闭 → 增强</string>
+    <string name="bracket_run_seq_hint_next">下一张 %1$s · 相机就绪后自动继续</string>
+    <string name="bracket_run_seq_hint_last">正在拍摄最后一张 · 完成后自动恢复相机原设置</string>
+    <string name="bracket_run_seq_hint_starting">正在准备相机包围…</string>
+    <string name="bracket_run_seq_hint_stopping">正在恢复相机原设置…</string>
+    <string name="bracket_run_seq_hint_completed">相机原设置已恢复 · 共 %1$d 张照片保存在相机存储卡</string>
+    <string name="bracket_run_seq_hint_stopped">已停止并恢复原设置 · 已拍 %1$d 张保留在存储卡</string>
+    <string name="bracket_run_seq_hint_restore_failed">未能确认相机设置已恢复 · 请检查相机菜单中的自动包围</string>
+
+    <!-- 原设置快照 / 恢复卡 -->
+    <string name="bracket_run_restore_title_active">结束后自动恢复相机原设置</string>
+    <string name="bracket_run_restore_title_restored">相机原设置已恢复</string>
+    <string name="bracket_run_restore_title_failed">未能确认恢复相机设置</string>
+    <string name="bracket_run_restore_title_untouched">未修改相机设置</string>
+    <string name="bracket_run_restore_sub_original">原包围 %1$s · HDR %2$s · 曝光步长 %3$s</string>
+    <string name="bracket_run_restore_sub_restored">自动包围 %1$s · HDR %2$s · 曝光步长 %3$s</string>
+    <string name="bracket_run_restore_sub_failed">请检查相机菜单中的自动包围</string>
+    <string name="bracket_run_restore_sub_untouched">相机原设置保持原样</string>
+    <string name="bracket_run_restore_pill_snapshot">已快照</string>
+    <string name="bracket_run_restore_pill_preparing">准备中</string>
+    <string name="bracket_run_restore_pill_restored">已恢复</string>
+    <string name="bracket_run_restore_pill_check">待确认</string>
+    <string name="bracket_run_restore_pill_untouched">未修改</string>
+
+    <!-- 脚注 -->
+    <string name="bracket_run_foot_active">相机原生包围 · 请保持 App 在前台与相机连接</string>
+    <string name="bracket_run_foot_completed">照片已保存在相机存储卡，可在「相册」查看</string>
+    <string name="bracket_run_foot_completed_restore_failed">拍摄已完成，但未能确认恢复相机设置</string>
+    <string name="bracket_run_foot_stopped">已拍照片保留在相机存储卡，可在「相册」查看</string>
+    <string name="bracket_run_foot_error">已停止拍摄并尝试恢复相机设置</string>
+    <string name="bracket_run_foot_error_restore_failed">已停止拍摄，但未能确认恢复相机设置</string>
+
+    <!-- 操作区 -->
+    <string name="bracket_run_stop">停止拍摄</string>
+    <string name="bracket_run_restoring_action">正在恢复相机设置…</string>
+    <string name="bracket_run_stop_confirm_title">停止自动包围？</string>
+    <string name="bracket_run_stop_confirm_body">将结束本组并恢复相机原设置，已拍 %1$d/%2$d 张保留在卡内。</string>
+    <string name="bracket_run_stop_confirm_yes">停止并恢复</string>
+    <string name="bracket_run_stop_confirm_no">继续拍摄</string>
+    <string name="bracket_run_shoot_again">再拍一组</string>
+    <string name="bracket_run_done">完成</string>
+    <string name="bracket_run_retry">重试</string>
+    <string name="bracket_run_retry_restore">重试恢复</string>
+    <string name="bracket_run_exit_anyway">仍然退出</string>
+
+    <!-- 错误提示 -->
+    <string name="bracket_run_error_restore_failed">未能确认恢复相机设置，请检查相机菜单中的自动包围</string>
+</resources>

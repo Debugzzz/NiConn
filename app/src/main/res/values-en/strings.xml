@@ -198,7 +198,6 @@
     <string name="tools_subtitle">Plan the numbers. Capture the moment.</string>
     <string name="tools_connected_pill">%1$s connected</string>
     <string name="tools_disconnected_pill">Camera not connected</string>
-    <string name="tools_featured_badge">Featured</string>
     <string name="tools_back">Back</string>
     <string name="tools_camera_fallback">Camera</string>
     <string name="tools_interval_title">Interval Shooting</string>
@@ -218,6 +217,8 @@
     <string name="tool_fov_sub">DX ↔ FX &amp; angle of view</string>
     <string name="tool_storage_title">Storage &amp; Battery</string>
     <string name="tool_storage_sub">Estimate shots by format</string>
+    <string name="tool_bracket_title">Auto Bracketing</string>
+    <string name="tool_bracket_sub">Native bracketing · Exposure / WB / ADL</string>
     <string name="tool_bulb_title">Bulb / Long Exposure</string>
     <string name="tool_bulb_sub">Camera shutter readout, countdown &amp; bulb control</string>
     <string name="tool_level_title">Level</string>

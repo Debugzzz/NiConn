@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 顶栏 -->
+    <string name="params_back">返回</string>
+    <string name="params_breadcrumb">TOOLBOX  /  CAMERA</string>
+    <string name="params_title">参数设置</string>
+    <string name="params_refresh">刷新相机参数</string>
+
+    <!-- 当前模式卡 -->
+    <string name="params_mode_eyebrow">相机当前模式</string>
+    <string name="params_mode_unknown">未知模式</string>
+    <string name="params_mode_desc_unknown">正在读取相机当前模式</string>
+    <string name="params_mode_desc_disconnected">连接相机后读取当前模式</string>
+    <string name="params_mode_title_p">程序自动 P</string>
+    <string name="params_mode_title_a">光圈优先 A</string>
+    <string name="params_mode_title_s">快门优先 S</string>
+    <string name="params_mode_title_m">手动 M</string>
+    <string name="params_mode_title_auto">自动 AUTO</string>
+    <string name="params_mode_title_scene">场景 SCN</string>
+    <string name="params_mode_title_u1">用户设置 U1</string>
+    <string name="params_mode_title_u2">用户设置 U2</string>
+    <string name="params_mode_title_u3">用户设置 U3</string>
+    <string name="params_mode_desc_p">相机自动决定光圈与快门</string>
+    <string name="params_mode_desc_a">你决定光圈，相机会匹配快门</string>
+    <string name="params_mode_desc_s">你决定快门，相机会匹配光圈</string>
+    <string name="params_mode_desc_m">光圈与快门均由你手动控制</string>
+    <string name="params_mode_desc_auto">相机自动完成全部曝光设置</string>
+    <string name="params_mode_desc_scene">按所选场景自动匹配曝光参数</string>
+    <string name="params_mode_desc_user">使用已保存的用户设置拍摄</string>
+    <string name="params_sync_live">实时同步</string>
+    <string name="params_sync_just_now">刚刚同步</string>
+    <string name="params_sync_seconds_ago">%1$s 前</string>
+    <string name="params_sync_reading">正在读取…</string>
+    <string name="params_sync_disconnected">未连接</string>
+
+    <!-- 参数分组 -->
+    <string name="params_group_exposure">曝光</string>
+    <string name="params_group_color">色彩与测光</string>
+    <string name="params_group_focus">对焦</string>
+    <string name="params_group_count_all">%1$d 项可调</string>
+    <string name="params_group_count_mixed">%1$d 项可调 · %2$d 项不可调</string>
+
+    <!-- 参数标签 -->
+    <string name="params_param_aperture">光圈</string>
+    <string name="params_param_shutter">快门</string>
+    <string name="params_param_iso">ISO</string>
+    <string name="params_param_ev">曝光补偿</string>
+    <string name="params_param_wb">白平衡</string>
+    <string name="params_param_metering">测光</string>
+    <string name="params_param_focus_mode">对焦模式</string>
+    <string name="params_param_focus_area">对焦区域</string>
+    <string name="params_tap_to_adjust">点击调整</string>
+
+    <!-- 锁定原因 -->
+    <string name="params_lock_disconnected">相机未连接</string>
+    <string name="params_lock_camera_read_only">相机只读</string>
+    <string name="params_lock_mode_auto_match">%1$s 模式自动匹配</string>
+    <string name="params_lock_mode_locked_auto">AUTO 模式不可调</string>
+    <string name="params_lock_mode_locked_scene">场景模式不可调</string>
+    <string name="params_lock_bulb">B 门/Time 不可调</string>
+    <string name="params_lock_mf_single">MF 下固定单点</string>
+    <string name="params_lock_unavailable">暂不可用</string>
+
+    <!-- 脚注 -->
+    <string name="params_foot_live">相机参数实时回传 · 置灰项为当前模式不可调</string>
+    <string name="params_foot_disconnected">请先连接相机</string>
+
+    <!-- 底部选择面板 -->
+    <string name="params_sheet_title">调整 · %1$s</string>
+    <string name="params_sheet_current">当前值</string>
+    <string name="params_sheet_close">关闭选择面板</string>
+    <string name="params_sheet_hint">左右拖动或点选 · 写入后立即同步</string>
+    <string name="params_sheet_done">完成</string>
+
+    <!-- 工具页摘要卡 -->
+    <string name="params_hub_title">参数设置</string>
+    <string name="params_hub_status_live">实时同步 · 刚刚同步</string>
+    <string name="params_hub_status_reading">正在读取…</string>
+    <string name="params_hub_status_disconnected">相机未连接</string>
+    <string name="params_hub_mode_label">当前模式</string>
+    <string name="params_hub_mode_title_p">程序自动</string>
+    <string name="params_hub_mode_title_a">光圈优先</string>
+    <string name="params_hub_mode_title_s">快门优先</string>
+    <string name="params_hub_mode_title_m">手动</string>
+    <string name="params_hub_mode_title_auto">自动</string>
+    <string name="params_hub_mode_title_scene">场景</string>
+    <string name="params_hub_mode_title_u1">用户设置 U1</string>
+    <string name="params_hub_mode_title_u2">用户设置 U2</string>
+    <string name="params_hub_mode_title_u3">用户设置 U3</string>
+    <string name="params_hub_mode_title_unknown">未知模式</string>
+    <string name="params_hub_mode_desc_p">相机自动决定光圈与快门</string>
+    <string name="params_hub_mode_desc_a">快门由相机匹配</string>
+    <string name="params_hub_mode_desc_s">光圈由相机匹配</string>
+    <string name="params_hub_mode_desc_m">光圈与快门手动控制</string>
+    <string name="params_hub_mode_desc_auto">相机自动完成曝光</string>
+    <string name="params_hub_mode_desc_scene">按场景自动匹配</string>
+    <string name="params_hub_mode_desc_user">使用已保存的设置</string>
+    <string name="params_hub_mode_desc_unknown">正在读取相机模式</string>
+    <string name="params_hub_mode_desc_disconnected">连接后可查看与调节</string>
+    <string name="params_hub_pill_wb_label">白平衡</string>
+    <string name="params_hub_pill_focus_label">对焦</string>
+    <string name="params_hub_pill_metering_label">测光</string>
+</resources>

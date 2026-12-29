@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auto Bracketing: running / completed / stopped / error screen -->
+    <string name="bracket_run_back">Back</string>
+    <string name="bracket_run_camera_name">Z50II</string>
+    <string name="bracket_run_hero_readout">%1$s · %2$s · %3$s</string>
+
+    <string name="bracket_run_pill_starting">Preparing</string>
+    <string name="bracket_run_pill_running">Bracketing</string>
+    <string name="bracket_run_pill_stopping">Restoring</string>
+    <string name="bracket_run_pill_completed">Completed</string>
+    <string name="bracket_run_pill_stopped">Stopped</string>
+    <string name="bracket_run_pill_error">Error</string>
+
+    <string name="bracket_run_title_starting">Preparing…</string>
+    <string name="bracket_run_title_running">Bracketing</string>
+    <string name="bracket_run_title_stopping">Restoring…</string>
+    <string name="bracket_run_title_completed">Bracket Complete</string>
+    <string name="bracket_run_title_stopped">Stopped</string>
+    <string name="bracket_run_title_error">Interrupted</string>
+
+    <!-- Progress card -->
+    <string name="bracket_run_ring_caption_taken">Taken</string>
+    <string name="bracket_run_ring_caption_done">Done</string>
+    <string name="bracket_run_progress_title_active">Shot %1$d of %2$d</string>
+    <string name="bracket_run_progress_title_completed">Bracket Complete</string>
+    <string name="bracket_run_progress_title_stopped">Stopped · %1$d/%2$d taken</string>
+    <string name="bracket_run_progress_title_error">Interrupted · %1$d/%2$d taken</string>
+    <string name="bracket_run_progress_sub_running">Shooting %1$s</string>
+    <string name="bracket_run_progress_sub_running_fallback">Shooting…</string>
+    <string name="bracket_run_progress_sub_starting">Writing bracketing settings to camera…</string>
+    <string name="bracket_run_progress_sub_stopping">Finishing and restoring camera settings…</string>
+    <string name="bracket_run_progress_sub_completed">%1$s · Restored</string>
+    <string name="bracket_run_progress_sub_stopped">Camera settings restored; photos stay on card</string>
+    <string name="bracket_run_progress_sub_restore_failed">Could not confirm restore · Check the camera menu</string>
+    <string name="bracket_run_error_fallback">Shooting interrupted. Check the camera connection and retry.</string>
+
+    <string name="bracket_run_time_started">Started %1$s</string>
+    <string name="bracket_run_time_estimated_end">Est. end %1$s</string>
+    <string name="bracket_run_time_completed">Finished %1$s</string>
+    <string name="bracket_run_time_stopped">Stopped %1$s</string>
+    <string name="bracket_run_metric_placeholder">--:--</string>
+
+    <string name="bracket_run_metric_elapsed">Elapsed</string>
+    <string name="bracket_run_metric_remaining">Remaining</string>
+    <string name="bracket_run_metric_taken">Taken</string>
+    <string name="bracket_run_metric_taken_value">%1$d/%2$d</string>
+    <string name="bracket_run_metric_dash">—</string>
+
+    <!-- Sequence filmstrip card -->
+    <string name="bracket_run_seq_title_ae">Exposure Sequence</string>
+    <string name="bracket_run_seq_title_wb">White Balance Sequence</string>
+    <string name="bracket_run_seq_title_adl">D-Lighting Sequence</string>
+    <string name="bracket_run_seq_order_ae">Order %1$s</string>
+    <string name="bracket_run_seq_order_wb">Step %1$s</string>
+    <string name="bracket_run_seq_order_adl">Off → Boost</string>
+    <string name="bracket_run_seq_hint_next">Next %1$s · Auto-continues when ready</string>
+    <string name="bracket_run_seq_hint_last">Shooting the last frame · Settings restore automatically</string>
+    <string name="bracket_run_seq_hint_starting">Preparing camera bracketing…</string>
+    <string name="bracket_run_seq_hint_stopping">Restoring original camera settings…</string>
+    <string name="bracket_run_seq_hint_completed">Camera settings restored · %1$d photos saved on the camera card</string>
+    <string name="bracket_run_seq_hint_stopped">Stopped and restored · %1$d photos kept on the card</string>
+    <string name="bracket_run_seq_hint_restore_failed">Restore not confirmed · Check Auto Bracketing in camera menu</string>
+
+    <!-- Original settings snapshot / restore card -->
+    <string name="bracket_run_restore_title_active">Auto-restore original settings</string>
+    <string name="bracket_run_restore_title_restored">Camera settings restored</string>
+    <string name="bracket_run_restore_title_failed">Could not confirm restore</string>
+    <string name="bracket_run_restore_title_untouched">Camera settings unchanged</string>
+    <string name="bracket_run_restore_sub_original">Original %1$s · HDR %2$s · EV step %3$s</string>
+    <string name="bracket_run_restore_sub_restored">Auto bracket %1$s · HDR %2$s · EV step %3$s</string>
+    <string name="bracket_run_restore_sub_failed">Check Auto Bracketing in the camera menu</string>
+    <string name="bracket_run_restore_sub_untouched">Original camera settings remain unchanged</string>
+    <string name="bracket_run_restore_pill_snapshot">Snapshotted</string>
+    <string name="bracket_run_restore_pill_preparing">Preparing</string>
+    <string name="bracket_run_restore_pill_restored">Restored</string>
+    <string name="bracket_run_restore_pill_check">Check</string>
+    <string name="bracket_run_restore_pill_untouched">Unchanged</string>
+
+    <!-- Footer hint -->
+    <string name="bracket_run_foot_active">Native camera bracketing · Keep the app open and connected</string>
+    <string name="bracket_run_foot_completed">Photos are saved on the camera card. View them in Gallery</string>
+    <string name="bracket_run_foot_completed_restore_failed">Bracket finished, but camera settings restore was not confirmed</string>
+    <string name="bracket_run_foot_stopped">Photos stay on the camera card. View them in Gallery</string>
+    <string name="bracket_run_foot_error">Shooting stopped; attempted to restore camera settings</string>
+    <string name="bracket_run_foot_error_restore_failed">Shooting stopped, but camera settings restore could not be confirmed</string>
+
+    <!-- Actions -->
+    <string name="bracket_run_stop">Stop Shooting</string>
+    <string name="bracket_run_restoring_action">Restoring camera settings…</string>
+    <string name="bracket_run_stop_confirm_title">Stop Auto Bracketing?</string>
+    <string name="bracket_run_stop_confirm_body">This ends the bracket and restores the original camera settings. %1$d/%2$d shots stay on the card.</string>
+    <string name="bracket_run_stop_confirm_yes">Stop &amp; Restore</string>
+    <string name="bracket_run_stop_confirm_no">Keep Shooting</string>
+    <string name="bracket_run_shoot_again">Shoot Again</string>
+    <string name="bracket_run_done">Done</string>
+    <string name="bracket_run_retry">Retry</string>
+    <string name="bracket_run_retry_restore">Retry Restore</string>
+    <string name="bracket_run_exit_anyway">Exit Anyway</string>
+
+    <!-- Error banner -->
+    <string name="bracket_run_error_restore_failed">Could not confirm camera settings were restored. Check Auto Bracketing in the camera menu.</string>
+</resources>

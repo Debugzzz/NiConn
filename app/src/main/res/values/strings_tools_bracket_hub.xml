@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 自动包围 / 工具页摘要板块 -->
+    <string name="bracket_hub_sync_live">实时同步 · 刚刚同步</string>
+    <string name="bracket_hub_disconnected">相机未连接</string>
+    <string name="bracket_hub_loading">正在读取…</string>
+    <string name="bracket_hub_card_label">相机当前包围</string>
+    <string name="bracket_hub_mode">当前模式</string>
+    <string name="bracket_hub_original">原包围</string>
+    <string name="bracket_hub_hdr">HDR</string>
+    <string name="bracket_hub_ev_step">曝光步长</string>
+    <string name="bracket_hub_type_ae">曝光</string>
+    <string name="bracket_hub_type_wb">白平衡</string>
+    <string name="bracket_hub_type_adl">动态 D-Lighting</string>
+</resources>

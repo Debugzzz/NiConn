@@ -1,0 +1,112 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Auto bracketing · setup screen -->
+    <string name="bracket_back">Back</string>
+    <string name="bracket_breadcrumb">TOOLS  /  AUTO BRACKETING</string>
+    <string name="bracket_title">Auto Bracketing</string>
+    <string name="bracket_refresh">Refresh camera status</string>
+    <string name="bracket_error_dismiss">Dismiss</string>
+
+    <!-- Guard banners -->
+    <string name="bracket_guard_disconnected_title">Camera not connected</string>
+    <string name="bracket_guard_disconnected_desc">Connect a camera to set up auto bracketing</string>
+    <string name="bracket_go_connect">Connect</string>
+    <string name="bracket_guard_reading_title">Reading camera status…</string>
+    <string name="bracket_guard_reading_desc">Please wait</string>
+    <string name="bracket_guard_mode_title">Auto bracketing is unavailable in %1$s mode</string>
+    <string name="bracket_guard_mode_desc">Switch the camera to P / A / S / M mode before using auto bracketing.</string>
+    <string name="bracket_guard_hdr_title">Camera HDR is on and conflicts with auto bracketing</string>
+    <string name="bracket_guard_hdr_desc">Turn off HDR in the camera menu and check again.</string>
+
+    <!-- Camera status card -->
+    <string name="bracket_mode_eyebrow">CURRENT MODE</string>
+    <string name="bracket_mode_unknown">Unknown mode</string>
+    <string name="bracket_mode_unknown_desc">Reading the current camera mode</string>
+    <string name="bracket_sync_live">Live sync</string>
+    <string name="bracket_sync_blocked">Mode unsupported</string>
+    <string name="bracket_sync_disconnected">Offline</string>
+    <string name="bracket_sync_reading">Reading</string>
+    <string name="bracket_sync_just_now">Just synced</string>
+    <string name="bracket_meta_original">Orig. bracket</string>
+    <string name="bracket_meta_hdr">HDR</string>
+    <string name="bracket_meta_ev_step">EV step</string>
+    <string name="bracket_value_unknown">--</string>
+
+    <!-- Bracket type -->
+    <string name="bracket_section_type">Bracket type</string>
+    <string name="bracket_type_meta_native">Camera native · %1$s</string>
+    <string name="bracket_type_meta_mode_unavailable">Unavailable in this mode</string>
+    <string name="bracket_type_meta_hdr_unavailable">Unavailable with HDR on</string>
+    <string name="bracket_type_meta_state_unavailable">Unavailable now</string>
+    <string name="bracket_type_ae">Exposure</string>
+    <string name="bracket_type_wb">White balance</string>
+    <string name="bracket_type_adl">Active D-Lighting</string>
+
+    <!-- Sequence preview -->
+    <string name="bracket_preview_title_ae">Exposure sequence</string>
+    <string name="bracket_preview_title_wb">White balance sequence</string>
+    <string name="bracket_preview_title_adl">Active D-Lighting sequence</string>
+    <string name="bracket_preview_ae_left">Under ←</string>
+    <string name="bracket_preview_ae_right">→ Over</string>
+    <string name="bracket_preview_ae_mode">Base 0.0 EV · Order %1$s</string>
+    <string name="bracket_preview_wb_left">Cooler ←</string>
+    <string name="bracket_preview_wb_right">→ Warmer</string>
+    <string name="bracket_preview_wb_mode">Base 0 · Step %1$d stops</string>
+    <string name="bracket_preview_adl_left">Subtle ←</string>
+    <string name="bracket_preview_adl_right">→ Strong</string>
+    <string name="bracket_preview_adl_mode">Off → Enhanced · ADL bracket</string>
+
+    <!-- Bracket settings -->
+    <string name="bracket_params_title">Bracket settings</string>
+    <string name="bracket_params_meta_all_available">%1$d adjustable</string>
+    <string name="bracket_params_meta_mixed">%1$d adjustable · %2$d locked</string>
+    <string name="bracket_params_meta_mode_blocked">Locked in this mode</string>
+    <string name="bracket_params_meta_state_blocked">Locked in current state</string>
+    <string name="bracket_param_shots">Shots</string>
+    <string name="bracket_value_shots">%1$d shots</string>
+    <string name="bracket_param_ae_step">Step</string>
+    <string name="bracket_param_ae_order">Order</string>
+    <string name="bracket_param_ae_factor">M-mode variables</string>
+    <string name="bracket_param_wb_step">WB step</string>
+    <string name="bracket_param_adl_strength">ADL strength</string>
+    <string name="bracket_hint_tap">Tap to adjust</string>
+    <string name="bracket_hint_m_only">M mode only</string>
+    <string name="bracket_hint_two_shots_only">Only for 2 shots</string>
+    <string name="bracket_hint_mode_unsupported">Not supported in this mode</string>
+    <string name="bracket_hint_hdr_conflict">Conflicts with HDR</string>
+    <string name="bracket_hint_state_unavailable">Unavailable now</string>
+
+    <!-- Picker sheet -->
+    <string name="bracket_sheet_eyebrow">ADJUST · %1$s</string>
+    <string name="bracket_sheet_current">Current</string>
+    <string name="bracket_sheet_close">Close picker</string>
+    <string name="bracket_sheet_hint">Tap to apply and sync to the camera</string>
+    <string name="bracket_sheet_done">Done</string>
+
+    <!-- Tip cards -->
+    <string name="bracket_tip_wb">White balance bracketing shifts color temperature cooler / warmer each shot; it requires JPEG or another non-RAW format, and the camera will reject bracketing with RAW or RAW+JPEG.</string>
+    <string name="bracket_tip_adl">Active D-Lighting bracketing progressively lifts shadows and preserves highlights; it requires SDR tone, and the camera will reject bracketing in HLG.</string>
+
+    <!-- Footnote -->
+    <string name="bracket_foot_ae">Camera-native bracketing · original settings restored when finished or cancelled</string>
+    <string name="bracket_foot_wb">WB bracketing needs a non-RAW format · original settings restored when finished or cancelled</string>
+    <string name="bracket_foot_adl">ADL bracketing needs SDR tone · original settings restored when finished or cancelled</string>
+    <string name="bracket_foot_mode">Auto bracketing is unavailable in this mode · switch to P / A / S / M</string>
+    <string name="bracket_foot_hdr">Auto bracketing is unavailable with HDR on · turn off HDR in the camera menu and retry</string>
+    <string name="bracket_foot_disconnected">Camera not connected · connect a camera first</string>
+    <string name="bracket_foot_reading">Reading camera status · please wait</string>
+
+    <!-- Bottom CTA -->
+    <string name="bracket_cta_start">Start bracketing</string>
+    <string name="bracket_cta_disconnected">Camera not connected</string>
+    <string name="bracket_cta_reading">Reading camera status…</string>
+    <string name="bracket_cta_mode">Not supported in this mode</string>
+    <string name="bracket_cta_hdr">Unavailable with HDR on</string>
+    <string name="bracket_cta_unavailable">Unavailable</string>
+    <string name="bracket_cta_meta">%1$d shots · about %2$d sec</string>
+    <string name="bracket_cta_meta_mode">Switch camera to P / A / S / M</string>
+    <string name="bracket_cta_meta_hdr">Turn off HDR in the camera menu and retry</string>
+    <string name="bracket_cta_meta_disconnected">Connect a camera first</string>
+    <string name="bracket_cta_meta_reading">Reading camera status</string>
+    <string name="bracket_cta_meta_unavailable">Unavailable</string>
+</resources>

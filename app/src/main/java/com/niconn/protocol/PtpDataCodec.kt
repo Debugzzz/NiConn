@@ -263,22 +263,26 @@ object PtpDataCodec {
     /**
      * 解析 GetDevicePropDesc(0x1014) 的完整数据集（规范 9.4/9.6.2）：
      * PropCode(2) + DataType(2) + GetSet(1) + Default(DTS) + Current(DTS)
-     * + FormFlag(1) + [NumberOfValue(2) + SupportedValue[DTS]]。
-     * 仅支持 2 字节属性码（0x1014 不支持 4 字节码）与枚举 Form；Range 等其它 Form 返回空 values。
+     * + FormFlag(1) + [Form 数据]。
+     * 支持 UINT8/INT8/UINT16/INT16/UINT32/INT32；FormFlag=2 解析枚举值列表，
+     * FormFlag=1（Range：min/max/step）跳过数据并返回空 values，其余 Form 返回空 values。
      */
     fun parsePropDesc(data: ByteArray): PropDesc? {
-        if (data.size < 10) return null
+        if (data.size < 8) return null
         var offset = 0
         val code = littleEndianUShort(data, offset); offset += 2
         val dataType = littleEndianUShort(data, offset); offset += 2
         val getSet = (data[offset].toInt() and 0xFF) == 1; offset += 1
         val dts = when (dataType) {
-            0x0003, 0x0004 -> 2
-            0x0005, 0x0006 -> 4
+            0x0001, 0x0002 -> 1 // INT8 / UINT8
+            0x0003, 0x0004 -> 2 // INT16 / UINT16
+            0x0005, 0x0006 -> 4 // INT32 / UINT32
             else -> return null
         }
         fun readValue(off: Int): Long = when {
-            // 有符号类型（INT16 0x0003 / INT32 0x0005，如曝光补偿的负值）需符号扩展
+            // 有符号类型（INT8 0x0001 / INT16 0x0003 / INT32 0x0005）需符号扩展
+            dts == 1 && dataType == 0x0001 -> data[off].toLong()
+            dts == 1 -> data[off].toLong() and 0xFF
             dts == 2 && dataType == 0x0003 -> littleEndianUShort(data, off).toShort().toLong()
             dts == 2 -> littleEndianUShort(data, off).toLong()
             dataType == 0x0005 -> littleEndianInt(data, off).toLong()
@@ -289,12 +293,19 @@ object PtpDataCodec {
         val current = readValue(offset); offset += dts
         val formFlag = data[offset].toInt() and 0xFF; offset += 1
         val values = ArrayList<Long>()
-        if (formFlag == 2 && offset + 2 <= data.size) {
-            val count = littleEndianUShort(data, offset); offset += 2
-            repeat(count) {
-                if (offset + dts > data.size) return PropDesc(code, dataType, getSet, default, current, values)
-                values += readValue(offset)
-                offset += dts
+        when (formFlag) {
+            2 -> if (offset + 2 <= data.size) {
+                val count = littleEndianUShort(data, offset); offset += 2
+                repeat(count) {
+                    if (offset + dts > data.size) return PropDesc(code, dataType, getSet, default, current, values)
+                    values += readValue(offset)
+                    offset += dts
+                }
+            }
+            1 -> {
+                // Range 形式：min / max / step 各 DTS；PropDesc 无 range 字段，跳过数据即可。
+                val rangeBytes = dts * 3
+                if (offset + rangeBytes <= data.size) offset += rangeBytes
             }
         }
         return PropDesc(code, dataType, getSet, default, current, values)

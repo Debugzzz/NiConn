@@ -25,7 +25,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v1.2.2**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v1.3.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -90,6 +90,13 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 - **Disconnect safety**: shooting continues independently inside the camera; if the phone disconnects, the app keeps a notice that the camera may still be shooting instead of falsely reporting it stopped
 - **Protocol limit**: the app cannot open or modify camera menu parameters (interval, shot count, exposure smoothing, time-lapse video, etc.). Configure them in the camera menu first; the menu may be unavailable while connected to the phone, so set it before connecting
 
+### Auto Bracketing (Tools → Auto Bracketing)
+
+- Native **Exposure (AE only) / White Balance / Active D-Lighting** bracketing; the Tools summary card shows camera mode, original bracketing state, HDR and exposure EV step
+- Adjust shots (3 / 5 / 7 / 9 for AE / WB; 2–5 for ADL), step, shooting order and M-mode change factor; incompatible choices (7 / 9 shots with ≥2.0 EV step, ADL strength beyond 2 shots, M-mode factor outside M) are disabled in place
+- Snapshots the original camera bracketing settings, writes the native bracketing properties and triggers frames one by one; the running page shows a progress ring, exposure-sequence filmstrip and restore snapshot; original settings are restored on completion, stop, cancellation or error
+- Native bracketing properties follow the Z50II MTP spec; real-camera read/write, triggering and restore behaviour should still be verified on device
+
 ### Tools
 
 | Tool | Description |
@@ -98,6 +105,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 | Depth of Field / Hyperfocal | DOF range, hyperfocal distance, near / far limits |
 | Equivalent Focal Length / FOV | DX ↔ FX equivalence and horizontal / vertical / diagonal angles of view |
 | Storage & Battery Estimator | Shots, recordable duration and battery estimate by format and capacity |
+| Auto Bracketing | Native camera bracketing (AE only / WB / ADL): set shots, step and order, trigger a full sequence with live progress and restore original settings on completion / stop / error |
 | Bulb / Long Exposure Timer | Reads camera mode, shutter and remaining exposure; preset / custom countdown, exposure history, optional remote Bulb control that restores camera settings |
 | Level | Live roll, pitch and portrait yaw gauges from the camera's level-sensor properties |
 
@@ -145,15 +153,16 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v1.2.2.apk](release/NiConn-v1.2.2.apk)
-- Version: **v1.2.2** (versionCode 18, debug signed)
+- APK: [release/NiConn-v1.3.0.apk](release/NiConn-v1.3.0.apk)
+- Version: **v1.3.0** (versionCode 19, debug signed)
 - Build date: 2026-12-30
-- Unit tests: 345 test cases, all passing
-- Release notes: [docs/releases/v1.2.2.md](docs/releases/v1.2.2.md)
+- Unit tests: 412 passed
+- Release notes: [docs/releases/v1.3.0.md](docs/releases/v1.3.0.md)
+- SHA-256: `aa440750e1f81f8b808aa18450f41d3e2f0875ba28dc8d576aece7cb414ba832`
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v1.2.2.apk
+adb install -r release/NiConn-v1.3.0.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
@@ -171,6 +180,10 @@ Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
 
 - **App-controlled**: Tools → Interval Shooting → set interval, shots / duration, fps and options → Start.
 - **Camera built-in**: enable Interval Shooting in the camera menu and configure interval, shots, exposure smoothing, etc. → return to Tools → Interval Shooting → switch to Camera built-in → read the plan and start; stop at any time.
+
+### Auto Bracketing
+
+- Tools → Auto Bracketing → choose Exposure (AE only), White balance, or Active D-Lighting, adjust shots, step and order → Start bracketing. Stop while running if needed; completion or stopping restores the camera's original bracketing settings.
 
 ## Building & Testing
 
@@ -215,7 +228,7 @@ app/src/main/java/com/niconn/
 ├── protocol/     # PTP/IP frames, commands, datasets and event parsing
 ├── service/      # Camera control, LiveView, gallery, interval controllers
 ├── interval/     # Dual-mode interval shooting UI, ViewModel, foreground service
-├── tools/        # ND / DOF / equivalent focal length / storage estimator
+├── tools/        # ND / DOF / equivalent focal length / storage estimator / Bulb / Level / Auto Bracketing
 ├── watermark/    # Watermark rendering and EXIF
 └── update/       # GitHub Releases update checker
 app/src/main/res/ # Chinese / English strings and resources

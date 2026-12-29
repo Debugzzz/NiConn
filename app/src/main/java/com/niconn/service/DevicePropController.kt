@@ -41,6 +41,32 @@ object PropSpecs {
     val ANGLE_PITCH = PropSpec(0xD07D, PropType.INT32)
     /** 竖拍偏航/滚转角（16.16 定点，0/180° 为水平，0xFFFFFFFF 无效）。 */
     val ANGLE_YAW = PropSpec(0xD07E, PropType.INT32)
+    /** 自动包围：开关（0=关/1=开）。 */
+    val ENABLE_BRACKETING = PropSpec(0xD0C0, PropType.UINT8)
+    /** 自动包围：类型（0=AE&闪光/1=仅AE/2=仅闪光/3=WB/4=ADL）。 */
+    val BRACKETING_TYPE = PropSpec(0xD078, PropType.UINT8)
+    /** 自动包围：AE 步长枚举码（2=0.3 ... 18=3.0）。 */
+    val AE_BRACKETING_STEP = PropSpec(0xD0C1, PropType.UINT8)
+    /** 自动包围：AE 张数图案（0x0403/0x0405/0x0407/0x0409）。 */
+    val AE_BRACKETING_PATTERN = PropSpec(0xD0C2, PropType.UINT16)
+    /** 自动包围：AE 下一张序号（只读，1..9）。 */
+    val AE_BRACKETING_COUNT = PropSpec(0xD0C3, PropType.UINT8)
+    /** 自动包围：WB 步长（1/2/3 档）。 */
+    val WB_BRACKETING_STEP = PropSpec(0xD0C4, PropType.UINT8)
+    /** 自动包围：WB 张数图案（0x0403/0x0405/0x0407/0x0409）。 */
+    val WB_BRACKETING_PATTERN = PropSpec(0xD0C5, PropType.UINT16)
+    /** 自动包围：ADL 张数图案（0x0002..0x0005）。 */
+    val ADL_BRACKETING_PATTERN = PropSpec(0xD0C6, PropType.UINT16)
+    /** 自动包围：ADL 效果（0xFFFF=自动，2=低，3=标准，4=高，5=极高）。 */
+    val ADL_BRACKETING_STEP = PropSpec(0xD0C7, PropType.UINT16)
+    /** 自动包围：闪光/速度改变因子（0..4）。 */
+    val SELECT_BRACKET_CHANGE_FACTOR = PropSpec(0xD079, PropType.UINT8)
+    /** 自动包围：包围顺序（0=0→-→+，1=-→0→+）。 */
+    val BRACKETING_ORDER = PropSpec(0xD07A, PropType.UINT8)
+    /** 曝光 EV 步长（2=1/3 档，3=1/2 档，6=1 档）。 */
+    val EXPOSURE_EV_STEP = PropSpec(0xD056, PropType.UINT8)
+    /** HDR 模式（0=关）。 */
+    val HDR_MODE = PropSpec(0xD130, PropType.UINT16)
 }
 
 /**

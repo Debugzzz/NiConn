@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Top bar -->
+    <string name="params_back">Back</string>
+    <string name="params_breadcrumb">TOOLBOX  /  CAMERA</string>
+    <string name="params_title">Camera Settings</string>
+    <string name="params_refresh">Refresh camera parameters</string>
+
+    <!-- Current mode card -->
+    <string name="params_mode_eyebrow">CURRENT MODE</string>
+    <string name="params_mode_unknown">Unknown mode</string>
+    <string name="params_mode_desc_unknown">Reading the current camera mode</string>
+    <string name="params_mode_desc_disconnected">Connect a camera to read the mode</string>
+    <string name="params_mode_title_p">Program Auto P</string>
+    <string name="params_mode_title_a">Aperture Priority A</string>
+    <string name="params_mode_title_s">Shutter Priority S</string>
+    <string name="params_mode_title_m">Manual M</string>
+    <string name="params_mode_title_auto">Auto AUTO</string>
+    <string name="params_mode_title_scene">Scene SCN</string>
+    <string name="params_mode_title_u1">User Setting U1</string>
+    <string name="params_mode_title_u2">User Setting U2</string>
+    <string name="params_mode_title_u3">User Setting U3</string>
+    <string name="params_mode_desc_p">Camera sets aperture and shutter</string>
+    <string name="params_mode_desc_a">You set aperture, camera matches shutter</string>
+    <string name="params_mode_desc_s">You set shutter, camera matches aperture</string>
+    <string name="params_mode_desc_m">You control aperture and shutter</string>
+    <string name="params_mode_desc_auto">Camera handles all exposure settings</string>
+    <string name="params_mode_desc_scene">Exposure matched to the selected scene</string>
+    <string name="params_mode_desc_user">Shoot with your saved user setting</string>
+    <string name="params_sync_live">Live sync</string>
+    <string name="params_sync_just_now">Just synced</string>
+    <string name="params_sync_seconds_ago">%1$s ago</string>
+    <string name="params_sync_reading">Reading…</string>
+    <string name="params_sync_disconnected">Offline</string>
+
+    <!-- Parameter groups -->
+    <string name="params_group_exposure">Exposure</string>
+    <string name="params_group_color">Color &amp; Metering</string>
+    <string name="params_group_focus">Focus</string>
+    <string name="params_group_count_all">%1$d adjustable</string>
+    <string name="params_group_count_mixed">%1$d adjustable · %2$d locked</string>
+
+    <!-- Parameter labels -->
+    <string name="params_param_aperture">Aperture</string>
+    <string name="params_param_shutter">Shutter</string>
+    <string name="params_param_iso">ISO</string>
+    <string name="params_param_ev">Exposure Comp.</string>
+    <string name="params_param_wb">White Balance</string>
+    <string name="params_param_metering">Metering</string>
+    <string name="params_param_focus_mode">Focus Mode</string>
+    <string name="params_param_focus_area">Focus Area</string>
+    <string name="params_tap_to_adjust">Tap to adjust</string>
+
+    <!-- Lock reasons -->
+    <string name="params_lock_disconnected">Camera not connected</string>
+    <string name="params_lock_camera_read_only">Camera read-only</string>
+    <string name="params_lock_mode_auto_match">%1$s mode auto-match</string>
+    <string name="params_lock_mode_locked_auto">AUTO mode locked</string>
+    <string name="params_lock_mode_locked_scene">Scene mode locked</string>
+    <string name="params_lock_bulb">Bulb/Time locked</string>
+    <string name="params_lock_mf_single">Fixed single-point in MF</string>
+    <string name="params_lock_unavailable">Unavailable</string>
+
+    <!-- Footnote -->
+    <string name="params_foot_live">Live camera readout · greyed items are locked in the current mode</string>
+    <string name="params_foot_disconnected">Connect a camera first</string>
+
+    <!-- Bottom picker sheet -->
+    <string name="params_sheet_title">ADJUST · %1$s</string>
+    <string name="params_sheet_current">Current</string>
+    <string name="params_sheet_close">Close picker</string>
+    <string name="params_sheet_hint">Drag or tap to select · syncs immediately after write</string>
+    <string name="params_sheet_done">Done</string>
+
+    <!-- Toolbox hub summary -->
+    <string name="params_hub_title">Camera Settings</string>
+    <string name="params_hub_status_live">Live sync · Just synced</string>
+    <string name="params_hub_status_reading">Reading…</string>
+    <string name="params_hub_status_disconnected">Camera not connected</string>
+    <string name="params_hub_mode_label">CURRENT MODE</string>
+    <string name="params_hub_mode_title_p">Program Auto</string>
+    <string name="params_hub_mode_title_a">Aperture Priority</string>
+    <string name="params_hub_mode_title_s">Shutter Priority</string>
+    <string name="params_hub_mode_title_m">Manual</string>
+    <string name="params_hub_mode_title_auto">Auto</string>
+    <string name="params_hub_mode_title_scene">Scene</string>
+    <string name="params_hub_mode_title_u1">User Setting U1</string>
+    <string name="params_hub_mode_title_u2">User Setting U2</string>
+    <string name="params_hub_mode_title_u3">User Setting U3</string>
+    <string name="params_hub_mode_title_unknown">Unknown mode</string>
+    <string name="params_hub_mode_desc_p">Camera sets aperture and shutter</string>
+    <string name="params_hub_mode_desc_a">Camera matches shutter</string>
+    <string name="params_hub_mode_desc_s">Camera matches aperture</string>
+    <string name="params_hub_mode_desc_m">Manual aperture and shutter</string>
+    <string name="params_hub_mode_desc_auto">Fully automatic exposure</string>
+    <string name="params_hub_mode_desc_scene">Matched to the scene</string>
+    <string name="params_hub_mode_desc_user">Uses saved settings</string>
+    <string name="params_hub_mode_desc_unknown">Reading camera mode</string>
+    <string name="params_hub_mode_desc_disconnected">Connect to view and adjust</string>
+    <string name="params_hub_pill_wb_label">WB</string>
+    <string name="params_hub_pill_focus_label">Focus</string>
+    <string name="params_hub_pill_metering_label">Metering</string>
+</resources>
