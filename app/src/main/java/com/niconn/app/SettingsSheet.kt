@@ -59,7 +59,7 @@ import com.niconn.update.UpdateChecker
 import com.niconn.update.UpdateResult
 import kotlinx.coroutines.launch
 
-private const val REPO_URL = "https://github.com/Debugzzz/NiConn_DEMO"
+private const val REPO_URL = "https://github.com/Debugzzz/NiConn"
 
 /**
  * 左侧设置抽屉：占屏宽约 3/4，深色遮罩点击关闭，支持返回键关闭。
