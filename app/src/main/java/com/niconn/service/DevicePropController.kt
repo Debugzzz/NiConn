@@ -67,6 +67,8 @@ object PropSpecs {
     val EXPOSURE_EV_STEP = PropSpec(0xD056, PropType.UINT8)
     /** HDR 模式（0=关）。 */
     val HDR_MODE = PropSpec(0xD130, PropType.UINT16)
+    /** 用户模式（U1/U2/U3）实际拍摄模式编码（0..18 场景，19=P，20=S，21=A，22=M，23=AUTO）。 */
+    val USER_MODE = PropSpec(0xD0FC, PropType.UINT8)
 }
 
 /**

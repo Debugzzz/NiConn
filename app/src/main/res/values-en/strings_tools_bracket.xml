@@ -14,6 +14,7 @@
     <string name="bracket_guard_reading_title">Reading camera status…</string>
     <string name="bracket_guard_reading_desc">Please wait</string>
     <string name="bracket_guard_mode_title">Auto bracketing is unavailable in %1$s mode</string>
+    <string name="bracket_guard_mode_generic_title">Auto bracketing is not supported in this mode</string>
     <string name="bracket_guard_mode_desc">Switch the camera to P / A / S / M mode before using auto bracketing.</string>
     <string name="bracket_guard_hdr_title">Camera HDR is on and conflicts with auto bracketing</string>
     <string name="bracket_guard_hdr_desc">Turn off HDR in the camera menu and check again.</string>

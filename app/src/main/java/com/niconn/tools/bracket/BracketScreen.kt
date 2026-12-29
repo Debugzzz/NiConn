@@ -13,11 +13,12 @@ fun BracketScreen(
     viewModel: BracketViewModel,
     onBack: () -> Unit,
     onGoConnect: () -> Unit = {},
+    cameraName: String? = null,
 ) {
     val state by viewModel.state.collectAsState()
     if (state.phase == BracketPhase.IDLE) {
         BracketSetupScreen(viewModel = viewModel, onBack = onBack, onGoConnect = onGoConnect)
     } else {
-        BracketRunningScreen(viewModel = viewModel)
+        BracketRunningScreen(viewModel = viewModel, cameraName = cameraName)
     }
 }

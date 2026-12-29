@@ -262,11 +262,31 @@ object BracketPlan {
 
     fun estimateSeconds(count: Int): Int = maxOf(2, count * 2)
 
-    /** 0x500E 曝光模式是否属于 P/A/S/M。 */
-    fun isPsamMode(raw: Long?): Boolean = when (raw) {
-        BulbFormat.MODE_M, BulbFormat.MODE_P, BulbFormat.MODE_A, BulbFormat.MODE_S -> true
-        else -> false
+    /** 将 ExposureMode 与 UserMode(0xD0FC) 解析为实际拍摄模式；非 U 模式原样返回 raw。 */
+    fun resolveEffectiveMode(raw: Long?, userModeRaw: Long?): Long? {
+        if (!isUserModeRaw(raw)) return raw
+        val userMode = userModeRaw ?: return null
+        return when (userMode) {
+            in 0L..18L -> BulbFormat.MODE_SCENE
+            19L -> BulbFormat.MODE_P
+            20L -> BulbFormat.MODE_S
+            21L -> BulbFormat.MODE_A
+            22L -> BulbFormat.MODE_M
+            23L -> BulbFormat.MODE_AUTO
+            else -> null
+        }
     }
+
+    /** 解析后的有效曝光模式是否属于 P/A/S/M。 */
+    fun isPsamMode(raw: Long?, userModeRaw: Long? = null): Boolean =
+        when (resolveEffectiveMode(raw, userModeRaw)) {
+            BulbFormat.MODE_M, BulbFormat.MODE_P, BulbFormat.MODE_A, BulbFormat.MODE_S -> true
+            else -> false
+        }
+
+    /** 解析后的有效曝光模式是否为 M 档。 */
+    fun isMMode(raw: Long?, userModeRaw: Long? = null): Boolean =
+        resolveEffectiveMode(raw, userModeRaw) == BulbFormat.MODE_M
 
     fun modeBadge(raw: Long?): String = when (raw) {
         BulbFormat.MODE_M -> "M"
@@ -281,50 +301,68 @@ object BracketPlan {
         else -> "--"
     }
 
-    fun modeName(raw: Long?): String = when (raw) {
-        BulbFormat.MODE_M -> AppLanguage.tr("手动 M", "Manual M")
-        BulbFormat.MODE_P -> AppLanguage.tr("程序自动 P", "Program Auto P")
-        BulbFormat.MODE_A -> AppLanguage.tr("光圈优先 A", "Aperture Priority A")
-        BulbFormat.MODE_S -> AppLanguage.tr("快门优先 S", "Shutter Priority S")
-        BulbFormat.MODE_AUTO -> AppLanguage.tr("自动 AUTO", "Auto AUTO")
-        BulbFormat.MODE_SCENE -> AppLanguage.tr("场景 SCN", "Scene SCN")
-        BulbFormat.MODE_U1 -> AppLanguage.tr("用户模式 U1", "User Mode U1")
-        BulbFormat.MODE_U2 -> AppLanguage.tr("用户模式 U2", "User Mode U2")
-        BulbFormat.MODE_U3 -> AppLanguage.tr("用户模式 U3", "User Mode U3")
-        else -> "--"
+    fun modeName(raw: Long?, userModeRaw: Long? = null): String {
+        if (isUserModeRaw(raw)) {
+            val badge = modeBadge(raw)
+            val effective = resolveEffectiveMode(raw, userModeRaw)
+                ?: return AppLanguage.tr("用户模式 $badge", "User Mode $badge")
+            val effectiveName = modeName(effective)
+            return AppLanguage.tr(
+                "用户模式 $badge · $effectiveName",
+                "User Mode $badge · $effectiveName",
+            )
+        }
+        return when (raw) {
+            BulbFormat.MODE_M -> AppLanguage.tr("手动 M", "Manual M")
+            BulbFormat.MODE_P -> AppLanguage.tr("程序自动 P", "Program Auto P")
+            BulbFormat.MODE_A -> AppLanguage.tr("光圈优先 A", "Aperture Priority A")
+            BulbFormat.MODE_S -> AppLanguage.tr("快门优先 S", "Shutter Priority S")
+            BulbFormat.MODE_AUTO -> AppLanguage.tr("自动 AUTO", "Auto AUTO")
+            BulbFormat.MODE_SCENE -> AppLanguage.tr("场景 SCN", "Scene SCN")
+            else -> "--"
+        }
     }
 
-    fun modeDesc(raw: Long?): String = when (raw) {
-        BulbFormat.MODE_M -> AppLanguage.tr(
-            "光圈与快门均由你决定",
-            "You set both aperture and shutter",
-        )
-        BulbFormat.MODE_P -> AppLanguage.tr(
-            "相机自动决定光圈与快门",
-            "Camera sets aperture and shutter automatically",
-        )
-        BulbFormat.MODE_A -> AppLanguage.tr(
-            "你决定光圈，相机匹配快门",
-            "You set aperture; camera matches shutter",
-        )
-        BulbFormat.MODE_S -> AppLanguage.tr(
-            "你决定快门，相机匹配光圈",
-            "You set shutter; camera matches aperture",
-        )
-        BulbFormat.MODE_AUTO -> AppLanguage.tr(
-            "自动模式不支持自动包围",
-            "Auto mode does not support auto bracketing",
-        )
-        BulbFormat.MODE_SCENE -> AppLanguage.tr(
-            "场景模式不支持自动包围",
-            "Scene mode does not support auto bracketing",
-        )
-        BulbFormat.MODE_U1, BulbFormat.MODE_U2, BulbFormat.MODE_U3 -> AppLanguage.tr(
-            "用户模式请切换至 P/A/S/M 后使用自动包围",
-            "Switch to P/A/S/M to use auto bracketing",
-        )
-        else -> "--"
+    fun modeDesc(raw: Long?, userModeRaw: Long? = null): String {
+        if (isUserModeRaw(raw)) {
+            val effective = resolveEffectiveMode(raw, userModeRaw)
+                ?: return AppLanguage.tr(
+                    "无法读取用户模式设置",
+                    "Could not read the user mode setting",
+                )
+            return modeDesc(effective)
+        }
+        return when (raw) {
+            BulbFormat.MODE_M -> AppLanguage.tr(
+                "光圈与快门均由你决定",
+                "You set both aperture and shutter",
+            )
+            BulbFormat.MODE_P -> AppLanguage.tr(
+                "相机自动决定光圈与快门",
+                "Camera sets aperture and shutter automatically",
+            )
+            BulbFormat.MODE_A -> AppLanguage.tr(
+                "你决定光圈，相机匹配快门",
+                "You set aperture; camera matches shutter",
+            )
+            BulbFormat.MODE_S -> AppLanguage.tr(
+                "你决定快门，相机匹配光圈",
+                "You set shutter; camera matches aperture",
+            )
+            BulbFormat.MODE_AUTO -> AppLanguage.tr(
+                "自动模式不支持自动包围",
+                "Auto mode does not support auto bracketing",
+            )
+            BulbFormat.MODE_SCENE -> AppLanguage.tr(
+                "场景模式不支持自动包围",
+                "Scene mode does not support auto bracketing",
+            )
+            else -> "--"
+        }
     }
+
+    private fun isUserModeRaw(raw: Long?): Boolean =
+        raw == BulbFormat.MODE_U1 || raw == BulbFormat.MODE_U2 || raw == BulbFormat.MODE_U3
 
     /** 曝光 EV 步长标签。 */
     fun evStepLabel(raw: Long?): String = when (raw) {

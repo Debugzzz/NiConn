@@ -302,6 +302,7 @@ fun ToolsScreen(
                     viewModel = bracketViewModel,
                     onBack = { navigate(ToolsRoute.HUB) },
                     onGoConnect = goConnect,
+                    cameraName = shortCameraName(details?.model),
                 )
                 ToolsRoute.ND -> NdLongExposureScreen(onBack = { navigate(ToolsRoute.HUB) })
                 ToolsRoute.DOF -> DepthOfFieldScreen(onBack = { navigate(ToolsRoute.HUB) })

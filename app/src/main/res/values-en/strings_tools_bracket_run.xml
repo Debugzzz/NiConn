@@ -2,7 +2,7 @@
 <resources>
     <!-- Auto Bracketing: running / completed / stopped / error screen -->
     <string name="bracket_run_back">Back</string>
-    <string name="bracket_run_camera_name">Z50II</string>
+    <string name="bracket_run_camera_fallback">Z50II</string>
     <string name="bracket_run_hero_readout">%1$s · %2$s · %3$s</string>
 
     <string name="bracket_run_pill_starting">Preparing</string>

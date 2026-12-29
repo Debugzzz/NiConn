@@ -2,7 +2,7 @@
 <resources>
     <!-- 自动包围：运行 / 完成 / 停止 / 错误页 -->
     <string name="bracket_run_back">返回</string>
-    <string name="bracket_run_camera_name">Z50II</string>
+    <string name="bracket_run_camera_fallback">Z50II</string>
     <string name="bracket_run_hero_readout">%1$s · %2$s · %3$s</string>
 
     <string name="bracket_run_pill_starting">正在准备</string>

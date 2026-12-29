@@ -36,6 +36,7 @@ data class BracketUiState(
     val connected: Boolean = false,
     val cameraLoaded: Boolean = false,
     val exposureModeRaw: Long? = null,
+    val userModeRaw: Long? = null,
     val hdrOn: Boolean = false,
     val exposureEvStepRaw: Long? = null,
     val originalEnabled: Boolean = false,
@@ -61,7 +62,7 @@ data class BracketUiState(
         get() = when {
             !connected -> BracketBlockReason.DISCONNECTED
             !cameraLoaded -> BracketBlockReason.READING
-            !BracketPlan.isPsamMode(exposureModeRaw) -> BracketBlockReason.MODE
+            !BracketPlan.isPsamMode(exposureModeRaw, userModeRaw) -> BracketBlockReason.MODE
             hdrOn -> BracketBlockReason.HDR
             else -> null
         }
@@ -303,6 +304,7 @@ class BracketViewModel(
                 !coreLoaded -> state.copy(
                     connected = true,
                     cameraLoaded = false,
+                    userModeRaw = status.userMode,
                     error = if (state.phase == BracketPhase.ERROR) state.error else statusReadError(),
                 )
                 else -> {
@@ -311,6 +313,7 @@ class BracketViewModel(
                         connected = true,
                         cameraLoaded = true,
                         exposureModeRaw = status.exposureMode,
+                        userModeRaw = status.userMode,
                         hdrOn = (status.hdrMode ?: 0L) != 0L,
                         exposureEvStepRaw = newEvRaw,
                         originalEnabled = status.enableBracketing == 1L,
@@ -645,6 +648,7 @@ class BracketViewModel(
             connected = connected,
             cameraLoaded = false,
             exposureModeRaw = null,
+            userModeRaw = null,
             hdrOn = false,
             exposureEvStepRaw = null,
             originalEnabled = false,

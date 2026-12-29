@@ -5,6 +5,7 @@ import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpIpSession
 import com.niconn.service.DevicePropController
 import com.niconn.service.PropSpecs
+import com.niconn.tools.bulb.BulbFormat
 import java.io.IOException
 import java.util.Locale
 import kotlinx.coroutines.CancellationException
@@ -25,6 +26,7 @@ data class BracketCameraStatus(
     val wbStep: Long? = null,
     val adlPattern: Long? = null,
     val adlStep: Long? = null,
+    val userMode: Long? = null,
 ) {
     val connected: Boolean
         get() = exposureMode != null || enableBracketing != null || exposureEvStep != null
@@ -54,8 +56,14 @@ class BracketController(
     /** 读取相机拍摄模式与包围状态；逐属性容错，关键项全部不可读或连接 IO 失败时返回 null。 */
     suspend fun readStatus(): BracketCameraStatus? {
         return try {
+            val exposureMode = safeRead(PropSpecs.EXPOSURE_MODE)
+            val userMode = if (isUserMode(exposureMode)) {
+                safeRead(PropSpecs.USER_MODE)
+            } else {
+                null
+            }
             val status = BracketCameraStatus(
-                exposureMode = safeRead(PropSpecs.EXPOSURE_MODE),
+                exposureMode = exposureMode,
                 hdrMode = safeRead(PropSpecs.HDR_MODE),
                 exposureEvStep = safeRead(PropSpecs.EXPOSURE_EV_STEP),
                 enableBracketing = safeRead(PropSpecs.ENABLE_BRACKETING),
@@ -69,6 +77,7 @@ class BracketController(
                 wbStep = safeRead(PropSpecs.WB_BRACKETING_STEP),
                 adlPattern = safeRead(PropSpecs.ADL_BRACKETING_PATTERN),
                 adlStep = safeRead(PropSpecs.ADL_BRACKETING_STEP),
+                userMode = userMode,
             )
             status.takeIf { it.connected }
         } catch (e: CancellationException) {
@@ -77,6 +86,9 @@ class BracketController(
             null
         }
     }
+
+    private fun isUserMode(raw: Long?): Boolean =
+        raw == BulbFormat.MODE_U1 || raw == BulbFormat.MODE_U2 || raw == BulbFormat.MODE_U3
 
     /** 读取包围相关属性快照（用于结束后恢复）；全部不可读或连接 IO 失败时返回 null。 */
     suspend fun readSnapshot(): BracketSnapshot? {

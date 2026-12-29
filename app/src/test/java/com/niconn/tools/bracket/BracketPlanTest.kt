@@ -315,6 +315,59 @@ class BracketPlanTest {
     }
 
     @Test
+    fun `u modes resolve via user mode setting`() {
+        // 非 U 模式原样返回 raw，忽略 userModeRaw
+        assertEquals(BulbFormat.MODE_M, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_M, 22L))
+        assertEquals(BulbFormat.MODE_AUTO, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_AUTO, 22L))
+        assertNull(BracketPlan.resolveEffectiveMode(null, 22L))
+
+        assertEquals(BulbFormat.MODE_SCENE, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 0L))
+        assertEquals(BulbFormat.MODE_SCENE, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 18L))
+        assertEquals(BulbFormat.MODE_P, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 19L))
+        assertEquals(BulbFormat.MODE_S, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 20L))
+        assertEquals(BulbFormat.MODE_A, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 21L))
+        assertEquals(BulbFormat.MODE_M, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 22L))
+        assertEquals(BulbFormat.MODE_AUTO, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 23L))
+        assertEquals(BulbFormat.MODE_A, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U2, 21L))
+        assertEquals(BulbFormat.MODE_M, BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U3, 22L))
+        assertNull(BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, 24L))
+        assertNull(BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, -1L))
+        assertNull(BracketPlan.resolveEffectiveMode(BulbFormat.MODE_U1, null))
+
+        assertTrue(BracketPlan.isPsamMode(BulbFormat.MODE_U1, 21L))
+        assertTrue(BracketPlan.isPsamMode(BulbFormat.MODE_U1, 19L))
+        assertTrue(BracketPlan.isPsamMode(BulbFormat.MODE_U1, 20L))
+        assertTrue(BracketPlan.isPsamMode(BulbFormat.MODE_U1, 22L))
+        assertFalse(BracketPlan.isPsamMode(BulbFormat.MODE_U1, null))
+        assertFalse(BracketPlan.isPsamMode(BulbFormat.MODE_U1))
+        assertFalse(BracketPlan.isPsamMode(BulbFormat.MODE_U1, 23L))
+        assertFalse(BracketPlan.isPsamMode(BulbFormat.MODE_U1, 0L))
+
+        assertTrue(BracketPlan.isMMode(BulbFormat.MODE_U1, 22L))
+        assertTrue(BracketPlan.isMMode(BulbFormat.MODE_U3, 22L))
+        assertTrue(BracketPlan.isMMode(BulbFormat.MODE_M))
+        assertFalse(BracketPlan.isMMode(BulbFormat.MODE_U1, 21L))
+        assertFalse(BracketPlan.isMMode(BulbFormat.MODE_U1, null))
+        assertFalse(BracketPlan.isMMode(BulbFormat.MODE_A))
+
+        assertEquals("用户模式 U1 · 光圈优先 A", BracketPlan.modeName(BulbFormat.MODE_U1, 21L))
+        assertEquals("用户模式 U2 · 程序自动 P", BracketPlan.modeName(BulbFormat.MODE_U2, 19L))
+        assertEquals("用户模式 U3 · 手动 M", BracketPlan.modeName(BulbFormat.MODE_U3, 22L))
+        assertEquals("用户模式 U1 · 场景 SCN", BracketPlan.modeName(BulbFormat.MODE_U1, 5L))
+        assertEquals("用户模式 U1 · 自动 AUTO", BracketPlan.modeName(BulbFormat.MODE_U1, 23L))
+        assertEquals("用户模式 U1", BracketPlan.modeName(BulbFormat.MODE_U1, null))
+        assertEquals("用户模式 U1", BracketPlan.modeName(BulbFormat.MODE_U1, 24L))
+        assertEquals("手动 M", BracketPlan.modeName(BulbFormat.MODE_M, 22L))
+
+        assertEquals("你决定光圈，相机匹配快门", BracketPlan.modeDesc(BulbFormat.MODE_U1, 21L))
+        assertEquals("光圈与快门均由你决定", BracketPlan.modeDesc(BulbFormat.MODE_U1, 22L))
+        assertEquals("场景模式不支持自动包围", BracketPlan.modeDesc(BulbFormat.MODE_U1, 0L))
+        assertEquals("无法读取用户模式设置", BracketPlan.modeDesc(BulbFormat.MODE_U1, null))
+        assertEquals("无法读取用户模式设置", BracketPlan.modeDesc(BulbFormat.MODE_U1, 24L))
+        assertEquals("光圈与快门均由你决定", BracketPlan.modeDesc(BulbFormat.MODE_M, 21L))
+    }
+
+    @Test
     fun `prop desc supports uint8 int8 and range forms`() {
         // UINT8 枚举：0xD0C0 EnableBracketing，default 0 / current 1 / 枚举 [0, 1]
         val uint8 = byteArrayOf(
@@ -384,5 +437,9 @@ class BracketPlanTest {
         assertEquals("Exposure", BracketPlan.typeLabel(BracketType.AE))
         assertEquals("Auto", BracketPlan.adlStepLabel(-1))
         assertEquals("5 shots · Step ±1.0 EV", BracketPlan.summaryText(BracketDraft(aeCount = 5, aeStepEv = 1.0)))
+        assertEquals("User Mode U1 · Aperture Priority A", BracketPlan.modeName(BulbFormat.MODE_U1, 21L))
+        assertEquals("User Mode U1", BracketPlan.modeName(BulbFormat.MODE_U1, null))
+        assertEquals("Could not read the user mode setting", BracketPlan.modeDesc(BulbFormat.MODE_U1, null))
+        assertEquals("You set both aperture and shutter", BracketPlan.modeDesc(BulbFormat.MODE_U1, 22L))
     }
 }

@@ -13,7 +13,8 @@
     <string name="bracket_go_connect">去连接</string>
     <string name="bracket_guard_reading_title">正在读取相机状态…</string>
     <string name="bracket_guard_reading_desc">请稍候</string>
-    <string name="bracket_guard_mode_title">当前%1$s 模式不支持自动包围</string>
+    <string name="bracket_guard_mode_title">当前 %1$s 模式不支持自动包围</string>
+    <string name="bracket_guard_mode_generic_title">当前模式不支持自动包围</string>
     <string name="bracket_guard_mode_desc">请将相机切换到 P / A / S / M 后再使用自动包围。</string>
     <string name="bracket_guard_hdr_title">相机已开启 HDR，与自动包围冲突</string>
     <string name="bracket_guard_hdr_desc">请在相机菜单关闭 HDR 后重新检测。</string>

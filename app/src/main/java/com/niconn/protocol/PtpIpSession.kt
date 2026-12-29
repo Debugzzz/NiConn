@@ -622,8 +622,7 @@ open class PtpIpSession(
  *
  * 结构：uuid(16) + name(UTF-16) + null(2) + bufferSize(4LE)
  * - uuid 即客户端持久化 GUID（SnapBridge 存于 "BonjourConnectGuid"）；
- *   线上字节 2d ad 7e 8f 61 1e 4d 0a b7 10 99 ab d7 5e 89 d6
- *   对应 UUID 2dad7e8f-611e-4d0a-b710-99abd75e89d6。
+ *   线上字节为 UUID 的 16 字节原始形式，按 UUID 字段顺序直接排列。
  * - name 字节序由 mode 决定（智能设备 UTF-16BE / 计算机 UTF-16LE）。
  * - tail：名称空终止符 00 00 + bufferSize（默认 65536 = 00 00 01 00）。
  */

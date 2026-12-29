@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Debugzzz/NiConn/releases"><img src="https://img.shields.io/github/v/release/Debugzzz/NiConn?display_name=tag&sort=semver" alt="Release" /></a>
+  <a href="https://github.com/Debugzzz/NiConn/actions/workflows/ci.yml"><img src="https://github.com/Debugzzz/NiConn/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin + Jetpack Compose" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20NC%201.0.0%20%2B%20Anthropic%20Exclusion-blue" alt="License" /></a>
@@ -25,7 +26,7 @@
 
 手机开启热点，相机通过「连接至智能设备」的 STA 模式加入热点后，NiConn 可以完成相机发现、配对、实时取景、参数调节、间隔拍摄、相册管理与照片水印等完整工作流。
 
-> 当前正式版本：**v1.3.0**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
+> 当前正式版本：**v1.4.0**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
 
 ## 🎬 介绍视频
 
@@ -104,8 +105,10 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 ### 自动包围（工具 → 实用功能 → 自动包围）
 
 - 支持相机原生 **曝光（AE only）/ 白平衡 / 动态 D-Lighting** 三类包围，入口摘要板块实时显示当前模式、原包围状态、HDR 与曝光步长
-- 可调张数（曝光 / 白平衡 3 / 5 / 7 / 9 张；ADL 2–5 张）、步长、拍摄顺序与 M 档变化量；7 / 9 张与 ≥2.0 EV 步长互斥、ADL 强度仅 2 张时可选、M 档变化量仅 M 档生效等规则在界面中直接置灰说明
-- 开始前快照相机原包围设置，通过 PTP 写入相机原生包围属性并逐张触发拍摄；运行页显示进度环、曝光序列胶片条与原设置快照；完成、停止、取消或异常后恢复原设置
+- **支持 U1 / U2 / U3 用户模式**：读取 `ExposureProgramMode (0x500E)` 与 `UserMode (0xD0FC)` 解析实际拍摄模式，映射为 P / A / S / M 时可用，AUTO / SCN 或无法读取时阻断并提示；模式卡显示「用户模式 U1 · 光圈优先 A」等实际模式名称与描述
+- 可调张数（曝光 / 白平衡 3 / 5 / 7 / 9 张；ADL 2–5 张）、步长、拍摄顺序与 M 档变化量；7 / 9 张与 ≥2.0 EV 步长互斥、ADL 强度仅 2 张时可选、M 档变化量仅 M 档（含 U 模式映射为 M）生效等规则在界面中直接置灰说明
+- 开始前快照相机原包围设置，通过 PTP 写入相机原生包围属性并逐张触发拍摄；运行页显示进度环、曝光序列胶片条、原设置快照与实际相机型号（未取到型号时回退 `Z50II`）；完成、停止、取消或异常后恢复原设置
+- 运行页保持屏幕常亮，需保持应用在前台；白平衡包围需非 RAW 格式、动态 D-Lighting 包围需 SDR 色调
 - 原生包围属性按 Z50II 规范接入，仍建议在真机上确认读写、触发与恢复行为
 
 ### 实用工具
@@ -117,7 +120,7 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 | 等效焦距 / 视角 | DX ↔ FX 等效焦距与水平 / 垂直 / 对角线视场角 |
 | 存储 / 续航估算 | 按格式与容量估算可拍张数、可拍时长与续航参考 |
 | 参数设置 | 工具页实时摘要卡 + 完整参数面板：模式切换与 8 项拍摄参数约每 0.8 秒同步，可调项滑动 / 点选，不可调项置灰说明 |
-| 自动包围 | 相机原生曝光（AE only）/ 白平衡 / 动态 D-Lighting 包围；设置张数、步长与顺序，一键逐张拍摄并显示进度，完成 / 停止 / 异常后自动恢复原设置 |
+| 自动包围 | 相机原生曝光（AE only）/ 白平衡 / 动态 D-Lighting 包围，支持 U1–U3 用户模式解析；设置张数、步长与顺序，一键逐张拍摄并显示进度，完成 / 停止 / 异常后自动恢复原设置 |
 | B 门 / 长曝光计时 | 读取相机模式、快门与剩余曝光；预设 / 自定义倒计时、曝光记录；可选相机远程 B 门控制并自动恢复原设置 |
 | 水平仪 | 读取相机横滚 / 俯仰 / 竖拍角度属性，实时水平仪与俯仰参考 |
 
@@ -171,21 +174,19 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 
 ## 下载安装
 
-- 安装包：[release/NiConn-v1.3.0.apk](release/NiConn-v1.3.0.apk)
-- 版本：**v1.3.0**（versionCode 19，debug 签名）
+- 安装包：[release/NiConn-v1.4.0.apk](release/NiConn-v1.4.0.apk)
+- 版本：**v1.4.0**（versionCode 20，debug 签名）
 - 构建日期：2026-12-30
-- 单元测试：412 个单元测试全部通过
-- 更新说明：[docs/releases/v1.3.0.md](docs/releases/v1.3.0.md)
-- SHA-256：`aa440750e1f81f8b808aa18450f41d3e2f0875ba28dc8d576aece7cb414ba832`
+- 单元测试：415 个单元测试全部通过
+- 更新说明：[docs/releases/v1.4.0.md](docs/releases/v1.4.0.md)
+- SHA-256：`60d2856b1b1677ef8c074e5f9bc47dce64a1c62fad58d42919834d4242cbb221`
 - 安装：允许「安装未知来源应用」，或执行：
 
 ```bash
-adb install -r release/NiConn-v1.3.0.apk
+adb install -r release/NiConn-v1.4.0.apk
 ```
 
 历史版本见 [Releases](https://github.com/Debugzzz/NiConn/releases)。
-
-## 使用步骤
 
 ## 使用步骤
 
@@ -225,7 +226,7 @@ adb install -r release/NiConn-v1.3.0.apk
 ./gradlew :app:assembleRelease
 ```
 
-推送 `v*` 标签时，GitHub Actions 会自动构建并发布 Release 安装包，命名为 `NiConn-v<tag>.apk`。
+每次 push / pull_request 会由 GitHub Actions CI 运行单元测试与 debug 构建；推送 `v*` 标签时，GitHub Actions 会先运行单元测试并构建校验，优先上传仓库内已构建的 `release/NiConn-<tag>.apk`（缺失时回退使用 CI 构建产物），Release 资源命名为 `NiConn-v<tag>.apk`。
 
 ## 技术栈
 

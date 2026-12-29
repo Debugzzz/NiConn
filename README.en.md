@@ -8,6 +8,7 @@
 
 <p align="center">
   <a href="https://github.com/Debugzzz/NiConn/releases"><img src="https://img.shields.io/github/v/release/Debugzzz/NiConn?display_name=tag&sort=semver" alt="Release" /></a>
+  <a href="https://github.com/Debugzzz/NiConn/actions/workflows/ci.yml"><img src="https://github.com/Debugzzz/NiConn/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
   <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin + Jetpack Compose" />
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20NC%201.0.0%20%2B%20Anthropic%20Exclusion-blue" alt="License" /></a>
@@ -25,7 +26,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v1.3.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v1.4.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -90,11 +91,24 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 - **Disconnect safety**: shooting continues independently inside the camera; if the phone disconnects, the app keeps a notice that the camera may still be shooting instead of falsely reporting it stopped
 - **Protocol limit**: the app cannot open or modify camera menu parameters (interval, shot count, exposure smoothing, time-lapse video, etc.). Configure them in the camera menu first; the menu may be unavailable while connected to the phone, so set it before connecting
 
+### Parameter Settings (Tools → Parameter Settings)
+
+- **Live summary card**: shows current mode, aperture, shutter, ISO, exposure compensation, white balance, focus and metering, refreshed about every 0.8 s; tap to open the full panel
+- **Full parameter panel**:
+  - Switch between P / A / S / M / AUTO / SCN; when the camera is in U1 / U2 / U3, `UserMode` resolves the actual mode for availability
+  - Eight parameters in three groups synced about every 0.8 s: exposure (aperture / shutter / ISO / exposure compensation), colour & metering (white balance / metering), focus (focus mode / focus area)
+  - Parameters locked by the current mode are greyed out with a reason: P locks aperture / shutter, A locks shutter, S locks aperture, AUTO / SCN lock aperture, shutter, ISO, white balance and metering; MF fixes focus area to single point; camera read-only (`GetSet=0`), disconnected, and Bulb / Time shutter in M / S are locked as well; locked tiles still show live camera readings
+  - Focus-area options follow the focus mode (AF-S / AF-C / AF-A)
+  - Tap an editable tile to open a bottom picker: swipe / flick horizontally or tap a value, then release to snap and commit; dragging previews only inside the picker, tap Done to close
+  - Write failures show a brief notice (auto-dismiss after ~3 s) and re-read the real camera state; Chinese / English and light / dark themes supported
+
 ### Auto Bracketing (Tools → Auto Bracketing)
 
 - Native **Exposure (AE only) / White Balance / Active D-Lighting** bracketing; the Tools summary card shows camera mode, original bracketing state, HDR and exposure EV step
-- Adjust shots (3 / 5 / 7 / 9 for AE / WB; 2–5 for ADL), step, shooting order and M-mode change factor; incompatible choices (7 / 9 shots with ≥2.0 EV step, ADL strength beyond 2 shots, M-mode factor outside M) are disabled in place
-- Snapshots the original camera bracketing settings, writes the native bracketing properties and triggers frames one by one; the running page shows a progress ring, exposure-sequence filmstrip and restore snapshot; original settings are restored on completion, stop, cancellation or error
+- **U1 / U2 / U3 user modes**: reads `ExposureProgramMode (0x500E)` and `UserMode (0xD0FC)` to resolve the actual shooting mode; P / A / S / M mappings allow bracketing while AUTO / SCN or an unreadable mode blocks it with a hint; the mode card shows actual mode names such as "User Mode U1 · Aperture Priority A"
+- Adjust shots (3 / 5 / 7 / 9 for AE / WB; 2–5 for ADL), step, shooting order and M-mode change factor; incompatible choices (7 / 9 shots with ≥2.0 EV step, ADL strength beyond 2 shots, M-mode factor outside M including U modes mapped to M) are disabled in place
+- Snapshots the original camera bracketing settings, writes the native bracketing properties and triggers frames one by one; the running page shows a progress ring, exposure-sequence filmstrip, restore snapshot and the actual camera model (`Z50II` fallback when unavailable); original settings are restored on completion, stop, cancellation or error
+- The running page keeps the screen on and requires the app to stay in the foreground; white balance bracketing requires a non-RAW format and Active D-Lighting bracketing requires SDR tone
 - Native bracketing properties follow the Z50II MTP spec; real-camera read/write, triggering and restore behaviour should still be verified on device
 
 ### Tools
@@ -105,7 +119,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 | Depth of Field / Hyperfocal | DOF range, hyperfocal distance, near / far limits |
 | Equivalent Focal Length / FOV | DX ↔ FX equivalence and horizontal / vertical / diagonal angles of view |
 | Storage & Battery Estimator | Shots, recordable duration and battery estimate by format and capacity |
-| Auto Bracketing | Native camera bracketing (AE only / WB / ADL): set shots, step and order, trigger a full sequence with live progress and restore original settings on completion / stop / error |
+| Auto Bracketing | Native camera bracketing (AE only / WB / ADL) with U1–U3 user-mode resolution: set shots, step and order, trigger a full sequence with live progress and restore original settings on completion / stop / error |
 | Bulb / Long Exposure Timer | Reads camera mode, shutter and remaining exposure; preset / custom countdown, exposure history, optional remote Bulb control that restores camera settings |
 | Level | Live roll, pitch and portrait yaw gauges from the camera's level-sensor properties |
 
@@ -153,16 +167,16 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v1.3.0.apk](release/NiConn-v1.3.0.apk)
-- Version: **v1.3.0** (versionCode 19, debug signed)
+- APK: [release/NiConn-v1.4.0.apk](release/NiConn-v1.4.0.apk)
+- Version: **v1.4.0** (versionCode 20, debug signed)
 - Build date: 2026-12-30
-- Unit tests: 412 passed
-- Release notes: [docs/releases/v1.3.0.md](docs/releases/v1.3.0.md)
-- SHA-256: `aa440750e1f81f8b808aa18450f41d3e2f0875ba28dc8d576aece7cb414ba832`
+- Unit tests: 415 passed
+- Release notes: [docs/releases/v1.4.0.md](docs/releases/v1.4.0.md)
+- SHA-256: `60d2856b1b1677ef8c074e5f9bc47dce64a1c62fad58d42919834d4242cbb221`
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v1.3.0.apk
+adb install -r release/NiConn-v1.4.0.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
@@ -201,7 +215,7 @@ Requirements: JDK 17+, Android SDK (compileSdk 36), Android Studio or command-li
 ./gradlew :app:assembleRelease
 ```
 
-Pushing a `v*` tag triggers GitHub Actions to build and publish a Release APK named `NiConn-v<tag>.apk`.
+Every push / pull request runs unit tests and a debug build in GitHub Actions CI; pushing a `v*` tag runs unit tests and a build check, then uploads the prebuilt `release/NiConn-<tag>.apk` when present (falling back to the CI-built APK), publishing the Release asset as `NiConn-v<tag>.apk`.
 
 ## Tech Stack
 

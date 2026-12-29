@@ -92,6 +92,39 @@ class BracketViewModelTest {
     }
 
     @Test
+    fun userModeBlockReasonResolvesThroughUserMode() {
+        // U1 对应用户模式 M（UserMode=22）→ 允许
+        val u1M = BracketUiState(
+            connected = true,
+            cameraLoaded = true,
+            exposureModeRaw = 0x8050L, // U1
+            userModeRaw = 22L, // M
+            hdrOn = false,
+        )
+        assertNull(u1M.blockReason)
+        assertTrue(u1M.canStart)
+
+        // U2 对应用户模式 A（21）→ 允许
+        val u2A = u1M.copy(exposureModeRaw = 0x8051L, userModeRaw = 21L)
+        assertNull(u2A.blockReason)
+        assertTrue(u2A.canStart)
+
+        // U2 对应用户模式 AUTO（23）→ MODE
+        val u2Auto = u1M.copy(exposureModeRaw = 0x8051L, userModeRaw = 23L)
+        assertEquals(BracketBlockReason.MODE, u2Auto.blockReason)
+        assertFalse(u2Auto.canStart)
+
+        // U3 对应用户模式 Scene（0）→ MODE
+        val u3Scene = u1M.copy(exposureModeRaw = 0x8052L, userModeRaw = 0L)
+        assertEquals(BracketBlockReason.MODE, u3Scene.blockReason)
+
+        // UserMode 缺失 → MODE
+        val u3Missing = u1M.copy(exposureModeRaw = 0x8052L, userModeRaw = null)
+        assertEquals(BracketBlockReason.MODE, u3Missing.blockReason)
+        assertFalse(u3Missing.canStart)
+    }
+
+    @Test
     fun currentShotTracksProgress() {
         val running = BracketUiState(phase = BracketPhase.RUNNING, totalShots = 5, shotsDone = 1)
         assertEquals(2, running.currentShot)

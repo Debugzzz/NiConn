@@ -7,6 +7,7 @@ import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpIpSession
 import com.niconn.service.PropSpecs
 import com.niconn.service.PropType
+import com.niconn.tools.bulb.BulbFormat
 import java.io.IOException
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.runBlocking
@@ -44,6 +45,7 @@ class BracketControllerTest {
             PropSpecs.EXPOSURE_MODE,
             PropSpecs.HDR_MODE,
             PropSpecs.EXPOSURE_EV_STEP,
+            PropSpecs.USER_MODE,
             PropSpecs.ENABLE_BRACKETING,
             PropSpecs.BRACKETING_TYPE,
             PropSpecs.AE_BRACKETING_STEP,
@@ -266,6 +268,59 @@ class BracketControllerTest {
         assertEquals(0L, partial.enableBracketing)
         assertTrue(partial.connected)
         assertFalse(partial.active)
+    }
+
+    @Test
+    fun `readStatus reads user mode only for u modes`() = runBlocking {
+        listOf(
+            BulbFormat.MODE_U1 to 21L,
+            BulbFormat.MODE_U2 to 19L,
+            BulbFormat.MODE_U3 to 22L,
+        ).forEach { (mode, userModeRaw) ->
+            val fake = FakeBracketSession()
+            seedStatusValues(fake)
+            fake.set(PropSpecs.EXPOSURE_MODE.code, mode)
+            fake.set(PropSpecs.USER_MODE.code, userModeRaw)
+            val status = controller(fake).readStatus()!!
+            assertEquals(mode, status.exposureMode)
+            assertEquals(userModeRaw, status.userMode)
+            assertTrue(status.connected)
+            assertTrue(
+                fake.paramsFor(NkOps.GetDevicePropValue)
+                    .any { it == listOf(PropSpecs.USER_MODE.code) },
+            )
+        }
+
+        val failedUserFake = FakeBracketSession()
+        seedStatusValues(failedUserFake)
+        failedUserFake.set(PropSpecs.EXPOSURE_MODE.code, BulbFormat.MODE_U1)
+        failedUserFake.set(PropSpecs.USER_MODE.code, 21L)
+        failedUserFake.failReadCodes += PropSpecs.USER_MODE.code
+        val failedUser = controller(failedUserFake).readStatus()!!
+        assertEquals(BulbFormat.MODE_U1, failedUser.exposureMode)
+        assertNull(failedUser.userMode)
+
+        val nonUFake = FakeBracketSession()
+        seedStatusValues(nonUFake)
+        nonUFake.set(PropSpecs.USER_MODE.code, 22L)
+        val nonU = controller(nonUFake).readStatus()!!
+        assertEquals(1L, nonU.exposureMode)
+        assertNull(nonU.userMode)
+        assertFalse(
+            nonUFake.paramsFor(NkOps.GetDevicePropValue)
+                .any { it == listOf(PropSpecs.USER_MODE.code) },
+        )
+
+        val ioFake = FakeBracketSession()
+        seedStatusValues(ioFake)
+        ioFake.set(PropSpecs.EXPOSURE_MODE.code, BulbFormat.MODE_U1)
+        ioFake.set(PropSpecs.USER_MODE.code, 21L)
+        ioFake.throwReadCodes += PropSpecs.USER_MODE.code
+        assertNull(controller(ioFake).readStatus())
+        assertEquals(
+            listOf(PropSpecs.EXPOSURE_MODE.code, PropSpecs.USER_MODE.code),
+            ioFake.paramsFor(NkOps.GetDevicePropValue).map { it.first() },
+        )
     }
 
     @Test

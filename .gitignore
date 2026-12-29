@@ -12,6 +12,9 @@ build/
 local.properties
 *.jks
 *.keystore
+*.aab
+*.hprof
+.kotlin/
 
 # macOS
 .DS_Store

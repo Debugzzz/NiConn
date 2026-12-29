@@ -88,7 +88,10 @@ import java.util.Locale
  * - 运行期间保持屏幕常亮；返回键在活跃态弹停止确认框，终态直接 finish 回设置页。
  */
 @Composable
-fun BracketRunningScreen(viewModel: BracketViewModel) {
+fun BracketRunningScreen(
+    viewModel: BracketViewModel,
+    cameraName: String? = null,
+) {
     val state by viewModel.state.collectAsState()
     val phase = state.phase
     var showStopConfirm by remember { mutableStateOf(false) }
@@ -132,6 +135,7 @@ fun BracketRunningScreen(viewModel: BracketViewModel) {
         BracketRunningHero(
             state = state,
             phase = phase,
+            cameraName = cameraName,
             onBack = handleBack,
         )
 
@@ -215,12 +219,15 @@ fun BracketRunningScreen(viewModel: BracketViewModel) {
 private fun BracketRunningHero(
     state: BracketUiState,
     phase: BracketPhase,
+    cameraName: String?,
     onBack: () -> Unit,
 ) {
     val shape = RoundedCornerShape(bottomStart = 26.dp, bottomEnd = 26.dp)
+    val cameraLabel = cameraName?.takeIf { it.isNotBlank() }
+        ?: stringResource(R.string.bracket_run_camera_fallback)
     val readout = stringResource(
         R.string.bracket_run_hero_readout,
-        stringResource(R.string.bracket_run_camera_name),
+        cameraLabel,
         BracketPlan.typeToken(state.runDraft.type),
         BracketPlan.summaryText(state.runDraft),
     )

@@ -226,7 +226,7 @@ fun BracketSetupScreen(
         if (blockReason != null) {
             GuardBanner(
                 reason = blockReason,
-                modeName = bracketModeName(state.exposureModeRaw),
+                modeLabel = bracketGuardModeLabel(state),
                 onGoConnect = onGoConnect,
                 modifier = Modifier
                     .padding(horizontal = 18.dp)
@@ -334,9 +334,21 @@ fun BracketSetupScreen(
 }
 
 @Composable
-private fun bracketModeName(raw: Long?): String {
-    val fallback = stringResource(R.string.bracket_mode_unknown)
-    return raw?.let { BracketPlan.modeName(it) }?.takeIf { it.isNotBlank() } ?: fallback
+private fun bracketGuardModeLabel(state: BracketUiState): String? {
+    val raw = state.exposureModeRaw
+    val badge = raw
+        ?.let { BracketPlan.modeBadge(it) }
+        ?.takeIf { it.isNotBlank() && it != "--" }
+        ?: return null
+    val effective = BracketPlan.resolveEffectiveMode(raw, state.userModeRaw)
+    val effectiveBadge = effective
+        ?.let { BracketPlan.modeBadge(it) }
+        ?.takeIf { it.isNotBlank() && it != "--" }
+    return if (effectiveBadge != null && effectiveBadge != badge) {
+        "$badge · $effectiveBadge"
+    } else {
+        badge
+    }
 }
 
 private fun dispatchBracketSelection(
@@ -429,7 +441,7 @@ private fun ErrorBanner(
 @Composable
 private fun GuardBanner(
     reason: BracketBlockReason,
-    modeName: String,
+    modeLabel: String?,
     onGoConnect: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -445,7 +457,11 @@ private fun GuardBanner(
             desc = stringResource(R.string.bracket_guard_reading_desc)
         }
         BracketBlockReason.MODE -> {
-            title = stringResource(R.string.bracket_guard_mode_title, modeName)
+            title = if (modeLabel != null) {
+                stringResource(R.string.bracket_guard_mode_title, modeLabel)
+            } else {
+                stringResource(R.string.bracket_guard_mode_generic_title)
+            }
             desc = stringResource(R.string.bracket_guard_mode_desc)
         }
         BracketBlockReason.HDR -> {
@@ -542,11 +558,12 @@ private fun CameraStatusCard(
         ?.let { BracketPlan.modeBadge(it) }
         ?.takeIf { it.isNotBlank() }
         ?: unknown
-    val modeName = bracketModeName(modeRaw)
-    val modeDesc = modeRaw
-        ?.let { BracketPlan.modeDesc(it) }
-        ?.takeIf { it.isNotBlank() }
-        ?: stringResource(R.string.bracket_mode_unknown_desc)
+    val fallbackModeName = stringResource(R.string.bracket_mode_unknown)
+    val fallbackModeDesc = stringResource(R.string.bracket_mode_unknown_desc)
+    val modeName = BracketPlan.modeName(modeRaw, state.userModeRaw)
+        .takeIf { it.isNotBlank() } ?: fallbackModeName
+    val modeDesc = BracketPlan.modeDesc(modeRaw, state.userModeRaw)
+        .takeIf { it.isNotBlank() } ?: fallbackModeDesc
     val modeBlocked = blockReason == BracketBlockReason.MODE
     val badgeColor = if (modeBlocked) Graphite.surfaceHigher else Graphite.accent
     val badgeTextColor = if (modeBlocked) Graphite.textDim else Graphite.accentInk
@@ -1221,7 +1238,7 @@ private fun buildBracketParams(state: BracketUiState): List<BracketParamSpec> {
     val aeFactorParamLabel = stringResource(R.string.bracket_param_ae_factor)
     val wbStepParamLabel = stringResource(R.string.bracket_param_wb_step)
     val adlStepParamLabel = stringResource(R.string.bracket_param_adl_strength)
-    val isM = state.exposureModeRaw == 0x0001L
+    val isM = BracketPlan.isMMode(state.exposureModeRaw, state.userModeRaw)
     val sharedHint = if (blocked) blockedHint else tapHint
 
     val specs = mutableListOf<BracketParamSpec>()
