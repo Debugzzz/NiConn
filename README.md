@@ -149,6 +149,8 @@ adb install -r release/NiConn-v1.0.0.apk
 
 ## 使用步骤
 
+> 更详细的图文操作说明、界面示意、手势速查与故障排查见 **[《NiConn 使用手册》](docs/USER_MANUAL.md)**（同时提供 [PDF 版](docs/NiConn_User_Manual_v1.0.0.pdf)）。
+
 ### 连接相机
 
 1. 手机开启移动热点（SSID 建议不要使用中文）。

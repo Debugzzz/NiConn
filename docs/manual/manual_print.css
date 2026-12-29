@@ -1,0 +1,235 @@
+/* Print stylesheet for NiConn 使用手册 (rendered to PDF via Chrome CDP). */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Helvetica Neue", sans-serif;
+  color: #1b1c1e;
+  font-size: 9.8pt;
+  line-height: 1.65;
+  background: #ffffff;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+h1 {
+  break-before: auto;
+  break-after: avoid;
+  font-size: 18.5pt;
+  line-height: 1.25;
+  font-weight: 800;
+  letter-spacing: -.3pt;
+  margin: 9mm 0 3.4mm;
+  padding-bottom: 2.2mm;
+  border-bottom: 1.6pt solid #e0a030;
+  color: #1a1b1d;
+}
+.toc-page + h1 { margin-top: 0; }
+table.keep-table { break-inside: avoid; }
+.fig-compact img { width: 86%; margin: 0 auto; }
+h2 {
+  break-after: avoid;
+  font-size: 12.2pt;
+  line-height: 1.4;
+  font-weight: 750;
+  margin: 4.8mm 0 1.8mm;
+  padding-left: 2.4mm;
+  border-left: 3pt solid #e0a030;
+  color: #1a1b1d;
+}
+h3 {
+  break-after: avoid;
+  font-size: 10.6pt;
+  font-weight: 700;
+  margin: 3.4mm 0 1.3mm;
+  color: #1a1b1d;
+}
+
+p { margin: 0 0 2.1mm; text-align: justify; }
+ul, ol { margin: 0 0 2.3mm; padding-left: 5mm; }
+li { margin-bottom: 1mm; padding-left: .3mm; }
+li > p { margin-bottom: 1mm; }
+strong { font-weight: 700; color: #111214; }
+a { color: inherit; text-decoration: none; }
+
+code {
+  font-family: "SF Mono", "Menlo", "Roboto Mono", "PingFang SC", monospace;
+  font-size: 8.4pt;
+  background: #f4f1e9;
+  padding: .2mm 1mm;
+  border-radius: 1mm;
+  color: #7a4e08;
+  overflow-wrap: anywhere;
+}
+pre {
+  background: #f7f5ef;
+  border: .5pt solid #e5e1d8;
+  border-radius: 2mm;
+  padding: 2.6mm 3.6mm;
+  font-size: 8.2pt;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  break-inside: avoid;
+  margin: 1.6mm 0 3mm;
+}
+pre code { background: none; padding: 0; color: #1b1c1e; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.4mm 0 3.2mm;
+  font-size: 8.3pt;
+  line-height: 1.5;
+}
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th {
+  background: #f3efe5;
+  color: #1a1b1d;
+  font-weight: 700;
+  text-align: left;
+  padding: 1.5mm 2mm;
+  border: .5pt solid #ddd8cc;
+}
+td {
+  padding: 1.45mm 2mm;
+  border: .5pt solid #e3ded3;
+  vertical-align: top;
+  color: #2c2e32;
+}
+td code, th code { font-size: 7.8pt; }
+
+blockquote {
+  margin: 2mm 0 3.2mm;
+  padding: 2.2mm 3.2mm .9mm;
+  background: #f8f4ea;
+  border-left: 3pt solid #e0a030;
+  border-radius: 0 2mm 2mm 0;
+  break-inside: avoid;
+  font-size: 9pt;
+  line-height: 1.6;
+  color: #3b3e43;
+}
+blockquote p { margin-bottom: 1.2mm; text-align: left; }
+blockquote p:last-child { margin-bottom: 0; }
+
+figure {
+  margin: 2.6mm 0 3.8mm;
+  break-inside: avoid;
+  text-align: center;
+}
+figure img {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  border-radius: 2.4mm;
+  border: .5pt solid #e2ded5;
+}
+figcaption {
+  margin-top: 1.6mm;
+  font-size: 8.2pt;
+  color: #70747b;
+  text-align: center;
+  line-height: 1.45;
+}
+
+/* ---------- TOC page ---------- */
+.toc-page { break-after: page; }
+.toc-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  border-bottom: 1.6pt solid #e0a030;
+  padding-bottom: 2.6mm;
+  margin-bottom: 3.4mm;
+}
+.toc-top h1 {
+  break-before: auto;
+  border: none;
+  padding: 0;
+  margin: 0;
+  font-size: 25pt;
+  letter-spacing: -.5pt;
+}
+.toc-top .sub {
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 8.4pt;
+  letter-spacing: .22em;
+  color: #a8690b;
+}
+.toc-lead {
+  font-size: 8.8pt;
+  color: #555a61;
+  line-height: 1.6;
+  margin: 0 0 2.6mm;
+}
+.toc-cols {
+  column-count: 2;
+  column-gap: 8mm;
+}
+.toc-group {
+  break-inside: avoid;
+  margin-bottom: 1.7mm;
+}
+.toc-row {
+  display: flex;
+  align-items: baseline;
+  gap: 1.6mm;
+  color: #1b1c1e;
+  break-inside: avoid;
+}
+.toc-row .tt { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.toc-row .dots {
+  flex: 1;
+  min-width: 3mm;
+  border-bottom: .45pt dotted #a9a296;
+  transform: translateY(-1mm);
+}
+.toc-row .pg {
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 7.6pt;
+  color: #70747b;
+  min-width: 5mm;
+  text-align: right;
+}
+.toc-row.l1 {
+  font-size: 9.4pt;
+  font-weight: 750;
+  padding-bottom: .5mm;
+  margin-bottom: .35mm;
+  border-bottom: .5pt solid #e7e2d7;
+}
+.toc-row.l1 .tt { color: #1a1b1d; }
+.toc-row.l2 {
+  font-size: 8pt;
+  color: #3b3e43;
+  padding-left: 2.2mm;
+  line-height: 1.5;
+}
+.toc-note {
+  margin-top: 3.6mm;
+  padding: 2.4mm 3.2mm;
+  background: #f8f4ea;
+  border: .5pt solid #eadfc6;
+  border-radius: 2.4mm;
+  font-size: 7.8pt;
+  line-height: 1.58;
+  color: #5f543f;
+  break-inside: avoid;
+}
+.toc-note b { color: #7a4e08; }
+.toc-meta {
+  margin-top: 1.8mm;
+  padding-top: 1.8mm;
+  border-top: .5pt solid #e7e2d7;
+  font-family: "SF Mono", "Menlo", monospace;
+  font-size: 7.2pt;
+  letter-spacing: .04em;
+  color: #858a92;
+  display: flex;
+  justify-content: space-between;
+}
+
+/* keep section blocks tidy */
+h1 + p, h1 + table, h1 + blockquote { margin-top: 1mm; }
+figure + h2 { margin-top: 3mm; }
