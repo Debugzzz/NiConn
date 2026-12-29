@@ -199,7 +199,7 @@ fun LiveViewScreen(
                     isLive = isLive,
                     onTap = { offset -> handleTap(offset, currentFrame, containerSize, landscape, lvViewModel) },
                 )
-                ViewfinderFrame(landscape = landscape)
+                ViewfinderFrame(displayFrame = displayFrame, landscape = landscape)
             }
             ControlsBlock(
                 lvViewModel,
@@ -521,21 +521,32 @@ private fun computeFocusRect(
     return Rect(left, top, left + dispW * scale, top + dispH * scale)
 }
 
-/** 光学取景框覆盖：三分线 + 四角框 + 底部读数。 */
+/** 光学取景框覆盖：三分线 + 四角框 + 底部读数。三分线按实际显示图片帧计算并裁剪到可见画面（横屏 Crop 时同样基于旋转后的画面；白色分割线）。 */
 @Composable
-private fun ViewfinderFrame(landscape: Boolean) {
-    val gridColor = Graphite.muted.copy(alpha = 0.22f)
+private fun ViewfinderFrame(displayFrame: Bitmap?, landscape: Boolean) {
+    val gridColor = Color.White.copy(alpha = 0.35f)
     val bracketColor = Graphite.muted.copy(alpha = 0.72f)
     val readoutColor = Graphite.muted
     Box(Modifier.fillMaxSize()) {
         Canvas(Modifier.fillMaxSize()) {
             val w = size.width
             val h = size.height
-            // 三分线
-            drawLine(gridColor, Offset(w / 3f, 0f), Offset(w / 3f, h), strokeWidth = 1f)
-            drawLine(gridColor, Offset(w * 2f / 3f, 0f), Offset(w * 2f / 3f, h), strokeWidth = 1f)
-            drawLine(gridColor, Offset(0f, h / 3f), Offset(w, h / 3f), strokeWidth = 1f)
-            drawLine(gridColor, Offset(0f, h * 2f / 3f), Offset(w, h * 2f / 3f), strokeWidth = 1f)
+            // 三分线：按实际显示图片帧计算并裁剪到可见画面（横屏 Crop 时同样基于旋转后的画面；白色分割线）
+            val gridStroke = 1.dp.toPx()
+            viewfinderGridLines(
+                containerWidth = w,
+                containerHeight = h,
+                bitmapWidth = displayFrame?.width?.toFloat() ?: 0f,
+                bitmapHeight = displayFrame?.height?.toFloat() ?: 0f,
+                landscape = landscape,
+            ).forEach { line ->
+                drawLine(
+                    color = gridColor,
+                    start = Offset(line.startX, line.startY),
+                    end = Offset(line.endX, line.endY),
+                    strokeWidth = gridStroke,
+                )
+            }
             // 四角取景框
             val inset = 12.dp.toPx()
             val len = 20.dp.toPx()

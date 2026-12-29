@@ -25,7 +25,7 @@
 
 手机开启热点，相机通过「连接至智能设备」的 STA 模式加入热点后，NiConn 可以完成相机发现、配对、实时取景、参数调节、间隔拍摄、相册管理与照片水印等完整工作流。
 
-> 当前正式版本：**v1.2.1**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
+> 当前正式版本：**v1.2.2**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
 
 ## 🎬 介绍视频
 
@@ -48,6 +48,7 @@ https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
 ### 实时取景
 
 - 无线实时取景，支持横竖屏切换；三档帧率（省电约 5fps / 均衡约 12fps / 流畅最高约 60fps，实际受相机响应与 Wi-Fi 链路限制）
+- 三分构图网格线按实际显示画面计算（竖屏 Fit 与横屏旋转裁剪后均贴合画面），采用白色半透明分割线并裁剪到可见图片区域，不穿过留白
 - 点按对焦：单点 AF 区域模式 + 相机回传 AF 框显示；基于每帧 LiveView 头部的 whole / image 尺寸精确换算坐标
 - 曝光补偿 / 白平衡 / ISO / 快门速度 / 光圈五枚参数块，点击后在参数块上方内联展开滚轮选择器（不遮挡取景画面，横屏可用）
 - 当前参数值、可选枚举与可写状态约每 0.8 秒与相机同步；拍摄模式导致 AUTO / 只读时参数块自动变灰
@@ -150,15 +151,15 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 
 ## 下载安装
 
-- 安装包：[release/NiConn-v1.2.1.apk](release/NiConn-v1.2.1.apk)
-- 版本：**v1.2.1**（versionCode 17，debug 签名）
-- 构建日期：2026-12-29
-- 单元测试：335 个用例全部通过
-- 更新说明：[docs/releases/v1.2.1.md](docs/releases/v1.2.1.md)
+- 安装包：[release/NiConn-v1.2.2.apk](release/NiConn-v1.2.2.apk)
+- 版本：**v1.2.2**（versionCode 18，debug 签名）
+- 构建日期：2026-12-30
+- 单元测试：345 个用例全部通过
+- 更新说明：[docs/releases/v1.2.2.md](docs/releases/v1.2.2.md)
 - 安装：允许「安装未知来源应用」，或执行：
 
 ```bash
-adb install -r release/NiConn-v1.2.1.apk
+adb install -r release/NiConn-v1.2.2.apk
 ```
 
 历史版本见 [Releases](https://github.com/Debugzzz/NiConn/releases)。

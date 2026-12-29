@@ -1,7 +1,7 @@
 # NiConn 更新日志
 
 > 项目：NiConn（尼康 Z50II 无线控制 Android 应用）  
-> 记录范围：v0.1.0（2026-08-06）— v1.2.1（2026-12-29），共 13 个版本  
+> 记录范围：v0.1.0（2026-08-06）— v1.2.2（2026-12-30），共 14 个版本  
 > 版本规则：Git 标签 `vX.Y.Z` 对应 Android `versionName`，括号内为 `versionCode`  
 > 仓库：<https://github.com/Debugzzz/NiConn>
 
@@ -9,6 +9,7 @@
 
 | 版本 | versionCode | 发布日期 | 更新主题 | 单元测试 | 发布说明 |
 | --- | ---: | --- | --- | ---: | --- |
+| [v1.2.2](#v122) | 18 | 2026-12-30 | 修复取景三分网格线：按实际显示画面计算、白色分割线 | 345 | [v1.2.2.md](docs/releases/v1.2.2.md) |
 | [v1.2.1](#v121) | 17 | 2026-12-29 | 修复 NEF 照片详情 EXIF 读取（头部 TIFF 解析） | 335 | [v1.2.1.md](docs/releases/v1.2.1.md) |
 | [v1.2.0](#v120) | 16 | 2026-12-29 | 对焦模式按钮、后台保活、提示自动消失、英文布局修复 | 330 | [v1.2.0.md](docs/releases/v1.2.0.md) |
 | [v1.1.1](#v111) | 15 | 2026-12-29 | B 门 / 长曝光计时、水平仪、水平仪加速、取景帧率优化 | 327 | [v1.1.1.md](docs/releases/v1.1.1.md) |
@@ -24,6 +25,44 @@
 | [v0.1.0](#v010) | 1 | 2026-08-06 | 初版：连接、实时取景、拍摄参数、相册 | — | — |
 
 > 说明：v0.2.2（9）→ v1.0.0（13）与 v1.0.0（13）→ v1.1.1（15）的 `versionCode` 存在跳号，仓库内没有对应的中间版本标签或 Release。
+
+---
+
+<a id="v122"></a>
+## v1.2.2 — 2026-12-30
+
+**versionCode**：18 · **类型**：问题修复 · **单元测试**：345 个通过 · **发布说明**：[docs/releases/v1.2.2.md](docs/releases/v1.2.2.md)
+
+> 重构实时取景页的三分构图网格线：不再直接套用竖屏容器尺寸，改为按实际显示的相机画面帧（竖屏 Fit / 横屏旋转 90° 后 Crop）计算并裁剪到可见图片区域；网格线统一改为白色半透明分割线。
+
+### 问题修复
+
+- **横屏取景网格线错误**：旧实现 `ViewfinderFrame` 对容器直接按 `w/3、h/3` 画线，`landscape` 对网格无影响
+  - 横屏自绘（旋转 90° + `ContentScale.Crop`）下未按旋转后的完整 424×640 画面计算，Crop 裁边后网格相对完整画面三分点偏移（如 1200×1930 容器下竖线偏差约 13 px），且容器高度随底栏隐藏 / 滚轮开合变化时偏差继续变化
+  - 系统原生横屏窗口（未锁定方向、自动旋转）下，Fit 图片居中显示，旧容器三等分竖线落到图片左右边缘附近、横线横贯整块宽屏空白
+- **竖屏取景网格线错位**：640×424 预览帧 Fit 到 1200×1742 容器后实际只占中间 1200×795，旧横线落在图片高度的 13.5% / 86.5%（应为 33.3% / 66.7%），竖线贯穿上下各约 474 px 的留白区域
+- **网格线样式**：颜色由主题灰 `Graphite.muted` @ 22% 改为固定白色半透明 `Color.White.copy(alpha = 0.35f)`；线宽由 1 物理像素改为 `1.dp.toPx()`，高密度屏与深浅主题下均清晰可见
+- **空帧兜底**：`displayFrame == null`（尚未出帧）时回退为旧的容器三等分 4 条线，保持界面稳定
+
+### 代码改动
+
+- 新增 `app/src/main/java/com/niconn/app/ViewfinderGeometry.kt`
+  - `ViewfinderRect` / `ViewfinderLine` 几何模型
+  - `viewfinderImageRect(...)`：按 `ContentScale` 规则计算完整显示矩形（`landscape=true` 为 Crop，`false` 为 Fit；尺寸无效返回 `null`）
+  - `viewfinderGridLines(...)`：按完整显示图片帧 1/3、2/3 计算两条竖线 + 两条横线，裁剪到“容器 ∩ 显示图片矩形”的可见区域，超出可见范围的线不返回；容器无效返回空列表，位图无效回退容器三等分
+- 修改 `app/src/main/java/com/niconn/app/LiveViewScreen.kt`
+  - `ViewfinderFrame(displayFrame, landscape)` 接收当前显示帧（横屏时为顺时针旋转 90° 后的 424×640 位图）
+  - Canvas 内改为调用 `viewfinderGridLines(...)` 绘制白色 `1.dp` 网格线，删除 `w/3、2w/3、h/3、2h/3` 硬编码
+  - 四角取景框、底部读数、对焦框、状态胶囊、旋转按钮及控件区保持原行为不变
+- 新增 `app/src/test/java/com/niconn/app/ViewfinderGeometryTest.kt`：10 个纯 JVM 单测，覆盖竖屏 Fit、横屏 Crop（1200×1930 / 1200×1762）、系统原生横屏 Fit（2670×650）、极端裁剪、无效位图尺寸回退、等比例无留白、零容器与端点边界校验
+
+### 测试与构建
+
+- 单元测试：**345 个全部通过**（50 个测试类，较 v1.2.1 的 335 个新增 10 个）
+- 构建：`./gradlew testDebugUnitTest :app:assembleDebug` 通过
+- 真机验证（小米 15 / HyperOS 3）：`versionName 1.2.2` / `versionCode 18`；竖屏与横屏自绘下网格线均贴合实际画面三分点、呈白色半透明；横屏旋转后竖线随 Crop 正确内移；恢复竖屏后横线回到图片 1/3、2/3，竖线不再穿过留白
+- 发布包：`release/NiConn-v1.2.2.apk`（versionName 1.2.2 / versionCode 18，debug 签名，21,183,233 字节）
+- SHA-256：`d183a63cc078efc7b0bb5ee97ed5cbd220deabcee4e9b37b85f0c0d0a7b649f7`
 
 ---
 
