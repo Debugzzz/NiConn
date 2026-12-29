@@ -15,6 +15,10 @@
 
 <p align="center"><strong>中文</strong> | <a href="README.en.md">English</a></p>
 
+<p align="center">
+  📖 <strong><a href="docs/USER_MANUAL.md">NiConn 使用手册（图文版）</a></strong> · <a href="docs/NiConn_User_Manual_v1.0.0.pdf">下载 PDF</a> · 浅色模拟界面图 / 手势速查 / 常见问题排查
+</p>
+
 ---
 
 **NiConn** 是一款面向尼康相机的 Android 无线控制应用（基于 Z50II 的 PTP/IP 与 MTP 协议实现）。
@@ -149,7 +153,7 @@ adb install -r release/NiConn-v1.0.0.apk
 
 ## 使用步骤
 
-> 更详细的图文操作说明、界面示意、手势速查与故障排查见 **[《NiConn 使用手册》](docs/USER_MANUAL.md)**（同时提供 [PDF 版](docs/NiConn_User_Manual_v1.0.0.pdf)）。
+## 使用步骤
 
 ### 连接相机
 
