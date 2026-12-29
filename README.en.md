@@ -27,6 +27,16 @@ With the phone running a hotspot and the camera joined to it via "Connect to sma
 
 > Current release: **v1.0.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
+## 🎬 Intro Video
+
+https://github.com/user-attachments/assets/a951a6ca-42ee-46ce-96d7-3815338fbb1e
+
+<p align="center">
+  2 min · fully simulated UI · original music &amp; sound effects · landscape 16:9 · 1080p
+  <br/>
+  <a href="https://github.com/Debugzzz/NiConn/releases/download/v1.0.0/NiConn_intro_sim_16x9_1080p.mp4"><strong>▶ Download / watch on Releases (MP4 · 93 MB)</strong></a>
+</p>
+
 ## Features
 
 ### Connection & Camera Info

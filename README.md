@@ -27,6 +27,16 @@
 
 > 当前正式版本：**v1.0.0**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
 
+## 🎬 介绍视频
+
+https://github.com/user-attachments/assets/a951a6ca-42ee-46ce-96d7-3815338fbb1e
+
+<p align="center">
+  2 分钟 · 全模拟界面 · 原创配乐与音效 · 横屏 16:9 · 1080p
+  <br/>
+  <a href="https://github.com/Debugzzz/NiConn/releases/download/v1.0.0/NiConn_intro_sim_16x9_1080p.mp4"><strong>▶ 在 Releases 下载 / 观看（MP4 · 93 MB）</strong></a>
+</p>
+
 ## 功能
 
 ### 连接与相机信息
