@@ -29,11 +29,17 @@ With the phone running a hotspot and the camera joined to it via "Connect to sma
 
 ## 🎬 Intro Video
 
-https://github.com/user-attachments/assets/bc10d7b5-2436-4258-957d-199f6a816b61
+![NiConn intro video · autoplaying preview](https://github.com/user-attachments/assets/151baaa3-e583-4098-a0de-e2c14aa59fa7)
 
 <p align="center">
-  2 min · fully simulated UI · original music &amp; sound effects · landscape 16:9 (inline 720p stream)
-  <br/>
+  <sub>▲ Autoplaying muted preview (click the image to enlarge / view full size)</sub>
+</p>
+
+**Full video (2 min · original music &amp; sound effects · lightweight inline player, click to play):**
+
+https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
+
+<p align="center">
   <a href="https://github.com/Debugzzz/NiConn/releases/download/v1.0.0/NiConn_intro_sim_16x9_1080p.mp4"><strong>▶ Download full 1080p on Releases (MP4 · 93 MB)</strong></a>
 </p>
 
