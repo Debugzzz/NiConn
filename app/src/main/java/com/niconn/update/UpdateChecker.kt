@@ -32,7 +32,7 @@ sealed interface UpdateResult {
  */
 object UpdateChecker {
 
-    private const val REPO_WEB = "https://github.com/Debugzzz/NiConn_DEMO"
+    private const val REPO_WEB = "https://github.com/Debugzzz/NiConn"
     private const val LATEST_RELEASE = "$REPO_WEB/releases/latest"
     private const val TAGS_ATOM = "$REPO_WEB/tags.atom"
     private const val TAG_URL_PREFIX = "$REPO_WEB/releases/tag/"
@@ -89,7 +89,7 @@ object UpdateChecker {
      *     <entry>
      *       <id>tag:github.com,2008:Repository/1325460914/v0.1.3</id>
      *       <link rel="alternate" type="text/html"
-     *             href="https://github.com/Debugzzz/NiConn_DEMO/releases/tag/v0.1.3"/>
+     *             href="https://github.com/Debugzzz/NiConn/releases/tag/v0.1.3"/>
      *       <title>v0.1.3 — 检查更新</title>
      *
      * 注意 **不能从 `<title>` 取标签名**：附注标签（`git tag -a`）的标题是标签说明的

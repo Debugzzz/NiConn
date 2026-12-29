@@ -174,6 +174,7 @@
     <string name="conn_discovered_count">已发现 %1$d 台相机</string>
     <string name="conn_connecting_hint">正在建立 PTP/IP 会话…</string>
     <string name="conn_saved_last">上次连接</string>
+    <string name="lv_electronic_shutter">使用电子快门</string>
     <string name="lv_standby">待机</string>
     <string name="gallery_selected_count">已选 %1$d 张</string>
     <string name="gallery_empty">暂无照片</string>
@@ -186,4 +187,35 @@
     <string name="gallery_filter_nef">NEF</string>
     <string name="gallery_filter_empty">该筛选下暂无照片</string>
     <string name="gallery_info_loading">读取中…</string>
+
+    <!-- 底部「工具」Tab / 实用功能 -->
+    <string name="tab_tools">工具</string>
+    <string name="tools_title">实用功能</string>
+    <string name="tools_subtitle">把参数算清楚，把时间拍下来</string>
+    <string name="tools_connected_pill">%1$s 已连接</string>
+    <string name="tools_disconnected_pill">相机未连接</string>
+    <string name="tools_featured_badge">推荐</string>
+    <string name="tools_back">返回</string>
+    <string name="tools_camera_fallback">相机</string>
+    <string name="tools_interval_title">间隔拍摄</string>
+    <string name="tools_interval_sub">App 控制 / 相机内置 · 双模式</string>
+    <string name="tools_interval_summary">App 设置或读取相机设置 · 一键间隔拍摄</string>
+    <string name="tools_app_disconnected_toast">相机连接已断开，间隔拍摄已停止（已拍 %1$d 张）</string>
+    <string name="intv_disconnected_toast">相机连接已断开；相机可能仍在间隔拍摄</string>
+    <string name="tools_section_calc">计算与参考</string>
+    <string name="tools_section_aid">拍摄辅助</string>
+    <string name="tools_planned">规划中</string>
+    <string name="tools_planned_toast">「%1$s」已在规划中，将在后续版本上线</string>
+    <string name="tool_nd_title">ND 长曝光</string>
+    <string name="tool_nd_sub">减光镜下的快门换算</string>
+    <string name="tool_dof_title">景深 / 超焦距</string>
+    <string name="tool_dof_sub">对焦范围与超焦距</string>
+    <string name="tool_fov_title">等效焦距 / 视角</string>
+    <string name="tool_fov_sub">DX ↔ FX 与视场角</string>
+    <string name="tool_storage_title">存储 / 续航估算</string>
+    <string name="tool_storage_sub">按格式预估可拍张数</string>
+    <string name="tool_bulb_title">B 门 / 长曝光计时</string>
+    <string name="tool_bulb_sub">倒计时提醒，记录长曝光</string>
+    <string name="tool_level_title">水平仪</string>
+    <string name="tool_level_sub">手机俯仰与水平参考</string>
 </resources>

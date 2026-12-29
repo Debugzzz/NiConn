@@ -174,6 +174,7 @@
     <string name="conn_discovered_count">%1$d cameras found</string>
     <string name="conn_connecting_hint">Establishing PTP/IP session…</string>
     <string name="conn_saved_last">Last connected</string>
+    <string name="lv_electronic_shutter">Electronic shutter</string>
     <string name="lv_standby">STANDBY</string>
     <string name="gallery_selected_count">%1$d selected</string>
     <string name="gallery_empty">No photos</string>
@@ -186,4 +187,35 @@
     <string name="gallery_filter_nef">NEF</string>
     <string name="gallery_filter_empty">No photos in this filter</string>
     <string name="gallery_info_loading">Loading…</string>
+
+    <!-- Tools tab -->
+    <string name="tab_tools">Tools</string>
+    <string name="tools_title">Tools</string>
+    <string name="tools_subtitle">Plan the numbers. Capture the moment.</string>
+    <string name="tools_connected_pill">%1$s connected</string>
+    <string name="tools_disconnected_pill">Camera not connected</string>
+    <string name="tools_featured_badge">Featured</string>
+    <string name="tools_back">Back</string>
+    <string name="tools_camera_fallback">Camera</string>
+    <string name="tools_interval_title">Interval Shooting</string>
+    <string name="tools_interval_sub">App-controlled / In-camera · Dual mode</string>
+    <string name="tools_interval_summary">Configure in app or read camera settings · Start interval shooting</string>
+    <string name="tools_app_disconnected_toast">Camera disconnected; interval shooting stopped (%1$d shots captured)</string>
+    <string name="intv_disconnected_toast">Camera disconnected; it may still be interval shooting</string>
+    <string name="tools_section_calc">Calculators</string>
+    <string name="tools_section_aid">Shooting Aids</string>
+    <string name="tools_planned">Planned</string>
+    <string name="tools_planned_toast">“%1$s” is planned for a future update</string>
+    <string name="tool_nd_title">ND Long Exposure</string>
+    <string name="tool_nd_sub">Shutter math with ND filters</string>
+    <string name="tool_dof_title">Depth of Field</string>
+    <string name="tool_dof_sub">Focus range &amp; hyperfocal distance</string>
+    <string name="tool_fov_title">Focal &amp; Field of View</string>
+    <string name="tool_fov_sub">DX ↔ FX &amp; angle of view</string>
+    <string name="tool_storage_title">Storage &amp; Battery</string>
+    <string name="tool_storage_sub">Estimate shots by format</string>
+    <string name="tool_bulb_title">Bulb / Long Exposure</string>
+    <string name="tool_bulb_sub">Countdown reminder for long exposures</string>
+    <string name="tool_level_title">Level</string>
+    <string name="tool_level_sub">Phone tilt &amp; level reference</string>
 </resources>

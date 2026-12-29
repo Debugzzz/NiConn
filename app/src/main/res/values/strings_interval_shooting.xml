@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 间隔拍摄：通用 -->
+    <string name="intv_back">返回</string>
+    <string name="intv_breadcrumb">实用功能 / 间隔拍摄</string>
+    <string name="intv_title">间隔拍摄</string>
+    <string name="intv_running_title">间隔拍摄</string>
+    <string name="intv_camera_fallback">相机</string>
+
+    <!-- 间隔拍摄：设置页头图 -->
+    <string name="intv_hero_badge">相机内置</string>
+    <string name="intv_hero_chip">一键启停</string>
+    <string name="intv_hero_title">相机内置间隔拍摄</string>
+    <string name="intv_hero_sub">原厂间隔 · 一键启停</string>
+    <string name="intv_hero_plan_summary">相机设置：%1$d 张 · %2$s</string>
+    <string name="intv_hero_plan_summary_time">相机设置：总时长 %1$s</string>
+
+    <!-- 间隔拍摄：设置页操作引导 -->
+    <string name="intv_guide_title">使用步骤</string>
+    <string name="intv_guide_step1_title">先在相机菜单打开「间隔拍摄」</string>
+    <string name="intv_guide_step1_sub">设置间隔、张数 / 次数、曝光平滑等；是否生成延时视频也由相机菜单决定。App 不能直接修改这些菜单参数。</string>
+    <string name="intv_guide_step2_title">连接相机后读取当前配置</string>
+    <string name="intv_guide_step2_sub">连接后会自动读取（也可点「重新读取」）。若连接后相机菜单不可用，请先在相机菜单设置好再连接。</string>
+    <string name="intv_guide_step3_title">点「开始间隔拍摄」启动并监控</string>
+    <string name="intv_guide_step3_sub">直接启动相机内置间隔拍摄并监控进度，可随时停止；照片保存在相机存储卡。</string>
+
+    <!-- 间隔拍摄：设置页相机配置卡片 -->
+    <string name="intv_config_title">相机当前配置</string>
+    <string name="intv_config_reload">重新读取</string>
+    <string name="intv_plan_loading">正在读取相机设置…</string>
+    <string name="intv_plan_loading_sub">正在向相机查询间隔拍摄配置</string>
+    <string name="intv_plan_totals">相机当前设置：%1$d 张 · 总时长 %2$s</string>
+    <string name="intv_plan_totals_shots">相机当前设置：%1$d 张</string>
+    <string name="intv_plan_totals_time">相机当前设置：总时长 %1$s</string>
+    <string name="intv_plan_unset">相机当前设置：未读取到张数与时长</string>
+    <string name="intv_plan_active">相机正在间隔拍摄中：剩余 %1$d 张 · %2$s</string>
+    <string name="intv_plan_active_shots">相机正在间隔拍摄中：剩余 %1$d 张</string>
+    <string name="intv_plan_active_time">相机正在间隔拍摄中：剩余 %1$s</string>
+    <string name="intv_plan_active_generic">相机正在间隔拍摄中</string>
+    <string name="intv_plan_interval">约每 %1$s 1 张（以相机菜单为准）</string>
+    <string name="intv_plan_note">读取自相机菜单；App 无法修改，请到相机菜单调整</string>
+    <string name="intv_plan_missing">未读取到间隔拍摄设置，请确认已在相机菜单配置间隔拍摄</string>
+    <string name="intv_plan_error">读取设置失败：%1$s</string>
+    <string name="intv_connect_hint">连接相机后读取当前的间隔拍摄设置</string>
+    <string name="intv_go_connect">去连接</string>
+    <string name="intv_interval_unit_seconds">%1$d 秒</string>
+    <string name="intv_interval_unit_minutes">%1$d 分钟</string>
+    <string name="intv_interval_unit_min_sec">%1$d 分 %2$d 秒</string>
+    <string name="intv_interval_unit_hours">%1$d 小时</string>
+    <string name="intv_interval_unit_hours_min">%1$d 小时 %2$d 分</string>
+    <string name="intv_interval_unit_hours_min_sec">%1$d 小时 %2$d 分 %3$d 秒</string>
+    <string name="intv_start">开始间隔拍摄</string>
+    <string name="intv_setup_footer">App 直接调用相机内置间隔拍摄；照片保留在相机存储卡，可在相册查看</string>
+
+    <!-- 间隔拍摄：运行页 -->
+    <string name="intv_phase_idle">待机</string>
+    <string name="intv_phase_starting">正在启动相机…</string>
+    <string name="intv_phase_shooting">间隔拍摄中</string>
+    <string name="intv_phase_stopping">正在停止…</string>
+    <string name="intv_phase_completed">拍摄完成</string>
+    <string name="intv_phase_stopped">已停止</string>
+    <string name="intv_phase_error">拍摄中断</string>
+    <string name="intv_status_idle">等待开始间隔拍摄</string>
+    <string name="intv_status_starting">已向相机发送启动命令，等待开始拍摄…</string>
+    <string name="intv_status_shooting">相机正在按机内菜单设置间隔拍摄</string>
+    <string name="intv_status_stopping">正在等待相机结束当前拍摄…</string>
+    <string name="intv_status_completed">相机已完成间隔拍摄</string>
+    <string name="intv_status_stopped">间隔拍摄已停止</string>
+    <string name="intv_status_error">间隔拍摄中断</string>
+    <string name="intv_hero_readout">相机内置 · %1$s</string>
+    <string name="intv_progress_label">拍摄进度</string>
+    <string name="intv_progress_shots_value">已拍摄 %1$d / 总张数 %2$d 张</string>
+    <string name="intv_progress_shots_unknown">已拍摄 %1$d 张</string>
+    <string name="intv_percent">%1$d%%</string>
+    <string name="intv_metric_elapsed">已用时间</string>
+    <string name="intv_metric_remaining">预计剩余</string>
+    <string name="intv_metric_total_time">相机总时长</string>
+    <string name="intv_time_started">开始于 %1$s</string>
+    <string name="intv_time_estimated_end">预计结束 %1$s</string>
+    <string name="intv_shooting_note">相机正在按机内菜单设置间隔拍摄；手机断连不影响拍摄，照片保存在相机存储卡</string>
+    <string name="intv_stop">停止拍摄</string>
+    <string name="intv_stopping_button">正在停止…</string>
+    <string name="intv_stop_confirm_title">停止间隔拍摄？</string>
+    <string name="intv_stop_confirm_body_counts">相机将结束当前间隔拍摄，目前已拍摄 %1$d / %2$d 张。已拍照片保留在相机存储卡。</string>
+    <string name="intv_stop_confirm_body_taken">相机将结束当前间隔拍摄，目前已拍摄 %1$d 张。已拍照片保留在相机存储卡。</string>
+    <string name="intv_stop_confirm_body_generic">相机将结束当前间隔拍摄，已拍照片保留在相机存储卡。</string>
+    <string name="intv_stop_confirm_yes">停止拍摄</string>
+    <string name="intv_stop_confirm_no">继续拍摄</string>
+    <string name="intv_result_completed_title">间隔拍摄完成</string>
+    <string name="intv_result_completed_count">共拍摄 %1$d 张照片</string>
+    <string name="intv_result_completed_sub">照片已保存在相机存储卡，可在「相册」查看</string>
+    <string name="intv_result_stopped_title">间隔拍摄已停止</string>
+    <string name="intv_result_stopped_count">已拍摄 %1$d 张</string>
+    <string name="intv_result_stopped_count_total">已拍 %1$d / %2$d 张</string>
+    <string name="intv_result_stopped_sub">已拍照片保留在相机存储卡，可在「相册」查看</string>
+    <string name="intv_restart_again">再拍一次</string>
+    <string name="intv_done">完成</string>
+    <string name="intv_restart">重新开始</string>
+    <string name="intv_start_failed">无法开始间隔拍摄，请检查相机连接</string>
+    <string name="intv_restart_failed">无法重新开始：%1$s</string>
+    <string name="intv_error_fallback">间隔拍摄中断，请检查相机连接与存储卡后重试。</string>
+    <string name="intv_error_hint">请检查相机连接与存储卡后重试；已拍照片保留在相机存储卡。</string>
+    <string name="intv_error_shots">已拍摄 %1$d 张</string>
+    <string name="intv_running_footer">保持相机连接以发送停止指令；照片保存在相机存储卡</string>
+</resources>

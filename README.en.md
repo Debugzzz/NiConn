@@ -1,119 +1,247 @@
 <p align="center">
-  <img src="assets/icon.png" width="128" alt="NiConn_DEMO" />
+  <img src="assets/icon.png" width="128" alt="NiConn" />
 </p>
 
-# NiConn_DEMO
+<h1 align="center">NiConn</h1>
 
-[中文](README.md) | **English**
+<p align="center"><strong>Wireless control for Nikon Z50II · Connect / Live View / Interval Shooting / Gallery / Watermark</strong></p>
 
-An Android demo app for wireless control of the Nikon Z50II.
+<p align="center">
+  <a href="https://github.com/Debugzzz/NiConn/releases"><img src="https://img.shields.io/github/v/release/Debugzzz/NiConn?display_name=tag&sort=semver" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-3DDC84?logo=android&logoColor=white" alt="Android 8.0+" />
+  <img src="https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7F52FF?logo=kotlin&logoColor=white" alt="Kotlin + Jetpack Compose" />
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-PolyForm%20Noncommercial%201.0.0-blue" alt="License" /></a>
+</p>
 
-It uses the camera's "Connect to Smart Device" menu in STA mode (the camera joins the phone's hotspot) and speaks the PTP/IP wireless protocol to perform discovery, pairing, connection, live view, parameter adjustment and gallery management. 
+<p align="center"><a href="README.md">中文</a> | <strong>English</strong></p>
+
+---
+
+**NiConn** is an Android wireless control app for Nikon cameras, built on the Z50II PTP/IP and MTP protocol implementation.
+
+With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
+
+> Current release: **v1.0.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## Features
 
-- **Connection wizard**: three-step guide (phone hotspot → camera STA pairing → discover & connect), automatic pairing-code confirmation, last-camera memory with quick reconnect
-- **Camera info after connecting**: automatically shows the real camera model, firmware version, lens model, shutter count, battery level, SD card photo count and used / total capacity; bundles official front images for nine EXPEED 7 models with a generic placeholder for other bodies; fields degrade individually when no card is inserted or a query fails
-- **UI & theme**: the Matte Graphite design system (dark pro camera look) with theme switch (System / Light / Dark) applied instantly across the app; new app icon with adaptive icon support
-- **Settings drawer**: tap the "NiConn" title or the gear icon on the connection page to slide it in from the left; switch theme, configure live view frame rate (battery saver / balanced / smooth), default landscape, keep screen on, gallery thumbnail columns, in-app Chinese/English language switch (system / Chinese / English); diagnostics section to export/clear app logs; "About" shows version info and **Check for Updates**
-- **Check for Updates**: one tap compares against the latest GitHub Release and jumps to the release page when a newer version exists; reads the repository web endpoint instead of the GitHub API to avoid API rate limits triggered by shared egress IPs on mobile networks
-- **Live view**: ~10fps wireless viewfinder; tap-to-focus (single-point AF area mode + camera-reported AF box, mapped precisely from the LiveView header whole/image sizes); shutter release; exposure compensation / white balance / ISO / shutter speed / aperture via an inline **wheel picker** that expands above the five parameter tiles (no overlay, no dimming; works in landscape); current values, supported enums and writability stay in sync with the camera (~0.8 s polling), and tiles turn gray when the shooting mode makes a parameter AUTO / read-only; shutter speeds shown as standard camera stops; landscape mode
-- **Gallery**: thumbnail grid (JPEG/NEF badges, scroll-ahead prefetch) with an **ALL / JPG / NEF** format filter (removes RAW+JPG duplicates); theme-aware full-screen viewer (thumbnail shown instantly, 1080p FHD preview via GetFhdPicture, full-resolution NEF embedded preview loaded only when zoomed; EXIF auto-rotation, pinch zoom around the fingers, pan clamped to image bounds, double-tap to reset); full EXIF photo details (filename, format, size, full resolution, ISO, shutter, aperture, focal length, lens, camera, capture date) in a scrollable dialog; long-press multi-select plus a toolbar **Select all / Deselect all** button that selects the current filtered list, followed by batch **download** or **delete** from the bottom action bar; downloads show file-count/percentage progress, can be cancelled, stream large files to disk with GetPartialObjectHighSpeed and automatic GetObject fallback, use correct JPG/NEF/HEIC names and MIME types, and go to the shared Download folder with a one-tap **Open downloads** toolbar button
-- **Photo watermark**: two layouts whose designs are adapted from the open-source project [photix-mark-web](https://github.com/LeoonLiang/photix-mark-web) (see [Acknowledgements](#acknowledgements))
-  - **Classic layout**: bottom watermark bar with four-corner composition — top-left "brand + model" (brand deduplicated when the model name already includes it), bottom-left lens (falls back to `Unknown Lens` when missing), top-right focal length / aperture / shutter / ISO, bottom-right capture time, brand logo image on the far right
-  - **Artistic layout**: blurred background fill + rounded, shadowed main image (centered, slightly above middle) + camera and shooting parameters as text at the bottom
-  - Every element (model / lens / focal length / aperture / shutter / ISO / time) can be toggled individually, shared by both layouts
-  - Image picker filters by **JPG / NEF**; NEF files render via their embedded JPEG preview; results are saved to an app-private directory with a one-tap shortcut to open the folder
+### Connection & Camera Info
 
-## Tech Stack
+- Three-step connection guide: phone hotspot → camera STA pairing → discover & connect, with automatic pairing-code confirmation
+- Remembers the last camera for quick reconnect without discovery
+- Reads the real camera model, firmware, lens, shutter count, battery, SD photo count and used / total capacity after connecting
+- Bundles official front images for nine EXPEED 7 cameras; other models use a generic placeholder
+- Individual fields degrade gracefully when no card is inserted or a query fails
 
-- Kotlin + Jetpack Compose (Material3)
-- Coroutines (Coroutines / Flow)
-- PTP/IP over Wi-Fi: mDNS (`_ptp._tcp`) discovery + TCP 15740 proprietary framing
-- Unit tests: JUnit4 + mock camera server
-- minSdk 26 (Android 8.0+) / targetSdk 36
+### Live View
 
-Protocol details (frame format, pairing code, live view, gallery commands, etc.) are documented in [docs/PROTOCOL.en.md](docs/PROTOCOL.en.md).
+- ~10 fps wireless live view with portrait / landscape switch
+- Tap-to-focus: single-point AF area mode plus camera-reported AF box, mapped precisely from the LiveView header whole / image sizes
+- Exposure compensation / white balance / ISO / shutter speed / aperture tiles expand an inline wheel picker above them (no overlay, usable in landscape)
+- Values, supported enums and writability stay in sync with the camera (~0.8 s polling); tiles turn gray when the shooting mode makes a parameter AUTO / read-only
+- Shutter speeds are snapped to standard camera stops
+- **Use Electronic Shutter** toggle next to the shutter button:
+  - Each capture reads the camera's `SilentMode (0x0001D011)` value, temporarily sets it to `1` (silent mode / electronic shutter), then restores the original value after capture, failure or cancellation
+  - No redundant write when silent mode is already on; camera rejection or communication failure is logged and never blocks the capture
 
-## Prebuilt APK
+### Interval Shooting (Tools → 间隔拍摄)
 
-- File: [release/NiConn_Demo-v0.2.2.apk](release/NiConn_Demo-v0.2.2.apk)
-- Version: **v0.2.2** (versionCode 9, debug signed)
-- Build date: 2026-12-28
-- Unit tests: 151 test cases, all passing
-- Install: allow "Install unknown apps", or `adb install -r release/NiConn_Demo-v0.2.2.apk`
+Two modes are available:
 
-See [Releases](https://github.com/Debugzzz/NiConn_DEMO/releases) for previous versions.
+#### 1. App-controlled (default)
 
-## Building
+Plan the shoot in the app and trigger still captures one by one:
+
+- **Plan**: intervals of 1s / 2s / 3s / 5s / 10s / 15s / 30s / 1m / 2m / 5m / 10m
+- **Shots / duration linkage**: tap either half to open a snapping horizontal wheel; changing the duration derives the shot count from the current interval
+- **Clip duration & frame rate**: 24 / 30 / 60 fps, clip length = `shots ÷ fps`, updated live (planning estimate only; the app captures stills and does not encode video)
+- **Three-column summary**: shots / shooting duration / estimated end time
+- **Options**:
+  - Autofocus first shot: one AF pass before capture (failures are logged and non-fatal)
+  - Screen-off guard: foreground service + ongoing notification + `PARTIAL_WAKE_LOCK` to keep shooting while locked
+  - Shutter beep: soft beep after each captured frame
+  - Use electronic shutter: enables camera silent mode (electronic shutter) before shooting and restores the original setting on completion, stop or error
+- **Execution**: `InitiateCaptureRecInMedia (0x9207)` per shot, polling `DeviceReady (0x90C8)`, scheduled start-to-start
+- **Controls**: live progress, countdown ring, elapsed / remaining time; pause / resume, retry current shot, end confirmation, shoot again / done
+- On disconnect the app-controlled plan stops and returns to setup; photos remain on the camera card and are never downloaded automatically
+
+#### 2. Camera built-in
+
+Configure interval shooting in the camera menu, then let the app start and stop it directly:
+
+- **Read current camera settings**: calls `GetOpenCaptureInfo (0x9447, [1])` to show configured shots, total duration and estimated interval (Z50II example: 300 shots / 04:59:03 / about 1 shot per minute); manual reload available
+- **Start / stop**: `InitiateOpenCaptureV (0x9445, [1])` and `TerminateOpenCaptureV (0x9446)`, listening for `OpenCaptureComplete (0xC10F)`
+- **Live progress**: remaining shots and seconds reported by the camera drive captured / total shots, percentage, elapsed / estimated remaining and estimated end time
+- **Disconnect safety**: shooting continues independently inside the camera; if the phone disconnects, the app keeps a notice that the camera may still be shooting instead of falsely reporting it stopped
+- **Protocol limit**: the app cannot open or modify camera menu parameters (interval, shot count, exposure smoothing, time-lapse video, etc.). Configure them in the camera menu first; the menu may be unavailable while connected to the phone, so set it before connecting
+
+### Tools
+
+| Tool | Description |
+| --- | --- |
+| ND Long Exposure | Shutter conversion for ND filter stops |
+| Depth of Field / Hyperfocal | DOF range, hyperfocal distance, near / far limits |
+| Equivalent Focal Length / FOV | DX ↔ FX equivalence and horizontal / vertical / diagonal angles of view |
+| Storage & Battery Estimator | Shots, recordable duration and battery estimate by format and capacity |
+| Bulb / Long Exposure Timer | Planned |
+| Level | Planned |
+
+### Gallery
+
+- Thumbnail grid (JPEG / NEF badges, scroll-ahead prefetch) with **ALL / JPG / NEF** format filter
+- Full-screen viewer: instant thumbnail / disk cache, `GetFhdPicture` 1080p quick preview, full-resolution NEF embedded preview loaded on demand when zooming
+- EXIF auto-rotation, pinch zoom around fingers, pan clamped to image bounds, double-tap reset
+- Photo info dialog: filename, format, size, full resolution, ISO, shutter, aperture, focal length, lens, camera, capture time
+- **Multi-select gestures**:
+  - Long-press a photo to enter selection mode with haptic feedback
+  - In selection mode, **single-finger drag** brushes selection / erasure: starting on an unselected photo selects everything dragged over; starting on a selected photo deselects everything dragged over
+  - **Two-finger drag** scrolls the gallery normally
+  - Tap toggles one photo; **Select all / Deselect all** applies to the current filter; dragging to top / bottom edges auto-scrolls
+- Batch **download** and **delete**: downloads show file count and percentage with cancel; large files stream to disk via `GetPartialObjectHighSpeed` with `GetObject` fallback; saved to the shared Download folder with correct JPG / NEF / HEIC names, with a one-tap **Open downloads** shortcut
+
+### Photo Watermark
+
+Two layouts whose designs are adapted from [photix-mark-web](https://github.com/LeoonLiang/photix-mark-web) (see [Acknowledgements](#acknowledgements)):
+
+- **Classic layout**: bottom bar with four-corner composition — brand + model (deduplicated), lens (`Unknown Lens` fallback), focal length / aperture / shutter / ISO, capture time, and brand logo on the far right
+- **Artistic layout**: blurred background + rounded, shadowed main image + camera and shooting parameters at the bottom
+- Every element (model / lens / focal length / aperture / shutter / ISO / time) can be toggled independently and is shared by both layouts
+- Image picker filters JPG / NEF; NEF renders from its embedded JPEG preview; results are saved to an app-private folder with a one-tap shortcut
+
+### Settings & Updates
+
+Open the settings drawer from the NiConn title or gear icon on the connection page:
+
+- Theme: System / Light / Dark (applied instantly)
+- Live view frame rate: Battery saver / Balanced / Smooth
+- Default landscape, keep screen on, gallery column count
+- In-app language: System / 中文 / English
+- Diagnostics: export / clear app logs
+- About: version info and **Check for Updates** (reads GitHub Releases web endpoints of `https://github.com/Debugzzz/NiConn`, avoiding GitHub API rate limits)
+
+## Navigation
+
+Five bottom tabs:
+
+```
+Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
+```
+
+## Download & Install
+
+- APK: [release/NiConn-v1.0.0.apk](release/NiConn-v1.0.0.apk)
+- Version: **v1.0.0** (versionCode 13, debug signed)
+- Build date: 2026-12-29
+- Unit tests: 282 test cases, all passing
+- Install: allow "Install unknown apps", or run:
+
+```bash
+adb install -r release/NiConn-v1.0.0.apk
+```
+
+Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
+
+## Getting Started
+
+### Connect the Camera
+
+1. Start a mobile hotspot on the phone (avoid non-ASCII SSID).
+2. Camera: Network menu → Connect to smart device → Wi-Fi connection (STA mode) → create a profile and join the phone hotspot, staying on the pairing screen.
+3. Open NiConn: tap "Start Discovery" → choose the camera → press OK on the camera when pairing succeeds → tap "Reconnect".
+4. Once connected, open Live View, Tools, Gallery or Watermark.
+
+### Interval Shooting
+
+- **App-controlled**: Tools → Interval Shooting → set interval, shots / duration, fps and options → Start.
+- **Camera built-in**: enable Interval Shooting in the camera menu and configure interval, shots, exposure smoothing, etc. → return to Tools → Interval Shooting → switch to Camera built-in → read the plan and start; stop at any time.
+
+## Building & Testing
 
 Requirements: JDK 17+, Android SDK (compileSdk 36), Android Studio or command-line Gradle.
 
 ```bash
+# Debug APK
 ./gradlew :app:assembleDebug
-# Output: app/build/outputs/apk/debug/app-debug.apk (file name = module name app + build type debug)
-```
+# Output: app/build/outputs/apk/debug/app-debug.apk
 
-Running `./gradlew :app:assembleRelease` produces `app-release.apk` (debug-signed when no signing config is set). The demo package shipped in this repo was renamed to `NiConn_Demo-v0.2.2.apk`.
-
-Install on a phone:
-
-```bash
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-Run the unit tests:
-
-```bash
+# Run all unit tests
 ./gradlew :app:testDebugUnitTest
+
+# Release build (uses debug signing when no signing config is set)
+./gradlew :app:assembleRelease
 ```
 
-## Getting Started
+Pushing a `v*` tag triggers GitHub Actions to build and publish a Release APK named `NiConn-v<tag>.apk`.
 
-1. Enable the phone's mobile hotspot (avoid non-ASCII SSID names).
-2. Camera: network menu → Connect to Smart Device → Wi-Fi connect (STA mode) → create a profile and join the hotspot, then stay on the pairing screen.
-3. App: tap "Start Discovery" → select the camera → after pairing succeeds press OK on the camera → tap "Reconnect".
-4. Once connected, open "Live View" or "Gallery".
+## Tech Stack
+
+- Kotlin + Jetpack Compose (Material3)
+- Coroutines / Flow
+- PTP/IP over Wi-Fi: mDNS (`_ptp._tcp`) discovery + TCP 15740 framing
+- Protocol details (frames, pairing code, LiveView, gallery, interval commands) in [docs/PROTOCOL.en.md](docs/PROTOCOL.en.md)
+- Unit tests: JUnit4 + mocked camera server
+- minSdk 26 (Android 8.0+) / targetSdk 36
 
 ## Compatibility
 
-- Verified: Nikon Z50II (firmware C 1.02), Xiaomi 15 (HyperOS 3.0.303.0)
-- In theory compatible with other Expeed 7 generation bodies; not individually verified (the connection page bundles official front images for the EXPEED 7 Z9 / Z8 / Zf / Z6III / Z5II / Z5IIC / Z50II / Z70 / ZR, with a generic placeholder for other models)
+- Verified on Nikon **Z50II** (firmware V1.04) with Xiaomi 15 (HyperOS 3)
+- Theoretically compatible with EXPEED 7 models; not individually verified. Connection page includes official front images for Z9 / Z8 / Zf / Z6III / Z5II / Z5IIC / Z50II / Z70 / ZR, with a generic placeholder for others
+- Camera built-in interval shooting verified on Z50II: `InitiateOpenCaptureV` / `TerminateOpenCaptureV` / `GetOpenCaptureInfo` / `OpenCaptureComplete`
+- Electronic shutter uses camera `SilentMode (0x0001D011)`; the camera may reject it in some shooting modes, in which case it is logged and normal capture continues
+
+## Project Structure
+
+```
+app/src/main/java/com/niconn/
+├── app/          # Connection, live view, gallery, watermark, main UI & settings
+├── discovery/    # mDNS camera discovery
+├── protocol/     # PTP/IP frames, commands, datasets and event parsing
+├── service/      # Camera control, LiveView, gallery, interval controllers
+├── interval/     # Dual-mode interval shooting UI, ViewModel, foreground service
+├── tools/        # ND / DOF / equivalent focal length / storage estimator
+├── watermark/    # Watermark rendering and EXIF
+└── update/       # GitHub Releases update checker
+app/src/main/res/ # Chinese / English strings and resources
+docs/             # Protocol docs, roadmap and tools plan
+assets/           # App icon and camera product images
+release/          # Prebuilt APKs
+```
 
 ## Known Limitations
 
-- **Live view tap-to-focus coordinates**: on the Z50II the tapped position still does not fully map to the camera's actual focus point; further calibration development is needed, and other bodies will need recalibration as well.
-
-Development status and plans are tracked in [docs/ROADMAP.md](docs/ROADMAP.md) (Chinese).
+- The app cannot open or modify camera interval menu settings; Camera built-in mode only reads the current plan and starts / stops shooting. Configure the menu first.
+- App-controlled mode captures stills only; clip duration and fps are planning estimates, no video is encoded on the phone, and photos are not downloaded automatically.
+- **Use Electronic Shutter** toggles camera `SilentMode`. It may affect flash and other settings while active; the original value is restored after capture, but if the app is force-killed or the camera disconnects mid-shot, check whether silent mode is still on.
+- Gallery download / delete requires an active camera connection; interrupted downloads clean up temporary files automatically.
+- During camera built-in interval shooting, some camera menus and parameters are locked by the camera firmware.
+- The screen-off guard uses a `specialUse` foreground service; declare its purpose in Play Console if publishing to an app store.
 
 ## Acknowledgements
 
-The **photo watermark** feature of this project is design-inspired by the open-source project [**photix-mark-web**](https://github.com/LeoonLiang/photix-mark-web)
-(by [@LeoonLiang](https://github.com/LeoonLiang), MIT License). The mapping between layouts and its processor pipeline:
+The **photo watermark** feature is inspired by the open-source project [**photix-mark-web**](https://github.com/LeoonLiang/photix-mark-web) by [@LeoonLiang](https://github.com/LeoonLiang) (MIT License):
 
-| This app | photix-mark-web implementation |
+| NiConn | photix-mark-web |
 | --- | --- |
 | Classic layout | `app/lib/templates/standard1.ts` + `app/lib/processors/watermark.ts` |
-| Artistic layout | the 10-step processor pipeline of `app/lib/templates/blurBackground.ts` (`rounded_corner` → `shadow` → `rich_text` ×2 → `concat` → `blur` → `resize` ×2 → `alignment` ×2) |
+| Artistic layout | 10-step processor pipeline in `app/lib/templates/blurBackground.ts` |
 
-The watermark rendering in this app is an **independent rewrite in native Kotlin + Android Canvas**; none of its source code, template files or runtime dependencies are included (no WebView).
-The geometric formulas, rounding rules and processing order of the layouts are matched item by item with the upstream implementation to keep the visual output identical. Brand logos are taken from that repository's `public/logos/`.
+Watermark rendering is independently rewritten in **native Kotlin + Android Canvas**, without importing upstream source code, templates or runtime dependencies (no WebView). Geometry, rounding rules and processing order match upstream for consistent output. Brand logos come from its `public/logos/`.
 
 ## Contributors
 
-- [@Debugzzz](https://github.com/Debugzzz) — project founding and maintenance, PTP/IP protocol reverse engineering and packet capture analysis, on-device verification
-- [@deepseek-ai](https://github.com/deepseek-ai) — development collaboration: watermark layout reproduction, EXIF pipeline debugging, code review and refactoring
+- [@Debugzzz](https://github.com/Debugzzz) — project founder and maintainer, PTP/IP reverse engineering, packet analysis, on-device verification
+- [@deepseek-ai](https://github.com/deepseek-ai) — development collaboration: feature implementation, code review and refactoring
 
-## Legal Notice
+## Legal & Compliance
 
-- This project is an independently implemented third-party compatibility tool. It is not affiliated with, partnered with, authorized by or endorsed by Nikon Corporation, and contains no code or binaries from Nikon's official software (SnapBridge / WTU, etc.).
-- "Nikon", "SnapBridge" and other trademarks are used for compatibility description only.
-- The official Nikon product images used for the connection-page camera hero are copyrighted by Nikon Corporation and are included solely to identify the corresponding camera model.
+- This is an independent third-party compatibility tool. It is not affiliated with, partnered with, authorized by or endorsed by Nikon Corporation, and contains no code or binaries from Nikon software (SnapBridge / WTU etc.).
+- "Nikon" and "SnapBridge" are trademarks used only for compatibility descriptions.
+- Nikon official product images used on the connection page remain the property of Nikon Corporation and are shown only to identify the corresponding camera models.
 
 ## License
 
-This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
+Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE).
 
-- ✅ Allowed: study, research, derivative development, modification, and distribution for noncommercial purposes
-- ❌ Prohibited: any commercial use (including paid distribution, integration into commercial products/services, etc.)
-- The license and copyright notices must be preserved when redistributing
+- ✅ Permitted: study, research, modification, secondary development and noncommercial distribution
+- ❌ Prohibited: any commercial use (paid distribution, commercial products / service integration, etc.)
+- This license notice and copyright notice must be retained when distributing

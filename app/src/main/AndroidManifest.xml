@@ -3,6 +3,11 @@
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.CHANGE_WIFI_MULTICAST_STATE" />
+    <!-- 延时摄影「熄屏守护」：前台服务 + 常驻通知 + 部分唤醒锁 -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
 
     <!--
       Android 11+ 软件包可见性：应用默认看不到其他包，未声明则既查不到、也拉不起
@@ -31,6 +36,16 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
+
+        <!-- 间隔拍摄前台监控：锁屏后保持 Wi-Fi PTP 会话与监控协程运行 -->
+        <service
+            android:name="com.niconn.interval.IntervalShootingService"
+            android:exported="false"
+            android:foregroundServiceType="specialUse">
+            <property
+                android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
+                android:value="Remote camera interval shooting monitoring keeps the Wi-Fi PTP session and wake lock active while the screen is off." />
+        </service>
 
         <provider
             android:name="androidx.core.content.FileProvider"

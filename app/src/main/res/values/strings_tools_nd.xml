@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ND 长曝光计算器 -->
+    <string name="nd_breadcrumb">实用功能  /  ND 长曝光</string>
+    <string name="nd_result_label">加镜后快门</string>
+    <string name="nd_badge_bulb">B 门</string>
+    <string name="nd_badge_direct">可直接拨盘</string>
+    <string name="nd_nearest_standard">最接近标准快门</string>
+    <string name="nd_stops_label">减光档数</string>
+    <string name="nd_stops_value">%1$s 档</string>
+    <string name="nd_stops_value_one">%1$s 档</string>
+    <string name="nd_formula">%1$s × %2$s（%3$s）= %4$s</string>
+    <string name="nd_bulb_warning">超过 30 秒，需要使用 B 门</string>
+    <string name="nd_raw_title">原始快门</string>
+    <string name="nd_raw_subtitle">未加镜时的测光快门</string>
+    <string name="nd_nd_title">ND 减光镜</string>
+    <string name="nd_nd_subtitle">减光档数 = log₂(倍率)</string>
+    <string name="nd_custom_title">自定义 ND 倍率</string>
+    <string name="nd_custom_hint">输入大于 0 的倍率，自动计入计算</string>
+    <string name="nd_custom_placeholder">倍率</string>
+    <string name="nd_custom_error">请输入大于 0 的有效倍率</string>
+    <string name="nd_custom_stops">约 %1$s</string>
+    <string name="nd_error_multiplier">无法计算：请输入大于 0 的 ND 倍率</string>
+    <string name="nd_error_shutter">无法计算：原始快门必须大于 0</string>
+    <string name="nd_error_overflow">数值过大，超出可计算范围</string>
+    <string name="nd_footer_note">新快门 = 原始快门 × ND 倍率。结果超过 30 秒时请改用 B 门并手动计时。</string>
+    <string name="nd_time_min_sec">%1$d 分 %2$d 秒</string>
+</resources>

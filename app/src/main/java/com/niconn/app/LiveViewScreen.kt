@@ -41,6 +41,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material3.Icon
@@ -581,6 +582,7 @@ private fun ControlsBlock(
     val isoEnabled by lvViewModel.isoEnabled.collectAsState()
     val shutterEnabled by lvViewModel.shutterEnabled.collectAsState()
     val apertureEnabled by lvViewModel.apertureEnabled.collectAsState()
+    val electronicShutter by lvViewModel.electronicShutter.collectAsState()
     val wbLabel = wbDisplayLabel(wbCode)
 
     var lastPicker by remember { mutableStateOf<PropKey?>(null) }
@@ -684,6 +686,14 @@ private fun ControlsBlock(
             contentAlignment = Alignment.Center,
         ) {
             ShutterButton(onClick = onShutter, rotated = landscape)
+            ElectronicShutterToggle(
+                checked = electronicShutter,
+                rotated = landscape,
+                onToggle = { lvViewModel.toggleElectronicShutter() },
+                modifier = Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 4.dp),
+            )
         }
       }
     }
@@ -1044,6 +1054,63 @@ internal fun wbDisplayLabel(v: Long?): String {
         0x8013L -> stringResource(R.string.wb_preset)
         0x8016L -> stringResource(R.string.wb_natural)
         else -> "0x%04X".format(v)
+    }
+}
+
+/** 快门旁的「使用电子快门」开关：开启后单张拍摄临时切到相机静音模式（电子快门）再恢复。 */
+@Composable
+private fun ElectronicShutterToggle(
+    checked: Boolean,
+    onToggle: () -> Unit,
+    rotated: Boolean = false,
+    modifier: Modifier = Modifier,
+) {
+    val shape = RoundedCornerShape(50)
+    val interaction = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(interaction, 0.94f)
+    val bg by animateColorAsState(
+        targetValue = if (checked) Graphite.accent else Graphite.surfaceHigh,
+        animationSpec = tween(Motion.FAST, easing = Motion.easeOut),
+        label = "esToggleBg",
+    )
+    val fg by animateColorAsState(
+        targetValue = if (checked) Graphite.accentInk else Graphite.textDim,
+        animationSpec = tween(Motion.FAST, easing = Motion.easeOut),
+        label = "esToggleFg",
+    )
+    val borderColor by animateColorAsState(
+        targetValue = if (checked) Graphite.accent else Graphite.lineStrong,
+        animationSpec = tween(Motion.FAST, easing = Motion.easeOut),
+        label = "esToggleBorder",
+    )
+    Row(
+        modifier = modifier
+            .graphicsLayer {
+                if (rotated) rotationZ = 90f
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .background(bg)
+            .border(1.dp, borderColor, shape)
+            .clickable(interactionSource = interaction, indication = null, onClick = onToggle)
+            .padding(horizontal = 10.dp, vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Icon(
+            imageVector = Icons.Filled.Bolt,
+            contentDescription = null,
+            tint = fg,
+            modifier = Modifier.size(13.dp),
+        )
+        Spacer(Modifier.width(4.dp))
+        Text(
+            text = stringResource(R.string.lv_electronic_shutter),
+            color = fg,
+            fontSize = 10.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+        )
     }
 }
 

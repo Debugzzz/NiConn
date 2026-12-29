@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 实用功能 / 存储与续航估算 -->
+    <string name="est_breadcrumb">实用功能  /  存储估算</string>
+    <string name="est_title">存储 / 续航估算</string>
+
+    <!-- 结果主卡片 -->
+    <string name="est_hero_eyebrow">预计可拍张数</string>
+    <string name="est_unit_shots">张</string>
+    <string name="est_unit_shot_singular">张</string>
+    <string name="est_hero_sub">按 %1$s · %2$s/张</string>
+    <string name="est_empty_zero">可用容量为 0，请调整容量后再估算</string>
+    <string name="est_empty_too_small">当前容量不足以拍摄 1 张，请增大容量或选择更小的格式</string>
+    <string name="est_duration_label">可拍时长</string>
+    <string name="est_duration_hm">%1$d 小时 %2$d 分</string>
+    <string name="est_duration_h">%1$d 小时</string>
+    <string name="est_duration_ms">%1$d 分 %2$d 秒</string>
+    <string name="est_duration_m">%1$d 分钟</string>
+    <string name="est_duration_s">%1$d 秒</string>
+    <string name="est_progress_label">占用 %1$s / 可用 %2$s</string>
+    <string name="est_progress_percent">%1$d%%</string>
+    <string name="est_progress_remaining">剩余 %1$s</string>
+    <string name="est_battery_badge">电量 %1$s</string>
+    <string name="est_battery_est_label">续航估算</string>
+    <string name="est_battery_est_shots">约 %1$s %2$s</string>
+    <string name="est_battery_est_note">估算 · 按当前电量粗算</string>
+    <string name="est_battery_connect_hint">连接相机后读取</string>
+    <string name="est_battery_limit_hint">电量估算张数少于存储可拍张数，实际可能先受电量限制（估算）</string>
+    <string name="est_dash">—</string>
+
+    <!-- 相机数据状态 -->
+    <string name="est_camera_no_camera_title">未连接相机</string>
+    <string name="est_camera_no_camera_sub">当前为手动估算；连接后可读取存储卡可用空间与电量</string>
+    <string name="est_camera_loading_title">正在读取相机信息…</string>
+    <string name="est_camera_loading_sub">可先使用手动估算，读取完成后自动填入</string>
+    <string name="est_camera_connected_title">%1$s 已连接</string>
+    <string name="est_camera_ready_sub">SD 可用 %1$s · 电量 %2$s</string>
+    <string name="est_camera_battery_only">电量 %1$s</string>
+    <string name="est_camera_state_failed">读取相机存储失败，已使用手动容量</string>
+    <string name="est_camera_state_no_card">未检测到存储卡，已使用手动容量</string>
+    <string name="est_camera_state_locked">存储卡已锁定（只读），已使用手动容量</string>
+    <string name="est_camera_state_full">存储卡可用空间为 0，已使用手动容量</string>
+    <string name="est_camera_source_camera">已从相机读取</string>
+    <string name="est_camera_source_manual">手动输入</string>
+    <string name="est_camera_use_camera_data">使用相机数据</string>
+
+    <!-- 输入：格式 / 参数 -->
+    <string name="est_format_title">图像格式</string>
+    <string name="est_format_raw_jpg">RAW+JPG</string>
+    <string name="est_format_raw">RAW</string>
+    <string name="est_format_jpg">JPG</string>
+    <string name="est_format_hint">该格式参考约 %1$d MB/张，可在下方微调</string>
+    <string name="est_params_title">拍摄参数</string>
+    <string name="est_shot_size_label">单张大小</string>
+    <string name="est_mb_value">%1$d MB</string>
+    <string name="est_gb_value">%1$d GB</string>
+    <string name="est_shot_decrease">减小单张大小</string>
+    <string name="est_shot_increase">增大单张大小</string>
+    <string name="est_capacity_label">可用容量</string>
+    <string name="est_capacity_unit">GB</string>
+    <string name="est_capacity_invalid">请输入大于 0 的容量</string>
+    <string name="est_interval_label">拍摄间隔</string>
+    <string name="est_interval_every">每 %1$s拍 1 张</string>
+    <string name="est_interval_sec">%1$d 秒</string>
+    <string name="est_interval_min">%1$d 分</string>
+
+    <!-- 估算说明 -->
+    <string name="est_notes_title">估算说明</string>
+    <string name="est_note_storage">容量按 1024 进制换算（1 GB = 1024 MB）；可拍张数 = 可用容量 ÷ 单张大小，向下取整。</string>
+    <string name="est_note_size">单张大小参考 Z50II 24MP：RAW+JPG 约 30 MB、RAW 约 24 MB、JPG 约 9 MB，实际随场景与压缩率变化。</string>
+    <string name="est_note_duration">可拍时长 = 张数 × 拍摄间隔，为理论连拍时长，不含对焦与写入耗时。</string>
+    <string name="est_note_battery">续航估算按每 1%% 电量约 %1$d 张（满电约 %2$d 张）粗算，仅作量级参考，实际受取景、回放、Wi-Fi 传输与温度影响。</string>
+    <string name="est_note_offline">结果均为离线估算，不代表相机精确剩余张数或电量。</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- ND long exposure calculator -->
+    <string name="nd_breadcrumb">TOOLS  /  ND LONG EXPOSURE</string>
+    <string name="nd_result_label">Exposure with filter</string>
+    <string name="nd_badge_bulb">Bulb</string>
+    <string name="nd_badge_direct">Dial-ready</string>
+    <string name="nd_nearest_standard">Nearest dial speed</string>
+    <string name="nd_stops_label">Filter stops</string>
+    <string name="nd_stops_value">%1$s stops</string>
+    <string name="nd_stops_value_one">%1$s stop</string>
+    <string name="nd_formula">%1$s × %2$s (%3$s) = %4$s</string>
+    <string name="nd_bulb_warning">Over 30 seconds — switch to Bulb mode</string>
+    <string name="nd_raw_title">Base shutter</string>
+    <string name="nd_raw_subtitle">Metered shutter speed with no filter</string>
+    <string name="nd_nd_title">ND filter</string>
+    <string name="nd_nd_subtitle">Stops = log₂(multiplier)</string>
+    <string name="nd_custom_title">Custom ND multiplier</string>
+    <string name="nd_custom_hint">Any value above 0 joins the calculation</string>
+    <string name="nd_custom_placeholder">Multiplier</string>
+    <string name="nd_custom_error">Enter a valid multiplier above 0</string>
+    <string name="nd_custom_stops">≈ %1$s</string>
+    <string name="nd_error_multiplier">Cannot calculate: enter an ND multiplier above 0</string>
+    <string name="nd_error_shutter">Cannot calculate: base shutter must be above 0</string>
+    <string name="nd_error_overflow">Value is too large to calculate</string>
+    <string name="nd_footer_note">New shutter = base shutter × ND multiplier. Above 30 s, switch to Bulb and time the exposure manually.</string>
+    <string name="nd_time_min_sec">%1$dm %2$ds</string>
+</resources>

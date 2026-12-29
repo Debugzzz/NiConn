@@ -372,6 +372,24 @@ class GalleryViewModel(
         }
     }
 
+    /** 长按后滑动多选：把经过的照片加入选中集合（只增不减）。 */
+    fun addSelection(handle: Int) {
+        val current = _selection.value
+        if (handle !in current) {
+            _selection.value = current + handle
+        }
+    }
+
+    /** 双指刷选 / 擦除：按目标状态设置某张照片是否选中（不触发其他状态变化）。 */
+    fun setSelection(handle: Int, selected: Boolean) {
+        val current = _selection.value
+        if (selected) {
+            if (handle !in current) _selection.value = current + handle
+        } else if (handle in current) {
+            _selection.value = current - handle
+        }
+    }
+
     fun clearSelection() {
         _selection.value = emptySet()
     }

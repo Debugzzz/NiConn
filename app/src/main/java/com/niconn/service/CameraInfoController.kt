@@ -67,9 +67,14 @@ data class LensInfo(
 class CameraInfoController(private val session: PtpIpSession) {
     private val props = DevicePropController(session)
 
+    /**
+     * 0x5001 BatteryLevel 不是连续百分比：Z50II MTP 规范 6.5.1.1 只返回
+     * 1 / 5 / 20 / 35 / 100，分别对应相机图标 0/4 ~ 4/4 格。
+     * 直接显示 35 会被误解为 35% 电量（实际是 3/4 格），这里换算成每格 25% 的显示值。
+     */
     suspend fun readBatteryPercent(): Int? {
         val raw = runCatching { props.read(PropSpecs.BATTERY) }.getOrNull() ?: return null
-        return raw.toInt().takeIf { it in 0..100 }
+        return batteryPercentFromRaw(raw.toInt())
     }
 
     /** 返回 null 表示存储卡查询失败；空列表表示正常响应但未插卡。 */
@@ -223,5 +228,20 @@ class CameraInfoController(private val session: PtpIpSession) {
         const val EXIF_PROBE_BYTES = 256 * 1024
         val EXIF_FORMATS = listOf(0x3801, 0x3000, 0x3800) // JPEG / NEF
         val IMAGE_FORMATS = EXIF_FORMATS + 0xB200 // + HEIF
+    }
+}
+
+/**
+ * 把 0x5001 的档位值换算为相机 4 格电量对应的显示百分比：
+ * 100 -> 100% (4/4)、35 -> 75% (3/4)、20 -> 50% (2/4)、5 -> 25% (1/4)、1 -> 0% (0/4)。
+ */
+internal fun batteryPercentFromRaw(raw: Int): Int? {
+    if (raw !in 0..100) return null
+    return when {
+        raw >= 100 -> 100
+        raw >= 35 -> 75
+        raw >= 20 -> 50
+        raw >= 5 -> 25
+        else -> 0
     }
 }

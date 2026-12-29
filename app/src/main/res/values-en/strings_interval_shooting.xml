@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Interval shooting: shared -->
+    <string name="intv_back">Back</string>
+    <string name="intv_breadcrumb">TOOLS / INTERVAL SHOOTING</string>
+    <string name="intv_title">Interval Shooting</string>
+    <string name="intv_running_title">Interval Shooting</string>
+    <string name="intv_camera_fallback">Camera</string>
+
+    <!-- Interval shooting: setup hero -->
+    <string name="intv_hero_badge">BUILT-IN</string>
+    <string name="intv_hero_chip">ONE-TAP START / STOP</string>
+    <string name="intv_hero_title">Built-in Camera Interval</string>
+    <string name="intv_hero_sub">Native interval · One-tap start and stop</string>
+    <string name="intv_hero_plan_summary">Camera: %1$d shots · %2$s</string>
+    <string name="intv_hero_plan_summary_time">Camera: total %1$s</string>
+
+    <!-- Interval shooting: setup guide -->
+    <string name="intv_guide_title">How It Works</string>
+    <string name="intv_guide_step1_title">Turn on Interval Shooting in the camera menu</string>
+    <string name="intv_guide_step1_sub">Set the interval, shot count, exposure smoothing and more; whether a time-lapse video is created is also decided in the camera menu. The app cannot change these menu settings.</string>
+    <string name="intv_guide_step2_title">Connect to read the current settings</string>
+    <string name="intv_guide_step2_sub">Settings are read automatically after connecting (or tap Reload). If the camera menu is unavailable while connected, set it up in the camera menu first, then connect.</string>
+    <string name="intv_guide_step3_title">Tap Start Interval Shooting to start and monitor</string>
+    <string name="intv_guide_step3_sub">Starts the built-in camera interval shooting and monitors progress; you can stop at any time. Photos stay on the camera card.</string>
+
+    <!-- Interval shooting: setup camera config card -->
+    <string name="intv_config_title">Current Camera Settings</string>
+    <string name="intv_config_reload">Reload</string>
+    <string name="intv_plan_loading">Reading camera settings…</string>
+    <string name="intv_plan_loading_sub">Querying interval shooting settings from the camera</string>
+    <string name="intv_plan_totals">Camera settings: %1$d shots · total %2$s</string>
+    <string name="intv_plan_totals_shots">Camera settings: %1$d shots</string>
+    <string name="intv_plan_totals_time">Camera settings: total %1$s</string>
+    <string name="intv_plan_unset">Camera settings: shot count and duration unavailable</string>
+    <string name="intv_plan_active">Camera is interval shooting: %1$d shots left · %2$s</string>
+    <string name="intv_plan_active_shots">Camera is interval shooting: %1$d shots left</string>
+    <string name="intv_plan_active_time">Camera is interval shooting: %1$s left</string>
+    <string name="intv_plan_active_generic">Camera is interval shooting</string>
+    <string name="intv_plan_interval">About 1 shot every %1$s (camera menu is authoritative)</string>
+    <string name="intv_plan_note">Read from the camera menu; the app cannot change it. Adjust it in the camera menu.</string>
+    <string name="intv_plan_missing">Could not read interval shooting settings. Make sure interval shooting is configured in the camera menu.</string>
+    <string name="intv_plan_error">Failed to read settings: %1$s</string>
+    <string name="intv_connect_hint">Connect the camera to read its current interval shooting settings</string>
+    <string name="intv_go_connect">Connect</string>
+    <string name="intv_interval_unit_seconds">%1$d s</string>
+    <string name="intv_interval_unit_minutes">%1$d min</string>
+    <string name="intv_interval_unit_min_sec">%1$d min %2$d s</string>
+    <string name="intv_interval_unit_hours">%1$d h</string>
+    <string name="intv_interval_unit_hours_min">%1$d h %2$d min</string>
+    <string name="intv_interval_unit_hours_min_sec">%1$d h %2$d min %3$d s</string>
+    <string name="intv_start">Start Interval Shooting</string>
+    <string name="intv_setup_footer">The app starts the built-in camera interval shooting directly; photos stay on the camera card and can be viewed in the gallery</string>
+
+    <!-- Interval shooting: running screen -->
+    <string name="intv_phase_idle">Idle</string>
+    <string name="intv_phase_starting">Starting camera…</string>
+    <string name="intv_phase_shooting">Interval shooting</string>
+    <string name="intv_phase_stopping">Stopping…</string>
+    <string name="intv_phase_completed">Completed</string>
+    <string name="intv_phase_stopped">Stopped</string>
+    <string name="intv_phase_error">Interrupted</string>
+    <string name="intv_status_idle">Waiting to start interval shooting</string>
+    <string name="intv_status_starting">Start command sent; waiting for the camera to begin…</string>
+    <string name="intv_status_shooting">The camera is interval shooting with its built-in menu settings</string>
+    <string name="intv_status_stopping">Waiting for the camera to finish the current shot…</string>
+    <string name="intv_status_completed">The camera finished interval shooting</string>
+    <string name="intv_status_stopped">Interval shooting stopped</string>
+    <string name="intv_status_error">Interval shooting was interrupted</string>
+    <string name="intv_hero_readout">BUILT-IN · %1$s</string>
+    <string name="intv_progress_label">Progress</string>
+    <string name="intv_progress_shots_value">Taken %1$d / %2$d shots</string>
+    <string name="intv_progress_shots_unknown">Taken %1$d shots</string>
+    <string name="intv_percent">%1$d%%</string>
+    <string name="intv_metric_elapsed">Elapsed</string>
+    <string name="intv_metric_remaining">Remaining</string>
+    <string name="intv_metric_total_time">Camera Duration</string>
+    <string name="intv_time_started">Started %1$s</string>
+    <string name="intv_time_estimated_end">Est. end %1$s</string>
+    <string name="intv_shooting_note">The camera is interval shooting with its built-in menu settings. Disconnecting the phone will not interrupt it; photos stay on the camera card.</string>
+    <string name="intv_stop">Stop Shooting</string>
+    <string name="intv_stopping_button">Stopping…</string>
+    <string name="intv_stop_confirm_title">Stop Interval Shooting?</string>
+    <string name="intv_stop_confirm_body_counts">The camera will end the current interval shoot. %1$d / %2$d shots taken so far. Photos already taken stay on the camera card.</string>
+    <string name="intv_stop_confirm_body_taken">The camera will end the current interval shoot. %1$d shots taken so far. Photos already taken stay on the camera card.</string>
+    <string name="intv_stop_confirm_body_generic">The camera will end the current interval shoot. Photos already taken stay on the camera card.</string>
+    <string name="intv_stop_confirm_yes">Stop Shooting</string>
+    <string name="intv_stop_confirm_no">Keep Shooting</string>
+    <string name="intv_result_completed_title">Interval Shooting Complete</string>
+    <string name="intv_result_completed_count">%1$d photos taken</string>
+    <string name="intv_result_completed_sub">Photos are saved on the camera card and can be viewed in the gallery</string>
+    <string name="intv_result_stopped_title">Interval Shooting Stopped</string>
+    <string name="intv_result_stopped_count">%1$d shots taken</string>
+    <string name="intv_result_stopped_count_total">%1$d / %2$d shots taken</string>
+    <string name="intv_result_stopped_sub">Photos already taken stay on the camera card and can be viewed in the gallery</string>
+    <string name="intv_restart_again">Shoot Again</string>
+    <string name="intv_done">Done</string>
+    <string name="intv_restart">Start Again</string>
+    <string name="intv_start_failed">Unable to start interval shooting. Check the camera connection.</string>
+    <string name="intv_restart_failed">Unable to start again: %1$s</string>
+    <string name="intv_error_fallback">Interval shooting was interrupted. Check the camera connection and storage card, then try again.</string>
+    <string name="intv_error_hint">Check the camera connection and storage card, then try again. Photos already taken stay on the camera card.</string>
+    <string name="intv_error_shots">Taken %1$d shots</string>
+    <string name="intv_running_footer">Keep the camera connected to send stop commands; photos stay on the camera card</string>
+</resources>

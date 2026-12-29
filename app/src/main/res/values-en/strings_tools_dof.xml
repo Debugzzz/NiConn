@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Depth of field / hyperfocal calculator -->
+    <string name="dof_breadcrumb">TOOLS / DEPTH OF FIELD</string>
+    <string name="dof_title">Depth of Field</string>
+    <string name="dof_summary">%1$s · %2$s · f/%3$s · %4$s</string>
+    <string name="dof_result_eyebrow">DEPTH OF FIELD</string>
+    <string name="dof_near">Near limit</string>
+    <string name="dof_far">Far limit</string>
+    <string name="dof_total">Total DOF</string>
+    <string name="dof_hyperfocal">Hyperfocal H</string>
+    <string name="dof_hyperfocal_explain">Focus at %1$s for sharpness from about %2$s to ∞</string>
+    <string name="dof_invalid_hint">Focus distance must be greater than focal length</string>
+    <string name="dof_format_section">Sensor format</string>
+    <string name="dof_format_fx">FX Full Frame</string>
+    <string name="dof_format_dx">DX 1.5× crop</string>
+    <string name="dof_coc_note">CoC c = %1$s</string>
+    <string name="dof_params_title">Parameters</string>
+    <string name="dof_focal_label">Focal length</string>
+    <string name="dof_aperture_label">Aperture</string>
+    <string name="dof_focus_label">Focus distance</string>
+    <string name="dof_visual_desc">Depth of field range: %1$s to %2$s</string>
+    <string name="dof_visual_focus">Focus %1$s</string>
+    <string name="dof_explain_title">How it works</string>
+    <string name="dof_explain_near_far">Near and far limits mark the start and end of the sharp zone; a far limit of ∞ means depth extends to infinity.</string>
+    <string name="dof_explain_hyperfocal">Hyperfocal H = f² / (N × c) + f. Focus at H and everything from about H/2 to ∞ is acceptably sharp.</string>
+    <string name="dof_explain_formula">Near = s(H − f) / (H + s − 2f); Far = s(H − f) / (H − s).</string>
+    <string name="dof_explain_disclaimer">Estimated with the thin-lens formula (f and c in mm; s is focus distance). Ignores focus breathing and aberrations; for reference only.</string>
+</resources>

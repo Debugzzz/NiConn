@@ -31,13 +31,25 @@ object NkOps {
     const val EndLiveView = 0x9202
     const val GetLiveViewImageEx = 0x9428
     const val GetEventEx = 0x941C
+    const val GetDevicePropValueEx = 0x943B
+    const val InitiateOpenCaptureV = 0x9445
+    const val TerminateOpenCaptureV = 0x9446
+    const val GetOpenCaptureInfo = 0x9447
     const val GetVendorStorageIDs = 0x9209
     const val VENDOR_952B = 0x952B
     const val VENDOR_935A = 0x935A
 
+    const val OBJECT_ADDED = 0x4002
+    const val OPEN_CAPTURE_COMPLETE = 0xC10F
+
     const val OK = 0x2001
     const val GENERAL_ERROR = 0x2002
     const val DEVICE_PROP_NOT_SUPPORTED = 0x200A
+    const val STORE_FULL = 0x200C
+    const val STORE_READ_ONLY = 0x200E
+    const val ACCESS_DENIED = 0x200F
+    const val STORE_NOT_AVAILABLE = 0x2013
+    const val CAPTURE_ALREADY_TERMINATED = 0x2018
     const val DEVICE_BUSY = 0x2019
     const val OUT_OF_FOCUS = 0xA002
     const val NOT_LIVE_VIEW = 0xA00B

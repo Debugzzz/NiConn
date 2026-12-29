@@ -48,8 +48,20 @@ class CameraInfoControllerTest {
         MockCameraServer(batteryPercent = 35, storageIds = emptyList()),
     ) { session ->
         val controller = CameraInfoController(session)
-        assertEquals(35, controller.readBatteryPercent())
+        // 35 是规范里相机 3/4 格的档位值，显示应换算为 75%
+        assertEquals(75, controller.readBatteryPercent())
         assertEquals(emptyList<StorageCardInfo>(), controller.readStorageCards())
+    }
+
+    @Test
+    fun `maps quantized battery levels to four bar percentages`() {
+        assertEquals(100, batteryPercentFromRaw(100))
+        assertEquals(75, batteryPercentFromRaw(35))
+        assertEquals(50, batteryPercentFromRaw(20))
+        assertEquals(25, batteryPercentFromRaw(5))
+        assertEquals(0, batteryPercentFromRaw(1))
+        assertNull(batteryPercentFromRaw(-1))
+        assertNull(batteryPercentFromRaw(101))
     }
 
     @Test

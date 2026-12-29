@@ -54,13 +54,13 @@ class UpdateCheckerTest {
         assertEquals(
             "v0.1.2",
             UpdateChecker.parseTagFromRedirect(
-                "https://github.com/Debugzzz/NiConn_DEMO/releases/tag/v0.1.2",
+                "https://github.com/Debugzzz/NiConn/releases/tag/v0.1.2",
             ),
         )
         // 无发布记录时会重定向到发布列表页，此时取不到标签
         assertEquals(
             null,
-            UpdateChecker.parseTagFromRedirect("https://github.com/Debugzzz/NiConn_DEMO/releases"),
+            UpdateChecker.parseTagFromRedirect("https://github.com/Debugzzz/NiConn/releases"),
         )
     }
 
@@ -68,13 +68,13 @@ class UpdateCheckerTest {
     private val atomFeed = """
         <?xml version="1.0" encoding="UTF-8"?>
         <feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en-US">
-          <id>tag:github.com,2008:https://github.com/Debugzzz/NiConn_DEMO/releases</id>
-          <title>Tags from NiConn_DEMO</title>
+          <id>tag:github.com,2008:https://github.com/Debugzzz/NiConn/releases</id>
+          <title>Tags from NiConn</title>
           <updated>2026-10-14T18:04:05Z</updated>
           <entry>
             <id>tag:github.com,2008:Repository/1325460914/v0.1.2</id>
             <updated>2026-10-14T18:06:58Z</updated>
-            <link rel="alternate" type="text/html" href="https://github.com/Debugzzz/NiConn_DEMO/releases/tag/v0.1.2"/>
+            <link rel="alternate" type="text/html" href="https://github.com/Debugzzz/NiConn/releases/tag/v0.1.2"/>
             <title>v0.1.2</title>
             <content type="html">&lt;p&gt;v0.1.2 — 照片水印&lt;/p&gt;</content>
           </entry>
@@ -92,10 +92,10 @@ class UpdateCheckerTest {
     /** 附注标签（git tag -a）的标题是说明首行，标签名要从链接／id 取。 */
     private val annotatedAtomFeed = """
         <feed>
-          <title>Tags from NiConn_DEMO</title>
+          <title>Tags from NiConn</title>
           <entry>
             <id>tag:github.com,2008:Repository/1325460914/v0.1.3</id>
-            <link rel="alternate" type="text/html" href="https://github.com/Debugzzz/NiConn_DEMO/releases/tag/v0.1.3"/>
+            <link rel="alternate" type="text/html" href="https://github.com/Debugzzz/NiConn/releases/tag/v0.1.3"/>
             <title>v0.1.3 — 检查更新</title>
           </entry>
         </feed>
@@ -114,7 +114,7 @@ class UpdateCheckerTest {
 
     @Test
     fun `atom parsing returns null when there is no entry`() {
-        val empty = "<feed><title>Tags from NiConn_DEMO</title></feed>"
+        val empty = "<feed><title>Tags from NiConn</title></feed>"
         assertEquals(null, UpdateChecker.parseAtomLatestTag(empty))
         assertEquals(null, UpdateChecker.parseAtomLatestTag(""))
     }

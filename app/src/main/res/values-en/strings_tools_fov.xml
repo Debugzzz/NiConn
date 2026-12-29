@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tools / focal length & field of view -->
+    <string name="fov_breadcrumb">TOOLS  /  FOV</string>
+    <string name="fov_title">Focal &amp; FOV</string>
+
+    <!-- Sensor format -->
+    <string name="fov_format_section">Sensor format</string>
+    <string name="fov_format_fx">FX Full-frame</string>
+    <string name="fov_format_dx">DX 1.5×</string>
+    <string name="fov_format_crop_fx">FX · 1.0×</string>
+    <string name="fov_format_crop_dx">DX · 1.5×</string>
+
+    <!-- Result -->
+    <string name="fov_equiv_label">35mm equivalent</string>
+    <string name="fov_equiv_suffix">equiv.</string>
+    <string name="fov_hint_dx">DX %1$smm ≈ FX %2$smm · %3$s</string>
+    <string name="fov_hint_fx">FX %1$smm · %2$s</string>
+    <string name="fov_diagram_title">Horizontal FOV</string>
+    <string name="fov_fov_horizontal">Horizontal</string>
+    <string name="fov_fov_vertical">Vertical</string>
+    <string name="fov_fov_diagonal">Diagonal</string>
+    <string name="fov_class_ultra_wide">Ultra-wide</string>
+    <string name="fov_class_wide">Wide</string>
+    <string name="fov_class_standard">Standard</string>
+    <string name="fov_class_short_tele">Short tele</string>
+    <string name="fov_class_tele">Telephoto</string>
+    <string name="fov_class_super_tele">Super tele</string>
+    <string name="fov_error_invalid">Focal length must be greater than 0</string>
+
+    <!-- Focal length controls -->
+    <string name="fov_focal_title">Focal length</string>
+    <string name="fov_focal_sub">Slide to fine-tune or pick a preset</string>
+    <string name="fov_focal_decrease">Decrease focal length</string>
+    <string name="fov_focal_increase">Increase focal length</string>
+    <string name="fov_focal_chips">Common focal lengths</string>
+
+    <!-- How it works -->
+    <string name="fov_info_title">How it works</string>
+    <string name="fov_info_format_spec">%1$s × %2$s mm · diagonal %3$s mm</string>
+    <string name="fov_formula_equiv">Equivalent focal length = focal length × crop factor</string>
+    <string name="fov_formula_fov">FOV = 2 × atan(sensor size ÷ (2 × focal length))</string>
+    <string name="fov_info_note">Geometric optics only; lens distortion and focus breathing are not included. Use as a pre-shoot estimate.</string>
+</resources>

@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 景深 / 超焦距计算 -->
+    <string name="dof_breadcrumb">实用功能 / 景深计算</string>
+    <string name="dof_title">景深计算</string>
+    <string name="dof_summary">%1$s · %2$s · f/%3$s · %4$s</string>
+    <string name="dof_result_eyebrow">景深范围</string>
+    <string name="dof_near">近界</string>
+    <string name="dof_far">远界</string>
+    <string name="dof_total">总景深</string>
+    <string name="dof_hyperfocal">超焦距 H</string>
+    <string name="dof_hyperfocal_explain">对焦在 %1$s 处，约 %2$s 至 ∞ 均清晰</string>
+    <string name="dof_invalid_hint">对焦距离需大于焦距，请调整参数</string>
+    <string name="dof_format_section">画幅</string>
+    <string name="dof_format_fx">FX 全画幅</string>
+    <string name="dof_format_dx">DX 半画幅 1.5×</string>
+    <string name="dof_coc_note">弥散圆 c = %1$s</string>
+    <string name="dof_params_title">拍摄参数</string>
+    <string name="dof_focal_label">焦距</string>
+    <string name="dof_aperture_label">光圈</string>
+    <string name="dof_focus_label">对焦距离</string>
+    <string name="dof_visual_desc">景深范围示意：%1$s 至 %2$s</string>
+    <string name="dof_visual_focus">对焦 %1$s</string>
+    <string name="dof_explain_title">计算说明</string>
+    <string name="dof_explain_near_far">近界与远界为清晰范围的起点和终点；远界为 ∞ 表示景深延伸到无穷远。</string>
+    <string name="dof_explain_hyperfocal">超焦距 H = f² / (N × c) + f。对焦在 H 处时，约 H/2 至 ∞ 都落在景深内。</string>
+    <string name="dof_explain_formula">近界 = s(H − f) / (H + s − 2f)；远界 = s(H − f) / (H − s)。</string>
+    <string name="dof_explain_disclaimer">f、c 单位为 mm，s 为对焦距离。结果按薄透镜公式估算，未计入镜头呼吸与像差，仅供拍摄参考。</string>
+</resources>

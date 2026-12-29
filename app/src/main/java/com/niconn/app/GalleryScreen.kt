@@ -17,7 +17,8 @@ import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -33,6 +34,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.shape.CircleShape
@@ -52,11 +54,13 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -67,11 +71,15 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerInputScope
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -86,6 +94,7 @@ import com.niconn.service.GalleryController
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import java.util.Locale
+import kotlin.math.hypot
 import kotlin.math.roundToInt
 
 @Composable
@@ -118,6 +127,10 @@ fun GalleryScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
     val items by galleryViewModel.items.collectAsState()
     val thumbs by galleryViewModel.thumbs.collectAsState()
     val selection by galleryViewModel.selection.collectAsState()
+    // 滑动多选：pointerInput 闭包常驻，用 rememberUpdatedState 读取最新条目与选择集合
+    val latestItems = rememberUpdatedState(items)
+    val latestSelection = rememberUpdatedState(selection)
+    val haptic = LocalHapticFeedback.current
     val downloading by galleryViewModel.downloading.collectAsState()
     val downloadProgress by galleryViewModel.downloadProgress.collectAsState()
     val cancelling by galleryViewModel.cancelling.collectAsState()
@@ -288,7 +301,20 @@ fun GalleryScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(gridColumns),
                     state = galleryViewModel.gridState,
-                    modifier = Modifier.fillMaxSize(),
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .pointerInput(Unit) {
+                            detectGalleryDragSelect(
+                                gridState = galleryViewModel.gridState,
+                                itemsState = latestItems,
+                                selectionState = latestSelection,
+                                onSelect = { handle -> galleryViewModel.addSelection(handle) },
+                                onSetSelection = { handle, selected -> galleryViewModel.setSelection(handle, selected) },
+                                onLongPressFeedback = {
+                                    haptic.performHapticFeedback(HapticFeedbackType.LongPress)
+                                },
+                            )
+                        },
                     contentPadding = androidx.compose.foundation.layout.PaddingValues(
                         start = 14.dp, end = 14.dp, top = 4.dp, bottom = 96.dp,
                     ),
@@ -309,7 +335,6 @@ fun GalleryScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
                                     galleryViewModel.toggleSelect(item.handle)
                                 }
                             },
-                            onLongClick = { galleryViewModel.toggleSelect(item.handle) },
                         )
                     }
                 }
@@ -442,7 +467,229 @@ fun GalleryScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
     }
 }
 
-/** 网格单元：缩略图淡入 + 琥珀选中描边 + 勾选角标弹性放大。 */
+/**
+ * 相册网格的滑动多选手势（在 Initial 阶段处理，优先于格子点击与列表滚动）：
+ *
+ * 1. 未进入选择模式时：长按超过 longPressTimeout 选中锚点格子并进入选择模式，
+ *    按住继续滑动仍可加选；长按前抬手、单指滚动或双指操作都直接放行，不消费事件。
+ * 2. 选择模式已开启后：
+ *    - **单指点按**：切换这张照片的选中 / 取消；
+ *    - **单指滑动**：进入刷选 —— 第一根手指落点未选中则滑过的格子全部选中；
+ *      落点已选中则滑过的格子全部取消（滑一次选择，再滑一次取消）；
+ *    - **双指滑动**：手势直接放行给 LazyVerticalGrid，整个界面正常滚动；
+ *    - 刷选时沿轨迹采样，贴近上下边缘自动滚动，方便跨屏连续选 / 取消。
+ * 3. 刷选期间消费事件，阻止列表滚动与格子点击；全部手指抬起后结束。
+ */
+private suspend fun PointerInputScope.detectGalleryDragSelect(
+    gridState: LazyGridState,
+    itemsState: State<List<GalleryViewModel.GalleryItem>>,
+    selectionState: State<Set<Int>>,
+    onSelect: (Int) -> Unit,
+    onSetSelection: (Int, Boolean) -> Unit,
+    onLongPressFeedback: () -> Unit,
+) {
+    val stepPx = 10.dp.toPx().coerceAtLeast(1f)
+    val edgePx = 56.dp.toPx().coerceAtLeast(1f)
+    val autoScrollPx = 12.dp.toPx().coerceAtLeast(1f)
+    awaitEachGesture {
+        val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+        val slop = viewConfiguration.touchSlop
+
+        if (selectionState.value.isNotEmpty()) {
+            // ===== 选择模式：单指点按切换，单指滑动刷选 / 擦除，双指滑动滚动 =====
+            var lastX = down.position.x
+            var lastY = down.position.y
+            var brushStarted = false
+            var cancelled = false
+            while (!cancelled && !brushStarted) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val pressed = event.changes.filter { it.pressed }
+                val primary = event.changes.firstOrNull { it.id == down.id }
+                if (pressed.size >= 2) {
+                    // 双指：不消费任何事件，交由列表滚动处理
+                    cancelled = true
+                } else if (primary == null || !primary.pressed) {
+                    // 单指点按：交给格子的 clickable 切换选中
+                    cancelled = true
+                } else {
+                    lastX = primary.position.x
+                    lastY = primary.position.y
+                    if (hypot(lastX - down.position.x, lastY - down.position.y) > slop) {
+                        // 单指开始滑动：进入刷选 / 擦除，并消费触发滑动的这次事件阻止列表滚动
+                        event.changes.forEach { it.consume() }
+                        brushStarted = true
+                    }
+                }
+            }
+            if (!brushStarted) return@awaitEachGesture
+
+            // 以第一根手指落点的照片当前状态决定本次模式：未选 → 刷选；已选 → 擦除
+            val startCells = visibleGridCells(gridState, itemsState.value)
+            val anchorHandle = GalleryDragSelect.hitHandle(startCells, down.position.x, down.position.y)
+            val paintSelected = anchorHandle == null || anchorHandle !in selectionState.value
+            if (anchorHandle != null) onSetSelection(anchorHandle, paintSelected)
+            GalleryDragSelect.handlesAlong(
+                startCells,
+                down.position.x, down.position.y,
+                lastX, lastY,
+                stepPx,
+            ).forEach { onSetSelection(it, paintSelected) }
+
+            var prevX = lastX
+            var prevY = lastY
+            while (true) {
+                val edgeDelta = autoScrollDelta(prevY, size.height.toFloat(), edgePx, autoScrollPx)
+                val event = if (edgeDelta != 0f) {
+                    withTimeoutOrNull(16L) { awaitPointerEvent(PointerEventPass.Initial) }
+                } else {
+                    awaitPointerEvent(PointerEventPass.Initial)
+                }
+                if (event == null) {
+                    // 贴近边缘且手指停住：自动滚动，并按当前模式处理滚到手指下的新格子
+                    gridState.dispatchRawDelta(edgeDelta)
+                    GalleryDragSelect.hitHandle(
+                        visibleGridCells(gridState, itemsState.value),
+                        prevX,
+                        prevY,
+                    )?.let { onSetSelection(it, paintSelected) }
+                    continue
+                }
+                event.changes.forEach { it.consume() }
+                if (event.changes.count { it.pressed } > 1) {
+                    // 刷选过程中第二根手指才落下：结束本次刷选，并吞掉后续事件直到手指全部抬起，
+                    // 避免误触点击或半截滚动；用户抬手后重新双指滑动即可正常滚动。
+                    while (true) {
+                        val e = awaitPointerEvent(PointerEventPass.Initial)
+                        e.changes.forEach { it.consume() }
+                        if (e.changes.none { it.pressed }) break
+                    }
+                    break
+                }
+                val change = event.changes.firstOrNull { it.id == down.id } ?: break
+                val x = change.position.x
+                val y = change.position.y
+                if (!change.pressed) break
+                GalleryDragSelect.handlesAlong(
+                    visibleGridCells(gridState, itemsState.value),
+                    prevX, prevY, x, y,
+                    stepPx,
+                ).forEach { onSetSelection(it, paintSelected) }
+                prevX = x
+                prevY = y
+            }
+            return@awaitEachGesture
+        }
+
+        // ===== 未进入选择模式：长按选中进入选择模式，按住继续滑动可加选 =====
+        var lastX = down.position.x
+        var lastY = down.position.y
+        var aborted = false
+        val completedBeforeTimeout = withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
+            var finished = false
+            while (!finished) {
+                val event = awaitPointerEvent(PointerEventPass.Initial)
+                val change = event.changes.firstOrNull { it.id == down.id }
+                if (change == null || !change.pressed) {
+                    aborted = true
+                    finished = true
+                } else if (event.changes.count { it.pressed } > 1) {
+                    // 双指操作（双指滚动）不触发长按选择
+                    aborted = true
+                    finished = true
+                } else {
+                    lastX = change.position.x
+                    lastY = change.position.y
+                    if (hypot(lastX - down.position.x, lastY - down.position.y) > slop) {
+                        aborted = true
+                        finished = true
+                    }
+                }
+            }
+            true
+        }
+        // withTimeoutOrNull 返回 null 且未 aborted → 长按成立
+        if (aborted || completedBeforeTimeout == true) return@awaitEachGesture
+
+        val anchor = GalleryDragSelect.hitHandle(
+            cells = visibleGridCells(gridState, itemsState.value),
+            x = lastX,
+            y = lastY,
+        ) ?: return@awaitEachGesture
+        onLongPressFeedback()
+        onSelect(anchor)
+
+        var prevX = lastX
+        var prevY = lastY
+        while (true) {
+            val edgeDelta = autoScrollDelta(prevY, size.height.toFloat(), edgePx, autoScrollPx)
+            val event = if (edgeDelta != 0f) {
+                withTimeoutOrNull(16L) { awaitPointerEvent(PointerEventPass.Initial) }
+            } else {
+                awaitPointerEvent(PointerEventPass.Initial)
+            }
+            if (event == null) {
+                gridState.dispatchRawDelta(edgeDelta)
+                GalleryDragSelect.hitHandle(
+                    visibleGridCells(gridState, itemsState.value),
+                    prevX,
+                    prevY,
+                )?.let(onSelect)
+                continue
+            }
+            val change = event.changes.firstOrNull { it.id == down.id } ?: break
+            event.changes.forEach { it.consume() }
+            val x = change.position.x
+            val y = change.position.y
+            if (!change.pressed) break
+            GalleryDragSelect.handlesAlong(
+                visibleGridCells(gridState, itemsState.value),
+                prevX, prevY, x, y,
+                stepPx,
+            ).forEach(onSelect)
+            prevX = x
+            prevY = y
+        }
+    }
+}
+
+/** 滑动选择时贴近网格上下边缘的自动滚动速度（px/帧）；0 表示不滚动。 */
+private fun autoScrollDelta(y: Float, viewportHeight: Float, edgePx: Float, maxStepPx: Float): Float {
+    if (!y.isFinite() || viewportHeight <= 0f) return 0f
+    return when {
+        y < edgePx -> {
+            val strength = ((edgePx - y) / edgePx).coerceIn(0.35f, 1f)
+            -maxStepPx * strength
+        }
+        y > viewportHeight - edgePx -> {
+            val strength = ((y - (viewportHeight - edgePx)) / edgePx).coerceIn(0.35f, 1f)
+            maxStepPx * strength
+        }
+        else -> 0f
+    }
+}
+
+/** 读取当前可见格子的屏幕矩形（相对网格视口）与句柄，供滑动多选命中。 */
+private fun visibleGridCells(
+    gridState: LazyGridState,
+    items: List<GalleryViewModel.GalleryItem>,
+): List<GalleryDragSelect.CellBounds> {
+    val visible = gridState.layoutInfo.visibleItemsInfo
+    if (visible.isEmpty()) return emptyList()
+    val result = ArrayList<GalleryDragSelect.CellBounds>(visible.size)
+    for (info in visible) {
+        val handle = (info.key as? Int) ?: items.getOrNull(info.index)?.handle ?: continue
+        result += GalleryDragSelect.CellBounds(
+            handle = handle,
+            left = info.offset.x.toFloat(),
+            top = info.offset.y.toFloat(),
+            right = (info.offset.x + info.size.width).toFloat(),
+            bottom = (info.offset.y + info.size.height).toFloat(),
+        )
+    }
+    return result
+}
+
+/** 网格单元：缩略图淡入 + 琥珀选中描边 + 勾选角标弹性放大。长按与滑动多选由网格级手势统一处理。 */
 @Composable
 private fun GalleryCell(
     item: GalleryViewModel.GalleryItem,
@@ -450,7 +697,6 @@ private fun GalleryCell(
     selected: Boolean,
     selectionMode: Boolean,
     onClick: () -> Unit,
-    onLongClick: () -> Unit,
 ) {
     val shape = RoundedCornerShape(14.dp)
     val thumbAlpha by animateFloatAsState(
@@ -468,10 +714,7 @@ private fun GalleryCell(
             .aspectRatio(1f)
             .clip(shape)
             .background(Graphite.surface)
-            .combinedClickable(
-                onClick = onClick,
-                onLongClick = onLongClick,
-            ),
+            .clickable(onClick = onClick),
     ) {
         if (thumb == null) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {

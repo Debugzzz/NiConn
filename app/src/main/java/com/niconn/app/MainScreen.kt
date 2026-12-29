@@ -1,11 +1,14 @@
 package com.niconn.app
 
 import androidx.compose.animation.AnimatedContent
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.animation.shrinkVertically
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
 import androidx.compose.animation.togetherWith
@@ -28,10 +31,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Brush
+import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.PhotoCamera
 import androidx.compose.material.icons.filled.PhotoLibrary
 import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.outlined.Brush
+import androidx.compose.material.icons.outlined.Build
 import androidx.compose.material.icons.outlined.PhotoCamera
 import androidx.compose.material.icons.outlined.PhotoLibrary
 import androidx.compose.material.icons.outlined.Wifi
@@ -49,6 +54,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
@@ -65,6 +71,7 @@ enum class AppTab(
 ) {
     CONNECTION(R.string.tab_connection, Icons.Filled.Wifi, Icons.Outlined.Wifi),
     LIVE_VIEW(R.string.tab_live_view, Icons.Filled.PhotoCamera, Icons.Outlined.PhotoCamera),
+    TOOLS(R.string.tab_tools, Icons.Filled.Build, Icons.Outlined.Build),
     GALLERY(R.string.tab_gallery, Icons.Filled.PhotoLibrary, Icons.Outlined.PhotoLibrary),
     WATERMARK(R.string.tab_watermark, Icons.Filled.Brush, Icons.Outlined.Brush),
 }
@@ -74,10 +81,8 @@ fun MainScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
     var tab by rememberSaveable { mutableStateOf(AppTab.CONNECTION) }
     var showSettings by remember { mutableStateOf(false) }
     var hideBottomBar by remember { mutableStateOf(false) }
-    // 离开取景页时恢复导航栏
-    LaunchedEffect(tab) {
-        if (tab != AppTab.LIVE_VIEW) hideBottomBar = false
-    }
+    // 切换 Tab 时恢复导航栏（取景横屏 / 工具子页面会各自再次按需隐藏）
+    LaunchedEffect(tab) { hideBottomBar = false }
     Box(Modifier.fillMaxSize().background(Graphite.bg)) {
         Scaffold(
             containerColor = Graphite.bg,
@@ -85,10 +90,24 @@ fun MainScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
             bottomBar = {
                 androidx.compose.animation.AnimatedVisibility(
                     visible = !hideBottomBar,
-                    enter = androidx.compose.animation.slideInVertically { it } + fadeIn(tween(Motion.MEDIUM, easing = Motion.easeOut)),
-                    exit = androidx.compose.animation.slideOutVertically { it } + fadeOut(tween(Motion.FAST, easing = Motion.easeIn)),
+                    // 高度随动画展开 / 收起（而不是瞬间占位），Scaffold 的 innerPadding 平滑变化，
+                    // 返回实用功能页或从子页面跳去连接页时不会出现内容突然跳动 / 闪烁
+                    enter = expandVertically(
+                        animationSpec = tween(260, easing = Motion.easeOut),
+                        expandFrom = Alignment.Bottom,
+                    ) + fadeIn(tween(Motion.MEDIUM, easing = Motion.easeOut)),
+                    exit = shrinkVertically(
+                        animationSpec = tween(200, easing = Motion.easeIn),
+                        shrinkTowards = Alignment.Bottom,
+                    ) + fadeOut(tween(Motion.FAST, easing = Motion.easeIn)),
                 ) {
-                    GraphiteTabBar(selected = tab, onSelect = { tab = it })
+                    GraphiteTabBar(
+                        selected = tab,
+                        onSelect = {
+                            hideBottomBar = false
+                            tab = it
+                        },
+                    )
                 }
             },
         ) { innerPadding ->
@@ -97,18 +116,23 @@ fun MainScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
                 transitionSpec = {
                     val forward = targetState.ordinal > initialState.ordinal
                     val dir = if (forward) 1 else -1
+                    // 不透明视差滑动：两个页面始终保持完全不透明，避免交叉淡入叠字发虚。
+                    // 新页面从行进方向滑入 1/6 屏，旧页反向让出 1/6 屏，全程无空白帧。
                     (
-                        fadeIn(tween(Motion.MEDIUM, easing = Motion.easeOut)) +
-                            slideInHorizontally(tween(Motion.MEDIUM, easing = Motion.easeOut)) { it / 14 * dir }
+                        slideInHorizontally(
+                            animationSpec = tween(280, easing = Motion.easeOut),
+                        ) { it / 6 * dir }
                         ).togetherWith(
-                        fadeOut(tween(Motion.FAST, easing = Motion.easeIn)) +
-                            slideOutHorizontally(tween(Motion.FAST, easing = Motion.easeIn)) { -it / 14 * dir },
+                        slideOutHorizontally(
+                            animationSpec = tween(280, easing = Motion.easeIn),
+                        ) { -it / 6 * dir },
                     )
                 },
                 label = "tabContent",
                 modifier = Modifier
                     .fillMaxSize()
                     .background(Graphite.bg)
+                    .clipToBounds()
                     .padding(innerPadding),
             ) { current ->
                 when (current) {
@@ -120,6 +144,12 @@ fun MainScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
                         viewModel,
                         settings,
                         onFullscreenChanged = { hideBottomBar = it },
+                    )
+                    AppTab.TOOLS -> com.niconn.tools.ToolsScreen(
+                        connectionViewModel = viewModel,
+                        settings = settings,
+                        onImmersiveChanged = { hideBottomBar = it },
+                        onGoConnect = { tab = AppTab.CONNECTION },
                     )
                     AppTab.GALLERY -> GalleryScreen(viewModel, settings)
                     AppTab.WATERMARK -> com.niconn.watermark.WatermarkScreen()

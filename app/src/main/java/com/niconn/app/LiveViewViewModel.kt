@@ -12,6 +12,8 @@ import com.niconn.service.DevicePropController
 import com.niconn.service.LiveViewController
 import com.niconn.service.LiveViewFrame
 import com.niconn.service.PropSpecs
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -20,6 +22,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToInt
 
@@ -120,6 +123,8 @@ class LiveViewViewModel(
     val wbEnabled: StateFlow<Boolean> = _wbEnabled
     private val _isLive = MutableStateFlow(false)
     val isLive: StateFlow<Boolean> = _isLive
+    private val _electronicShutter = MutableStateFlow(false)
+    val electronicShutter: StateFlow<Boolean> = _electronicShutter
     private val _error = MutableStateFlow<String?>(null)
     val error: StateFlow<String?> = _error
     private val _focusPoint = MutableStateFlow<Pair<Int, Int>?>(null)
@@ -310,34 +315,110 @@ class LiveViewViewModel(
         _isLive.value = false
     }
 
+    fun toggleElectronicShutter() {
+        _electronicShutter.value = !_electronicShutter.value
+    }
+
     fun takePhoto() {
         val session = getSession() ?: return
         viewModelScope.launch {
             try {
-                val capture = session.sendCommand(
-                    NkOps.InitiateCaptureRecInMedia,
-                    listOf(0xFFFFFFFF.toInt(), 0),
-                )
-                if (capture.code != NkOps.OK) {
-                    _error.value = AppLanguage.tr("拍摄失败", "Capture failed") + ": 0x%04X".format(capture.code)
-                    return@launch
-                }
-                repeat(20) {
-                    val ready = session.sendCommand(NkOps.DeviceReady)
-                    if (ready.code == NkOps.OK) {
-                        _error.value = null
-                        return@launch
+                propMutex.withLock {
+                    var silentOriginal: Int? = null
+                    if (_electronicShutter.value) {
+                        silentOriginal = applyElectronicShutterLocked(session)
                     }
-                    if (!isBusyCode(ready.code)) {
-                        _error.value = AppLanguage.tr("拍摄失败", "Capture failed") + ": 0x%04X".format(ready.code)
-                        return@launch
+                    try {
+                        val capture = session.sendCommand(
+                            NkOps.InitiateCaptureRecInMedia,
+                            listOf(0xFFFFFFFF.toInt(), 0),
+                        )
+                        if (capture.code != NkOps.OK) {
+                            _error.value = AppLanguage.tr("拍摄失败", "Capture failed") + ": 0x%04X".format(capture.code)
+                            return@withLock
+                        }
+                        repeat(20) {
+                            val ready = session.sendCommand(NkOps.DeviceReady)
+                            if (ready.code == NkOps.OK) {
+                                _error.value = null
+                                return@withLock
+                            }
+                            if (!isBusyCode(ready.code)) {
+                                _error.value = AppLanguage.tr("拍摄失败", "Capture failed") + ": 0x%04X".format(ready.code)
+                                return@withLock
+                            }
+                            delay(100)
+                        }
+                        _error.value = AppLanguage.tr("拍摄超时", "Capture timed out")
+                    } finally {
+                        val original = silentOriginal
+                        if (original != null) {
+                            withContext(NonCancellable) {
+                                restoreSilentMode(session, original)
+                            }
+                        }
                     }
-                    delay(100)
                 }
-                _error.value = AppLanguage.tr("拍摄超时", "Capture timed out")
+            } catch (e: CancellationException) {
+                throw e
             } catch (e: Exception) {
                 _error.value = AppLanguage.tr("拍摄失败", "Capture failed") + ": ${e.message}"
             }
+        }
+    }
+
+    /** 单张取景拍摄：临时打开静音模式（电子快门）；返回需要恢复的原值，未修改/失败返回 null。 */
+    private suspend fun applyElectronicShutterLocked(session: PtpIpSession): Int? {
+        return try {
+            val read = session.sendCommand(NkOps.GetDevicePropValueEx, listOf(SILENT_MODE_PROP))
+            if (read.code != NkOps.OK || read.data.isEmpty()) {
+                com.niconn.AppLog.d(
+                    "LIVEVIEW",
+                    "electronic shutter read SilentMode failed code=0x%04X len=${read.data.size}".format(read.code),
+                )
+                return null
+            }
+            val original = read.data[0].toInt() and 0xFF
+            if (original == 1) return null
+            val set = session.sendCommandWithData(
+                NkOps.SetDevicePropValueEx,
+                listOf(SILENT_MODE_PROP),
+                byteArrayOf(1),
+            )
+            if (set.code != NkOps.OK) {
+                com.niconn.AppLog.d(
+                    "LIVEVIEW",
+                    "electronic shutter apply SilentMode=1 failed code=0x%04X".format(set.code),
+                )
+                return null
+            }
+            com.niconn.AppLog.d("LIVEVIEW", "electronic shutter applied SilentMode=1 (original=$original)")
+            original
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            com.niconn.AppLog.d("LIVEVIEW", "electronic shutter apply failed: ${e.message}")
+            null
+        }
+    }
+
+    private suspend fun restoreSilentMode(session: PtpIpSession, original: Int) {
+        try {
+            val restore = session.sendCommandWithData(
+                NkOps.SetDevicePropValueEx,
+                listOf(SILENT_MODE_PROP),
+                byteArrayOf(original.toByte()),
+            )
+            if (restore.code == NkOps.OK) {
+                com.niconn.AppLog.d("LIVEVIEW", "electronic shutter restored SilentMode=$original")
+            } else {
+                com.niconn.AppLog.d(
+                    "LIVEVIEW",
+                    "electronic shutter restore SilentMode=$original failed code=0x%04X".format(restore.code),
+                )
+            }
+        } catch (e: Exception) {
+            com.niconn.AppLog.d("LIVEVIEW", "electronic shutter restore failed: ${e.message}")
         }
     }
 
@@ -453,6 +534,7 @@ class LiveViewViewModel(
 
     private companion object {
         const val PROP_SYNC_INTERVAL_MS = 800L
+        const val SILENT_MODE_PROP = 0x0001D011
         // 曝光模式（ExposureProgramMode 0x500E）
         const val MODE_M = 0x0001
         const val MODE_P = 0x0002

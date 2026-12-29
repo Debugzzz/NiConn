@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tools / Storage & Battery -->
+    <string name="est_breadcrumb">TOOLS  /  STORAGE</string>
+    <string name="est_title">Storage &amp; Battery</string>
+
+    <!-- Result hero card -->
+    <string name="est_hero_eyebrow">ESTIMATED SHOTS</string>
+    <string name="est_unit_shots">shots</string>
+    <string name="est_unit_shot_singular">shot</string>
+    <string name="est_hero_sub">%1$s · %2$s per shot</string>
+    <string name="est_empty_zero">Available capacity is 0. Adjust the capacity to estimate.</string>
+    <string name="est_empty_too_small">Not enough capacity for a single shot. Increase capacity or pick a smaller format.</string>
+    <string name="est_duration_label">Shooting time</string>
+    <string name="est_duration_hm">%1$dh %2$dm</string>
+    <string name="est_duration_h">%1$dh</string>
+    <string name="est_duration_ms">%1$dm %2$ds</string>
+    <string name="est_duration_m">%1$dm</string>
+    <string name="est_duration_s">%1$ds</string>
+    <string name="est_progress_label">Used %1$s / Free %2$s</string>
+    <string name="est_progress_percent">%1$d%%</string>
+    <string name="est_progress_remaining">%1$s remaining</string>
+    <string name="est_battery_badge">Battery %1$s</string>
+    <string name="est_battery_est_label">Battery estimate</string>
+    <string name="est_battery_est_shots">~%1$s %2$s</string>
+    <string name="est_battery_est_note">Estimate · rough, from battery level</string>
+    <string name="est_battery_connect_hint">Connect a camera to read</string>
+    <string name="est_battery_limit_hint">Battery estimate is lower than storage shots; the battery may run out first (estimate)</string>
+    <string name="est_dash">—</string>
+
+    <!-- Camera status -->
+    <string name="est_camera_no_camera_title">Camera not connected</string>
+    <string name="est_camera_no_camera_sub">Using manual estimates. Connect to read card free space and battery level.</string>
+    <string name="est_camera_loading_title">Reading camera info…</string>
+    <string name="est_camera_loading_sub">Estimate manually for now; camera values fill in when ready.</string>
+    <string name="est_camera_connected_title">%1$s connected</string>
+    <string name="est_camera_ready_sub">SD free %1$s · Battery %2$s</string>
+    <string name="est_camera_battery_only">Battery %1$s</string>
+    <string name="est_camera_state_failed">Couldn\'t read camera storage; using manual capacity.</string>
+    <string name="est_camera_state_no_card">No memory card detected; using manual capacity.</string>
+    <string name="est_camera_state_locked">Memory card is locked (read-only); using manual capacity.</string>
+    <string name="est_camera_state_full">Memory card has 0 free space; using manual capacity.</string>
+    <string name="est_camera_source_camera">Read from camera</string>
+    <string name="est_camera_source_manual">Manual input</string>
+    <string name="est_camera_use_camera_data">Use camera data</string>
+
+    <!-- Inputs: format / parameters -->
+    <string name="est_format_title">Image Format</string>
+    <string name="est_format_raw_jpg">RAW+JPG</string>
+    <string name="est_format_raw">RAW</string>
+    <string name="est_format_jpg">JPG</string>
+    <string name="est_format_hint">Reference about %1$d MB/shot for this format; fine-tune below</string>
+    <string name="est_params_title">Shooting Parameters</string>
+    <string name="est_shot_size_label">Size per shot</string>
+    <string name="est_mb_value">%1$d MB</string>
+    <string name="est_gb_value">%1$d GB</string>
+    <string name="est_shot_decrease">Decrease size per shot</string>
+    <string name="est_shot_increase">Increase size per shot</string>
+    <string name="est_capacity_label">Available capacity</string>
+    <string name="est_capacity_unit">GB</string>
+    <string name="est_capacity_invalid">Enter a capacity greater than 0</string>
+    <string name="est_interval_label">Interval</string>
+    <string name="est_interval_every">1 shot every %1$s</string>
+    <string name="est_interval_sec">%1$ds</string>
+    <string name="est_interval_min">%1$dm</string>
+
+    <!-- Estimation notes -->
+    <string name="est_notes_title">How It\'s Estimated</string>
+    <string name="est_note_storage">Capacity uses binary units (1 GB = 1024 MB); shots = free capacity ÷ size per shot, rounded down.</string>
+    <string name="est_note_size">Z50II 24MP reference sizes: RAW+JPG ~30 MB, RAW ~24 MB, JPG ~9 MB. Actual sizes vary with scene and compression.</string>
+    <string name="est_note_duration">Shooting time = shots × interval; a theoretical total that excludes focusing and write time.</string>
+    <string name="est_note_battery">Battery estimate assumes ~%1$d shots per 1%% (about %2$d per full charge) as a rough order of magnitude; live view, playback, Wi-Fi transfers and temperature all affect real results.</string>
+    <string name="est_note_offline">All results are offline estimates, not exact remaining shots or battery readings from the camera.</string>
+</resources>

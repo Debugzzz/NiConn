@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 实用功能 / 等效焦距 / 视角计算 -->
+    <string name="fov_breadcrumb">实用功能  /  视角换算</string>
+    <string name="fov_title">等效焦距 / 视角</string>
+
+    <!-- 画幅 -->
+    <string name="fov_format_section">画幅</string>
+    <string name="fov_format_fx">FX 全画幅</string>
+    <string name="fov_format_dx">DX 1.5×</string>
+    <string name="fov_format_crop_fx">FX · 1.0×</string>
+    <string name="fov_format_crop_dx">DX · 1.5×</string>
+
+    <!-- 结果 -->
+    <string name="fov_equiv_label">35mm 等效焦距</string>
+    <string name="fov_equiv_suffix">等效</string>
+    <string name="fov_hint_dx">DX %1$smm ≈ FX %2$smm · %3$s</string>
+    <string name="fov_hint_fx">FX %1$smm · %2$s</string>
+    <string name="fov_diagram_title">水平视角示意</string>
+    <string name="fov_fov_horizontal">水平</string>
+    <string name="fov_fov_vertical">垂直</string>
+    <string name="fov_fov_diagonal">对角线</string>
+    <string name="fov_class_ultra_wide">超广角</string>
+    <string name="fov_class_wide">广角</string>
+    <string name="fov_class_standard">标准</string>
+    <string name="fov_class_short_tele">中长焦</string>
+    <string name="fov_class_tele">长焦</string>
+    <string name="fov_class_super_tele">超长焦</string>
+    <string name="fov_error_invalid">焦距需大于 0</string>
+
+    <!-- 焦距参数 -->
+    <string name="fov_focal_title">物理焦距</string>
+    <string name="fov_focal_sub">滑动微调或点选常用焦段</string>
+    <string name="fov_focal_decrease">减小焦距</string>
+    <string name="fov_focal_increase">增加焦距</string>
+    <string name="fov_focal_chips">常用焦段</string>
+
+    <!-- 换算说明 -->
+    <string name="fov_info_title">换算说明</string>
+    <string name="fov_info_format_spec">%1$s × %2$s mm · 对角线 %3$s mm</string>
+    <string name="fov_formula_equiv">等效焦距 = 物理焦距 × 裁切系数</string>
+    <string name="fov_formula_fov">视场角 = 2 × atan(传感器尺寸 ÷ (2 × 焦距))</string>
+    <string name="fov_info_note">按几何光学计算，未计入镜头畸变与对焦呼吸；结果用于拍摄前估算。</string>
+</resources>

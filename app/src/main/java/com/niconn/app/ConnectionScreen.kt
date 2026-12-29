@@ -240,32 +240,19 @@ private fun ReadyHeroCard() {
 /** 三步引导：编号 + 错落入场。 */
 @Composable
 private fun GuideSteps() {
-    var entered by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { entered = true }
     val steps = listOf(
         stringResource(R.string.conn_guide_1),
         stringResource(R.string.conn_guide_2),
         stringResource(R.string.conn_guide_3),
     )
+    // 步骤直接呈现：切回连接页时不再二次淡入 / 上移，避免与 Tab 转场叠加造成闪动感
     Column(
         modifier = Modifier.padding(horizontal = 26.dp),
         verticalArrangement = Arrangement.spacedBy(11.dp),
     ) {
         steps.forEachIndexed { index, text ->
-            val alpha by animateFloatAsState(
-                targetValue = if (entered) 1f else 0f,
-                animationSpec = tween(Motion.SLOW, delayMillis = index * 70, easing = Motion.easeOut),
-                label = "stepAlpha$index",
-            )
-            val offset by animateDpAsState(
-                targetValue = if (entered) 0.dp else 12.dp,
-                animationSpec = tween(Motion.SLOW, delayMillis = index * 70, easing = Motion.easeOut),
-                label = "stepOffset$index",
-            )
             Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .graphicsLayer { this.alpha = alpha; translationY = offset.toPx() },
+                modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.Top,
             ) {
                 Text(
