@@ -29,14 +29,6 @@ With the phone running a hotspot and the camera joined to it via "Connect to sma
 
 ## 🎬 Intro Video
 
-![NiConn intro video · autoplaying preview](https://github.com/user-attachments/assets/151baaa3-e583-4098-a0de-e2c14aa59fa7)
-
-<p align="center">
-  <sub>▲ Autoplaying muted preview (click the image to enlarge / view full size)</sub>
-</p>
-
-**Full video (2 min · original music &amp; sound effects · lightweight inline player, click to play):**
-
 https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
 
 <p align="center">

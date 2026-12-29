@@ -29,14 +29,6 @@
 
 ## 🎬 介绍视频
 
-![NiConn 介绍视频 · 自动循环预览](https://github.com/user-attachments/assets/151baaa3-e583-4098-a0de-e2c14aa59fa7)
-
-<p align="center">
-  <sub>▲ 自动循环预览（静音 · 点击图片可放大 / 全屏查看）</sub>
-</p>
-
-**完整视频（2 分钟 · 含原创配乐与音效 · 内嵌流畅版，点击播放）：**
-
 https://github.com/user-attachments/assets/6cd57435-3f8c-4132-9552-4e1de8e04dd6
 
 <p align="center">
