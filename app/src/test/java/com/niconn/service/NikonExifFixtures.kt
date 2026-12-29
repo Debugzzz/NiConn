@@ -47,6 +47,105 @@ internal object NikonExifFixtures {
         return out.array()
     }
 
+    /**
+     * 带完整拍摄参数的 NEF/TIFF 头：IFD0(Make/Model/ExifIFD 指针) + ExifIFD
+     * (MakerNote/LensModel/ISO/曝光/光圈/焦距/拍摄时间)。
+     */
+    fun buildTiffWithPhotoFields(
+        make: String = "NIKON CORPORATION",
+        model: String = "NIKON Z50_2",
+        lensModel: String = "NIKKOR Z DX 16-50mm f/3.5-6.3 VR",
+        shutter: Long = 123456,
+        iso: Int = 400,
+        exposureTime: Pair<Int, Int> = 1 to 250,
+        fNumber: Pair<Int, Int> = 28 to 10,
+        focalLength: Pair<Int, Int> = 50 to 1,
+        dateTimeOriginal: String = "2026:12:29 10:20:30",
+    ): ByteArray {
+        val maker = buildMakerNote(shutter, null)
+        val ifd0Draft = listOfNotNull(
+            asciiEntry(0x010F, make),
+            asciiEntry(0x0110, model),
+        )
+        val ifd0Count = 1 + ifd0Draft.size
+        val ifd0Offset = 8
+        val exifOffset = ifd0Offset + 2 + ifd0Count * 12 + 4
+
+        val isoInline = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
+            .putShort(iso.toShort()).array()
+        val exifEntries = listOf(
+            Entry(0x927C, 7, maker.size, payload = maker),
+            asciiEntry(0x9003, dateTimeOriginal)!!,
+            asciiEntry(0xA434, lensModel)!!,
+            rationalEntry(0x829A, exposureTime),
+            rationalEntry(0x829D, fNumber),
+            rationalEntry(0x920A, focalLength),
+            Entry(0x8827, 3, 1, inline = isoInline),
+        )
+        var cursor = exifOffset + 2 + exifEntries.size * 12 + 4
+        for (e in ifd0Draft + exifEntries) {
+            if (e.payload != null) {
+                e.offset = cursor
+                cursor += e.payload.size
+            }
+        }
+        val exifPointer = ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(exifOffset).array()
+        val ifd0Entries = listOf(Entry(0x8769, 4, 1, inline = exifPointer)) + ifd0Draft
+
+        val out = ByteBuffer.allocate(cursor).order(ByteOrder.LITTLE_ENDIAN)
+        out.put(0x49).put(0x49).putShort(42).putInt(ifd0Offset)
+        writeIfd(out, ifd0Entries)
+        writeIfd(out, exifEntries)
+        (ifd0Draft + exifEntries).forEach { e ->
+            e.payload?.let {
+                out.position(e.offset)
+                out.put(it)
+            }
+        }
+        return out.array()
+    }
+
+    private class Entry(
+        val tag: Int,
+        val type: Int,
+        val count: Int,
+        val inline: ByteArray? = null,
+        val payload: ByteArray? = null,
+        var offset: Int = 0,
+    )
+
+    private fun asciiEntry(tag: Int, value: String?): Entry? {
+        if (value == null) return null
+        val bytes = value.toByteArray(Charsets.US_ASCII) + 0
+        return if (bytes.size <= 4) {
+            Entry(tag, 2, bytes.size, inline = bytes.copyOf(4))
+        } else {
+            Entry(tag, 2, bytes.size, payload = bytes)
+        }
+    }
+
+    private fun rationalEntry(tag: Int, value: Pair<Int, Int>): Entry {
+        val payload = ByteBuffer.allocate(8).order(ByteOrder.LITTLE_ENDIAN)
+            .putInt(value.first).putInt(value.second).array()
+        return Entry(tag, 5, 1, payload = payload)
+    }
+
+    private fun writeIfd(out: ByteBuffer, entries: List<Entry>) {
+        out.putShort(entries.size.toShort())
+        for (e in entries) {
+            out.putShort(e.tag.toShort())
+            out.putShort(e.type.toShort())
+            out.putInt(e.count)
+            if (e.inline != null) {
+                out.put(e.inline.copyOf(4))
+            } else {
+                out.putInt(e.offset)
+            }
+        }
+        out.putInt(0)
+    }
+
     private fun buildMakerNote(shutter: Long?, mechanical: Long?): ByteArray {
         val entries = listOfNotNull(
             shutter?.let { 0x00A7 to it },

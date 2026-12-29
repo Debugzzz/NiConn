@@ -45,4 +45,25 @@ class NikonExifReaderTest {
         assertNull(NikonExifReader.parse(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())))
         assertNull(NikonExifReader.parse(ByteArray(64) { 0x11 }))
     }
+
+    @Test
+    fun `reads full photo fields from nef tiff header`() {
+        val nef = NikonExifFixtures.buildTiffWithPhotoFields()
+
+        val parsed = NikonExifReader.parsePhotoExif(nef)
+        assertEquals("NIKON CORPORATION", parsed?.make)
+        assertEquals("NIKON Z50_2", parsed?.model)
+        assertEquals("NIKKOR Z DX 16-50mm f/3.5-6.3 VR", parsed?.lensModel)
+        assertEquals("400", parsed?.iso)
+        assertEquals("1/250", parsed?.exposureTime)
+        assertEquals("28/10", parsed?.fNumber)
+        assertEquals("50/1", parsed?.focalLength)
+        assertEquals("2026:12:29 10:20:30", parsed?.dateTimeOriginal)
+        assertEquals(123456L, parsed?.shutterCount)
+    }
+
+    @Test
+    fun `photo exif parser returns null for preview without exif`() {
+        assertNull(NikonExifReader.parsePhotoExif(byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xD9.toByte())))
+    }
 }

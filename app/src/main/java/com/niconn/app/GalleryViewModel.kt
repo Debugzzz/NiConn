@@ -98,6 +98,9 @@ class GalleryViewModel(
     /** 会话内格式表（refresh 时 3 次过滤查询得到，替代逐张 GetObjectInfo）。 */
     private val handleFormats = HashMap<Int, Int>()
 
+    /** 已读取的照片详情 EXIF（NEF 从 TIFF 头部解析，避免重复请求相机）。 */
+    private val exifCache = java.util.concurrent.ConcurrentHashMap<Int, PhotoExif>()
+
     /** 格式表所属会话：换会话（重连/换相机）时清空，避免句柄重排后串角标。 */
     private var formatsSession: PtpIpSession? = null
 
@@ -150,6 +153,7 @@ class GalleryViewModel(
                     handleFormats.clear()
                     formatsSession = session
                 }
+                exifCache.clear()
                 // 网格立即可见：只取句柄列表；磁盘缓存校验（句柄消失则整册失效）
                 getThumbCache()?.retain(handles.toSet())
                 getFullCache()?.retain(handles.toSet())
@@ -288,6 +292,48 @@ class GalleryViewModel(
     }
 
     /**
+     * 读取完整照片详情 EXIF（ISO/快门/光圈/焦距/镜头/机型/时间）。
+     * NEF 的 EXIF 在 TIFF 头部而非内嵌预览 JPEG 中：先只读文件前 256KB 解析，
+     * 失败再回退完整缓存文件/流式下载兜底。
+     */
+    suspend fun loadPhotoExif(handle: Int): PhotoExif? = withContext(Dispatchers.IO) {
+        exifCache[handle]?.let { return@withContext it }
+        val format = handleFormats[handle]
+        val cachedFile = getFullCache()?.fileFor(handle)
+        // JPEG 完整缓存可直接读本地 EXIF；NEF 缓存的是内嵌预览 JPEG，不能作为完整 EXIF 来源
+        if (format == 0x3801 || format == null) {
+            cachedFile?.let { file ->
+                val parsed = parseExifHeaderFile(file) ?: parseExifFile(file)
+                if (parsed != null && (format == 0x3801 || parsed.fieldCount() >= 7)) {
+                    exifCache[handle] = parsed
+                    return@withContext parsed
+                }
+            }
+        }
+        val session = getSession()
+        if (session != null) {
+            val controller = GalleryController(session)
+            val info = runCatching { controller.objectInfo(handle) }.getOrNull()
+            val total = info?.compressedSize?.takeIf { it > 0 && it != 0xFFFFFFFFL }
+            if (total != null) {
+                val header = runCatching { controller.loadExifHeader(handle, total) }.getOrNull()
+                val parsed = header?.let { parseExifHeader(it) }
+                if (parsed != null) {
+                    if (getSession() === session) exifCache[handle] = parsed
+                    return@withContext parsed
+                }
+            }
+        }
+        // 最后兜底：本地完整缓存文件
+        val fallback = cachedFile?.let { parseExifHeaderFile(it) ?: parseExifFile(it) }
+        if (fallback != null) {
+            exifCache[handle] = fallback
+            return@withContext fallback
+        }
+        null
+    }
+
+    /**
      * 全屏放大后才请求的全分辨率档：
      * NEF 走 GetPartialObjectEx 只读内嵌 JPEG 范围（不传整张 RAW）；
      * 定位失败/JPEG 才流式落盘兜底。
@@ -348,7 +394,7 @@ class GalleryViewModel(
                 fullCache?.store(handle, embedded)
                 return PreviewResult(
                     decodeSharp(embedded),
-                    parseExif(embedded),
+                    parseExifHeaderFile(temp) ?: parseExif(embedded),
                     fromFullCache = true,
                     fullResolution = true,
                 )
@@ -527,6 +573,7 @@ class GalleryViewModel(
                 _thumbs.value = _thumbs.value.filterKeys { it !in deleted }
                 deleted.forEach {
                     handleFormats.remove(it)
+                    exifCache.remove(it)
                     // 同步清各级磁盘缓存，防同号句柄复用时串图
                     getThumbCache()?.remove(it)
                     getFullCache()?.remove(it)

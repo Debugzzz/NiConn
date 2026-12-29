@@ -442,6 +442,7 @@ fun GalleryScreen(viewModel: ConnectionViewModel, settings: AppSettingsStore) {
                     loadQuickPreview = { galleryViewModel.loadQuickPreview(handle) },
                     loadSharpPreview = { galleryViewModel.loadSharpPreview(handle) },
                     loadHiResPreview = { galleryViewModel.loadHiResPreview(handle) },
+                    loadPhotoExif = { galleryViewModel.loadPhotoExif(handle) },
                     onClose = { previewHandle = null },
                 )
             }
@@ -949,6 +950,7 @@ private fun FullImageOverlay(
     loadQuickPreview: suspend (Int) -> GalleryViewModel.PreviewResult?,
     loadSharpPreview: suspend (Int) -> GalleryViewModel.PreviewResult?,
     loadHiResPreview: suspend (Int) -> GalleryViewModel.PreviewResult?,
+    loadPhotoExif: suspend (Int) -> PhotoExif?,
     onClose: () -> Unit,
 ) {
     var preview by remember(handle) { mutableStateOf<Bitmap?>(null) }
@@ -971,12 +973,12 @@ private fun FullImageOverlay(
         // 只有全分辨率缓存/放大后才取 NEF 内嵌预览。
         val quick = runCatching { loadQuickPreview(handle) }.getOrNull()
         quick?.bitmap?.let { preview = it }
-        quick?.exif?.let { exif = it }
+        exif = richerExif(exif, quick?.exif)
         if (quick?.fullResolution == true) fullResLoaded = true
         var sharp: GalleryViewModel.PreviewResult? = null
         if (quick?.fromFullCache != true) {
             sharp = runCatching { loadSharpPreview(handle) }.getOrNull()
-            sharp?.exif?.let { exif = it }
+            exif = richerExif(exif, sharp?.exif)
             if (sharp?.fullResolution == true) {
                 fullResLoaded = true
                 sharp.bitmap?.let { preview = it }
@@ -986,6 +988,11 @@ private fun FullImageOverlay(
             }
         }
         if (quick == null && sharp == null) loadFailed = true
+        // NEF / 相机预览 JPEG 通常不带完整 EXIF：从照片头部（NEF TIFF IFD）补读
+        if ((exif?.fieldCount() ?: 0) < 7) {
+            val headerExif = runCatching { loadPhotoExif(handle) }.getOrNull()
+            exif = richerExif(exif, headerExif)
+        }
         exifLoading = false
     }
     // 放大后按需补全分辨率内嵌预览（不会在打开大图时预先下载整张 RAW）
@@ -1000,7 +1007,7 @@ private fun FullImageOverlay(
                         preview = it
                         fullResLoaded = true
                     }
-                    hi?.exif?.let { exif = it }
+                    exif = richerExif(exif, hi?.exif)
                 }
             }
     }
@@ -1135,7 +1142,7 @@ private fun FullImageOverlay(
                 dialogWidth = 318.dp,
             ) {
                 val data = info
-                val exifBusy = exifLoading || (exif == null && !loadFailed)
+                val exifBusy = exifLoading
                 InfoRow(
                     stringResource(R.string.info_filename),
                     when {
@@ -1202,6 +1209,13 @@ private fun FullImageOverlay(
             }
         }
     }
+}
+
+/** 两份 EXIF 取字段更完整的一份，避免预览图空 EXIF 覆盖头部解析结果。 */
+private fun richerExif(current: PhotoExif?, candidate: PhotoExif?): PhotoExif? {
+    if (candidate == null) return current
+    if (current == null) return candidate
+    return if (candidate.fieldCount() > current.fieldCount()) candidate else current
 }
 
 /** 大图查看器右上角圆形半透明按钮。 */

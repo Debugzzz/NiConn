@@ -1,21 +1,44 @@
 package com.niconn.service
 
-/** 从照片头部 EXIF 读出的相机信息（快门次数 / 镜头型号）。 */
+/** 从照片头部 EXIF 读出的相机/拍摄信息（快门次数、镜头与完整拍摄参数）。 */
 internal data class NikonImageExif(
     val shutterCount: Long? = null,
     val lensModel: String? = null,
-)
+    val make: String? = null,
+    val model: String? = null,
+    val iso: String? = null,
+    val exposureTime: String? = null,
+    val fNumber: String? = null,
+    val focalLength: String? = null,
+    val dateTimeOriginal: String? = null,
+) {
+    fun hasAnyField(): Boolean =
+        shutterCount != null || !lensModel.isNullOrBlank() || !make.isNullOrBlank() ||
+            !model.isNullOrBlank() || !iso.isNullOrBlank() || !exposureTime.isNullOrBlank() ||
+            !fNumber.isNullOrBlank() || !focalLength.isNullOrBlank() || !dateTimeOriginal.isNullOrBlank()
+}
 
 /**
- * 轻量 Nikon EXIF 解析器：只依赖文件起始若干字节，用于连接后读取：
+ * 轻量 Nikon EXIF 解析器：只依赖文件起始若干字节，用于连接后读取与相册照片详情：
  * - 快门次数：Nikon MakerNote（Type 3，内嵌 TIFF）标签 0x00A7（ShutterCount）；
  *   缺失时回退 0x0037（MechanicalShutterCount）。
  * - 镜头型号：Exif IFD 标签 0xA434（LensModel）。
+ * - 相册详情：机型 / 厂商 / ISO / 快门 / 光圈 / 焦距 / 拍摄时间。
  *
  * 支持 JPEG（APP1 Exif 段）与 NEF/TIFF 容器；不依赖 Android 框架，可在 JVM 单测。
  */
 internal object NikonExifReader {
+    private const val TAG_MAKE = 0x010F
+    private const val TAG_MODEL = 0x0110
+    private const val TAG_DATETIME = 0x0132
     private const val TAG_EXIF_IFD = 0x8769
+    private const val TAG_EXPOSURE_TIME = 0x829A
+    private const val TAG_F_NUMBER = 0x829D
+    private const val TAG_ISO = 0x8827
+    private const val TAG_ISO_SPEED = 0x8833
+    private const val TAG_DATETIME_ORIGINAL = 0x9003
+    private const val TAG_DATETIME_DIGITIZED = 0x9004
+    private const val TAG_FOCAL_LENGTH = 0x920A
     private const val TAG_MAKER_NOTE = 0x927C
     private const val TAG_LENS_MODEL = 0xA434
     private const val TAG_SHUTTER_COUNT = 0x00A7
@@ -23,8 +46,24 @@ internal object NikonExifReader {
     private const val MAX_IFD_ENTRIES = 512
     private const val MAX_DEPTH = 6
 
+    /**
+     * 相机信息（快门次数 / 镜头型号）：仅在读到至少一项时返回，
+     * 供连接后「最新照片 EXIF」探测继续尝试下一张候选。
+     */
     fun parse(data: ByteArray): NikonImageExif? {
+        val parsed = parseAll(data) ?: return null
+        if (parsed.shutterCount == null && parsed.lensModel == null) return null
+        return parsed
+    }
+
+    /** 完整拍摄参数（ISO / 快门 / 光圈 / 焦距 / 机型 / 拍摄时间 / 镜头），用于相册照片详情。 */
+    fun parsePhotoExif(data: ByteArray): NikonImageExif? =
+        parseAll(data)?.takeIf { it.hasAnyField() }
+
+    private fun parseAll(data: ByteArray): NikonImageExif? {
+        if (data.size < 8) return null
         val tiffStart = findTiffStart(data) ?: return null
+        if (tiffStart + 8 > data.size) return null
         val little = when {
             data[tiffStart] == 'I'.code.toByte() && data[tiffStart + 1] == 'I'.code.toByte() -> true
             data[tiffStart] == 'M'.code.toByte() && data[tiffStart + 1] == 'M'.code.toByte() -> false
@@ -35,16 +74,36 @@ internal object NikonExifReader {
         if (ifd0 <= 0) return null
         val state = State()
         parseIfd(data, tiffStart, ifd0, little, 0, HashSet(), state)
-        val shutter = state.shutterCount ?: state.mechanicalShutterCount
-        val lens = state.lensModel?.trim()?.takeIf { it.isNotEmpty() }
-        if (shutter == null && lens == null) return null
-        return NikonImageExif(shutterCount = shutter, lensModel = lens)
+        return state.toResult()
     }
 
     private class State {
         var shutterCount: Long? = null
         var mechanicalShutterCount: Long? = null
         var lensModel: String? = null
+        var make: String? = null
+        var model: String? = null
+        var iso: String? = null
+        var isoSpeed: String? = null
+        var exposureTime: String? = null
+        var fNumber: String? = null
+        var focalLength: String? = null
+        var dateTimeOriginal: String? = null
+        var dateTimeDigitized: String? = null
+        var dateTime: String? = null
+
+        fun toResult(): NikonImageExif = NikonImageExif(
+            shutterCount = shutterCount ?: mechanicalShutterCount,
+            lensModel = lensModel?.trim()?.takeIf { it.isNotEmpty() },
+            make = make?.trim()?.takeIf { it.isNotEmpty() },
+            model = model?.trim()?.takeIf { it.isNotEmpty() },
+            iso = (iso ?: isoSpeed)?.trim()?.takeIf { it.isNotEmpty() },
+            exposureTime = exposureTime?.trim()?.takeIf { it.isNotEmpty() },
+            fNumber = fNumber?.trim()?.takeIf { it.isNotEmpty() },
+            focalLength = focalLength?.trim()?.takeIf { it.isNotEmpty() },
+            dateTimeOriginal = (dateTimeOriginal ?: dateTimeDigitized ?: dateTime)
+                ?.trim()?.takeIf { it.isNotEmpty() },
+        )
     }
 
     /** 定位 TIFF 头：NEF 直接在文件头；JPEG 取 APP1 `Exif\0\0` 之后。 */
@@ -142,25 +201,62 @@ internal object NikonExifReader {
                 }
                 TAG_LENS_MODEL -> {
                     if (state.lensModel.isNullOrBlank()) {
-                        val strAbs = if (total <= 4) entry + 8L else base.toLong() + u32(data, entry + 8, little)
-                        if (strAbs >= 0 && strAbs + total <= data.size) {
-                            val raw = String(data, strAbs.toInt(), total.toInt(), Charsets.UTF_8)
-                            state.lensModel = raw.substringBefore('\u0000').trim().takeIf { it.isNotEmpty() }
-                        }
+                        state.lensModel = readAscii(data, base, entry, total, little)
+                    }
+                }
+                TAG_MAKE -> {
+                    if (state.make.isNullOrBlank()) {
+                        state.make = readAscii(data, base, entry, total, little)
+                    }
+                }
+                TAG_MODEL -> {
+                    if (state.model.isNullOrBlank()) {
+                        state.model = readAscii(data, base, entry, total, little)
+                    }
+                }
+                TAG_DATETIME_ORIGINAL -> {
+                    if (state.dateTimeOriginal.isNullOrBlank()) {
+                        state.dateTimeOriginal = readAscii(data, base, entry, total, little)
+                    }
+                }
+                TAG_DATETIME_DIGITIZED -> {
+                    if (state.dateTimeDigitized.isNullOrBlank()) {
+                        state.dateTimeDigitized = readAscii(data, base, entry, total, little)
+                    }
+                }
+                TAG_DATETIME -> {
+                    if (state.dateTime.isNullOrBlank()) {
+                        state.dateTime = readAscii(data, base, entry, total, little)
+                    }
+                }
+                TAG_EXPOSURE_TIME -> {
+                    if (state.exposureTime.isNullOrBlank()) {
+                        state.exposureTime = readRational(data, base, entry, type, little)
+                    }
+                }
+                TAG_F_NUMBER -> {
+                    if (state.fNumber.isNullOrBlank()) {
+                        state.fNumber = readRational(data, base, entry, type, little)
+                    }
+                }
+                TAG_FOCAL_LENGTH -> {
+                    if (state.focalLength.isNullOrBlank()) {
+                        state.focalLength = readRational(data, base, entry, type, little)
+                    }
+                }
+                TAG_ISO -> {
+                    if (state.iso.isNullOrBlank()) {
+                        state.iso = readUnsignedValue(data, base, entry, type, little)?.toString()
+                    }
+                }
+                TAG_ISO_SPEED -> {
+                    if (state.isoSpeed.isNullOrBlank()) {
+                        state.isoSpeed = readUnsignedValue(data, base, entry, type, little)?.toString()
                     }
                 }
                 TAG_SHUTTER_COUNT, TAG_MECH_SHUTTER_COUNT -> {
                     // 一般位于 MakerNote 内嵌 IFD；若外层直接出现也兼容读取。
-                    val value = if (total <= 4) {
-                        readUnsigned(data, entry + 8, type, little)
-                    } else {
-                        val off = base.toLong() + u32(data, entry + 8, little)
-                        if (off >= 0 && off + elem <= data.size) {
-                            readUnsigned(data, off.toInt(), type, little)
-                        } else {
-                            null
-                        }
-                    } ?: continue
+                    val value = readUnsignedValue(data, base, entry, type, little) ?: continue
                     if (tag == TAG_SHUTTER_COUNT) state.shutterCount = value
                     else if (state.mechanicalShutterCount == null) state.mechanicalShutterCount = value
                 }
@@ -192,6 +288,62 @@ internal object NikonExifReader {
             }
             pos++
         }
+    }
+
+    private fun readAscii(
+        data: ByteArray,
+        base: Int,
+        entry: Int,
+        total: Long,
+        little: Boolean,
+    ): String? {
+        if (total <= 0 || total > 4096) return null
+        val abs = if (total <= 4) {
+            entry + 8L
+        } else {
+            base.toLong() + u32(data, entry + 8, little)
+        }
+        if (abs < 0 || abs + total > data.size) return null
+        return String(data, abs.toInt(), total.toInt(), Charsets.UTF_8)
+            .substringBefore('\u0000')
+            .trim()
+            .takeIf { it.isNotEmpty() }
+    }
+
+    private fun readRational(
+        data: ByteArray,
+        base: Int,
+        entry: Int,
+        type: Int,
+        little: Boolean,
+    ): String? {
+        if (type != 5 && type != 10) return null
+        val abs = base.toLong() + u32(data, entry + 8, little)
+        if (abs < 0 || abs + 8 > data.size) return null
+        val off = abs.toInt()
+        val num = u32(data, off, little).let { if (type == 10) it.toInt().toLong() else it }
+        val den = u32(data, off + 4, little).let { if (type == 10) it.toInt().toLong() else it }
+        if (den == 0L) return null
+        return "$num/$den"
+    }
+
+    private fun readUnsignedValue(
+        data: ByteArray,
+        base: Int,
+        entry: Int,
+        type: Int,
+        little: Boolean,
+    ): Long? {
+        val size = typeSize(type)
+        if (size <= 0) return null
+        if (type !in setOf(1, 3, 4, 6, 7, 8, 9, 13)) return null
+        val abs = if (size <= 4) {
+            entry + 8L
+        } else {
+            base.toLong() + u32(data, entry + 8, little)
+        }
+        if (abs < 0 || abs + size > data.size) return null
+        return readUnsigned(data, abs.toInt(), type, little)
     }
 
     private fun readUnsigned(data: ByteArray, off: Int, type: Int, little: Boolean): Long? {

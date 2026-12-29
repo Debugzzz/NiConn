@@ -137,6 +137,21 @@ class GalleryController(
     }
 
     /**
+     * 只读照片头部（JPEG APP1 / NEF TIFF IFD）用于解析 EXIF：不下载整张 RAW，
+     * 优先 GetPartialObjectEx，不支持时回退 GetPartialObject。
+     */
+    suspend fun loadExifHeader(handle: Int, fileSize: Long): ByteArray? {
+        if (fileSize <= 0) return null
+        val want = minOf(fileSize, EXIF_HEADER_BYTES.toLong()).toInt()
+        if (want <= 0) return null
+        loadRange(handle, 0, want.toLong())?.takeIf { it.isNotEmpty() }?.let { return it }
+        val response = runCatching {
+            session.sendCommand(NkOps.GetPartialObject, listOf(handle, 0, want))
+        }.getOrNull()
+        return response?.takeIf { it.code == NkOps.OK }?.data?.takeIf { it.isNotEmpty() }
+    }
+
+    /**
      * 只读 NEF 内嵌预览 JPEG（不下载整张 RAW）：先解析 TIFF IFD 定位偏移，
      * 再仅拉取预览范围。定位或读取失败返回 null，由调用方走流式兜底。
      */
@@ -266,6 +281,7 @@ class GalleryController(
 
     companion object {
         val IMAGE_FORMATS = listOf(0x3801, 0x3000, 0x3800)
+        const val EXIF_HEADER_BYTES = 256 * 1024
         private const val MAX_PARTIAL_RANGE = 64L * 1024 * 1024
 
         /** ObjectFormatCode → 角标文案（与相册/信息页的命名一致）。 */

@@ -62,6 +62,26 @@ class GalleryPerformanceTest {
     }
 
     @Test
+    fun `exif header reads prefix without whole nef and falls back to getPartialObject`() = runBlocking {
+        val nef = ByteArray(300_000) { (it * 29 + 7).toByte() }
+        val expected = nef.copyOf(GalleryController.EXIF_HEADER_BYTES)
+        for (allowPartialObjectEx in listOf(true, false)) {
+            MockCameraServer(
+                objectBytes = mapOf(2 to nef),
+                allowPartialObjectEx = allowPartialObjectEx,
+            ).use { server ->
+                val session = connect(server)
+                try {
+                    val header = GalleryController(session).loadExifHeader(2, nef.size.toLong())
+                    assertArrayEquals(expected, header)
+                } finally {
+                    session.close()
+                }
+            }
+        }
+    }
+
+    @Test
     fun `embedded preview is located by tiff ifd and fetched via partial reads`() = runBlocking {
         val preview = syntheticJpeg(1500)
         val previewOffset = 70_000 // beyond 64KB probe, forces partial reads

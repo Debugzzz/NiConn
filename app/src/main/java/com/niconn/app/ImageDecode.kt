@@ -3,6 +3,8 @@ package com.niconn.app
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import androidx.exifinterface.media.ExifInterface
+import com.niconn.service.GalleryController
+import com.niconn.service.NikonExifReader
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.io.FileInputStream
@@ -84,6 +86,12 @@ data class PhotoExif(
     val lens: String? = null,
 )
 
+/** 有效字段数量：用于在预览图 EXIF 与照片头部 EXIF 之间选择更完整的一份。 */
+fun PhotoExif.fieldCount(): Int = listOf(iso, exposure, fNumber, focal, model, dateTime, make, lens)
+    .count { !it.isNullOrBlank() }
+
+fun PhotoExif.hasAnyField(): Boolean = fieldCount() > 0
+
 /**
  * 从 JPEG/RAW 字节解析拍摄参数（ISO/快门/光圈等都在 EXIF 里，ObjectInfo 没有）。
  * 使用 androidx ExifInterface：支持 PhotographicSensitivity、LensModel、DateTimeOriginal
@@ -102,7 +110,44 @@ fun parseExifFile(file: File): PhotoExif? = try {
     null
 }
 
-private fun parseExif(exif: ExifInterface): PhotoExif {
+/**
+ * 从照片头部字节解析 EXIF：兼容 JPEG APP1 与 NEF/TIFF 容器。
+ * NEF 的 EXIF 在 TIFF IFD0/ExifIFD 中，内嵌预览 JPEG 通常不带这些字段。
+ */
+fun parseExifHeader(bytes: ByteArray): PhotoExif? {
+    val raw = NikonExifReader.parsePhotoExif(bytes) ?: return null
+    return PhotoExif(
+        iso = raw.iso,
+        exposure = raw.exposureTime,
+        fNumber = raw.fNumber,
+        focal = raw.focalLength,
+        model = raw.model,
+        dateTime = raw.dateTimeOriginal,
+        make = raw.make,
+        lens = raw.lensModel,
+    ).takeIf { it.hasAnyField() }
+}
+
+/** 只读文件开头 [maxBytes] 字节解析头部 EXIF（用于完整下载的临时文件，避免整张 RAW 读入内存）。 */
+fun parseExifHeaderFile(
+    file: File,
+    maxBytes: Int = GalleryController.EXIF_HEADER_BYTES,
+): PhotoExif? = try {
+    FileInputStream(file).use { input ->
+        val buffer = ByteArray(maxBytes)
+        var read = 0
+        while (read < maxBytes) {
+            val n = input.read(buffer, read, maxBytes - read)
+            if (n < 0) break
+            read += n
+        }
+        if (read <= 0) null else parseExifHeader(buffer.copyOf(read))
+    }
+} catch (e: Exception) {
+    null
+}
+
+private fun parseExif(exif: ExifInterface): PhotoExif? {
     fun attr(vararg tags: String): String? = tags.firstNotNullOfOrNull { tag ->
         exif.getAttribute(tag)?.trim()?.trimEnd('\u0000')?.trim()?.takeIf { it.isNotEmpty() }
     }
@@ -119,5 +164,5 @@ private fun parseExif(exif: ExifInterface): PhotoExif {
         dateTime = attr(ExifInterface.TAG_DATETIME_ORIGINAL, ExifInterface.TAG_DATETIME),
         make = attr(ExifInterface.TAG_MAKE),
         lens = attr(ExifInterface.TAG_LENS_MODEL),
-    )
+    ).takeIf { it.hasAnyField() }
 }
