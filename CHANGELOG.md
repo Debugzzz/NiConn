@@ -1,7 +1,7 @@
 # NiConn 更新日志
 
 > 项目：NiConn（尼康 Z50II 无线控制 Android 应用）  
-> 记录范围：v0.1.0（2026-08-06）— v1.4.0（2026-12-30），共 16 个版本  
+> 记录范围：v0.1.0（2026-08-06）— v2.0.0（2026-12-30），共 15 个版本  
 > 版本规则：Git 标签 `vX.Y.Z` 对应 Android `versionName`，括号内为 `versionCode`  
 > 仓库：<https://github.com/Debugzzz/NiConn>
 
@@ -9,8 +9,7 @@
 
 | 版本 | versionCode | 发布日期 | 更新主题 | 单元测试 | 发布说明 |
 | --- | ---: | --- | --- | ---: | --- |
-| [v1.4.0](#v140) | 20 | 2026-12-30 | 自动包围支持 U1 / U2 / U3 用户模式解析、运行页显示实际相机型号、GitHub Actions CI 与发布流程 | 415 | [v1.4.0.md](docs/releases/v1.4.0.md) |
-| [v1.3.0](#v130) | 19 | 2026-12-30 | 新增工具参数设置（实时摘要卡、8 项参数面板、置灰联动、滑动选择）与自动包围 | 412 | [v1.3.0.md](docs/releases/v1.3.0.md) |
+| [v2.0.0](#v200) | 21 | 2026-12-30 | 工具箱大版本：新增参数设置（实时摘要卡、8 项参数面板、置灰联动、滑动选择）与自动包围（曝光 / 白平衡 / ADL、U1–U3 用户模式解析、运行页） | 415 | [v2.0.0.md](docs/releases/v2.0.0.md) |
 | [v1.2.2](#v122) | 18 | 2026-12-30 | 修复取景三分网格线：按实际显示画面计算、白色分割线 | 345 | [v1.2.2.md](docs/releases/v1.2.2.md) |
 | [v1.2.1](#v121) | 17 | 2026-12-29 | 修复 NEF 照片详情 EXIF 读取（头部 TIFF 解析） | 335 | [v1.2.1.md](docs/releases/v1.2.1.md) |
 | [v1.2.0](#v120) | 16 | 2026-12-29 | 对焦模式按钮、后台保活、提示自动消失、英文布局修复 | 330 | [v1.2.0.md](docs/releases/v1.2.0.md) |
@@ -26,59 +25,18 @@
 | [v0.1.1](#v011) | 2 | 2026-08-16 | iOS 风格界面改版（纯 UI） | — | — |
 | [v0.1.0](#v010) | 1 | 2026-08-06 | 初版：连接、实时取景、拍摄参数、相册 | — | — |
 
-> 说明：v0.2.2（9）→ v1.0.0（13）与 v1.0.0（13）→ v1.1.1（15）的 `versionCode` 存在跳号，仓库内没有对应的中间版本标签或 Release。
+> 说明：v0.2.2（9）→ v1.0.0（13）与 v1.0.0（13）→ v1.1.1（15）的 `versionCode` 存在跳号，仓库内没有对应的中间版本标签或 Release。v1.3.0（19）与 v1.4.0（20）为本地未对外发布的迭代，已合并发布为 v2.0.0（21）。
 
 ---
 
-<a id="v140"></a>
-## v1.4.0 — 2026-12-30
+<a id="v200"></a>
+## v2.0.0 — 2026-12-30
 
-**versionCode**：20 · **类型**：功能更新 · **单元测试**：415 个全部通过 · **发布说明**：[docs/releases/v1.4.0.md](docs/releases/v1.4.0.md)
+**versionCode**：21 · **类型**：大版本功能更新 · **单元测试**：415 个全部通过 · **发布说明**：[docs/releases/v2.0.0.md](docs/releases/v2.0.0.md)
 
-> 自动包围支持 U1 / U2 / U3 用户模式：读取 `ExposureProgramMode (0x500E)` 与 `UserMode (0xD0FC)` 解析实际拍摄模式并联动可用性与 M 档变化量；运行页显示实际相机型号；新增 GitHub Actions CI 与发布前单测校验。
+> 工具箱大版本更新：新增「工具 → 参数设置」（实时参数摘要卡、8 项拍摄参数面板、模式置灰联动与滑动选择）与「工具 → 自动包围」（相机原生曝光 / 白平衡 / 动态 D-Lighting 包围）；自动包围支持 U1 / U2 / U3 用户模式解析并在运行页显示实际相机型号；补齐 GitHub Actions CI 与发布前单测校验。
 
 ### 新增与改进
-
-- **自动包围支持 U1 / U2 / U3 用户模式**
-  - 工具页摘要卡与设置页读取 `ExposureProgramMode (0x500E)`，U1–U3 时追加读取 `UserMode (0xD0FC)`：0–18 → 场景 SCN、19 → P、20 → S、21 → A、22 → M、23 → AUTO
-  - 解析为 P / A / S / M 时允许自动包围，映射为 M 时解禁「M 模式变化量」；AUTO / SCN 或无法读取时阻断并提示
-  - 模式卡显示「用户模式 U1 · 光圈优先 A」等实际模式名称与描述，警示条使用如「当前 U1 · AUTO 模式不支持自动包围」的模式标签
-- **自动包围运行页显示实际相机型号**
-  - Hero 副文不再固定 `Z50II`，由工具页传入 `shortCameraName(details?.model)`，未取到型号时回退 `Z50II`；`BracketScreen` / `BracketRunningScreen` 新增可选 `cameraName` 参数
-- **GitHub Actions CI 与发布流程**
-  - 新增 `.github/workflows/ci.yml`：push / pull_request 触发，JDK 17 运行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，上传测试报告与 debug APK artifact
-  - `.github/workflows/release.yml` 在 `v*` tag 时先执行单元测试与构建校验，优先上传仓库内已构建的 `release/NiConn-<tag>.apk`（缺失时回退使用 CI 构建产物），确保 GitHub Release 资源与文档 SHA-256 一致
-- **开源发布整理**
-  - 移除 `PtpIpSession.kt` 注释中的示例客户端 UUID，`.gitignore` 补充忽略 `.kotlin/`、`*.aab`、`*.hprof`
-  - 补充英文 Parameter Settings 文档章节与 CI 徽章，修复 README 重复标题
-
-### 协议与底层
-
-- `PropSpecs` 新增 `USER_MODE (0xD0FC, UINT8)`
-- 自动包围在 U1 / U2 / U3 下追加读取 `UserMode (0xD0FC)`，由 `BracketPlan.resolveEffectiveMode` 等纯函数统一解析实际模式，供阻断判断、M 档变化量联动与界面文案复用
-
-### 测试与构建
-
-- 单元测试：**415 个全部通过**（较 v1.3.0 的 412 个新增 3 个 U 模式相关测试）
-- 构建：`./gradlew :app:testDebugUnitTest :app:assembleDebug` 通过
-- 兼容性：Android 8.0+（minSdk 26 / targetSdk 36）；原生包围属性仍待 Z50II 真机验证；WB 包围需非 RAW 格式、ADL 需 SDR 色调；运行页保持屏幕常亮、需前台
-
-### 发布与验证
-
-- 发布包：`release/NiConn-v1.4.0.apk`（versionName 1.4.0 / versionCode 20，debug 签名，`applicationId com.niconn.app`，21,805,252 bytes，约 20.8 MiB）
-- SHA-256：`60d2856b1b1677ef8c074e5f9bc47dce64a1c62fad58d42919834d4242cbb221`
-- 改动对比：https://github.com/Debugzzz/NiConn/compare/v1.3.0...v1.4.0
-
----
-
-<a id="v130"></a>
-## v1.3.0 — 2026-12-30
-
-**versionCode**：19 · **类型**：功能更新 · **单元测试**：412 个全部通过 · **发布说明**：[docs/releases/v1.3.0.md](docs/releases/v1.3.0.md)
-
-> 新增「工具 → 参数设置」：工具页实时参数摘要卡、8 项拍摄参数面板、模式置灰联动与滑动选择；同时新增「工具 → 自动包围」，支持相机原生曝光 / 白平衡 / 动态 D-Lighting 包围拍摄。
-
-### 新增功能
 
 - **参数设置（工具 → 参数设置）**
   - 工具页实时摘要卡：当前模式、光圈、快门、ISO、曝光补偿、白平衡、对焦、测光，点击进入完整参数面板
@@ -90,18 +48,34 @@
   - 工具页摘要卡显示当前模式、原包围状态、HDR 与曝光步长；支持相机原生曝光（AE only）/ 白平衡 / 动态 D-Lighting 三类包围
   - 可调张数、步长、拍摄顺序、M 模式变化量、白平衡步长与 ADL 强度；P / A / S / M 之外模式、HDR 开启等阻断并提示，不合法组合置灰说明
   - 开始前快照相机原设置，逐张触发拍摄并在运行页显示进度环、序列胶片条与原设置恢复状态；完成 / 停止 / 取消 / 异常后恢复原设置
+  - **自动包围支持 U1 / U2 / U3 用户模式**：工具页摘要卡与设置页读取 `ExposureProgramMode (0x500E)`，U1–U3 时追加读取 `UserMode (0xD0FC)`：0–18 → 场景 SCN、19 → P、20 → S、21 → A、22 → M、23 → AUTO；解析为 P / A / S / M 时允许自动包围，映射为 M 时解禁「M 模式变化量」；AUTO / SCN 或无法读取时阻断并提示
+  - 模式卡显示「用户模式 U1 · 光圈优先 A」等实际模式名称与描述，警示条使用如「当前 U1 · AUTO 模式不支持自动包围」的模式标签
+  - **自动包围运行页显示实际相机型号**：Hero 副文不再固定 `Z50II`，由工具页传入 `shortCameraName(details?.model)`，未取到型号时回退 `Z50II`；`BracketScreen` / `BracketRunningScreen` 新增可选 `cameraName` 参数
+- **GitHub Actions CI 与发布流程**
+  - 新增 `.github/workflows/ci.yml`：push / pull_request 触发，JDK 17 运行 `:app:testDebugUnitTest` 与 `:app:assembleDebug`，上传测试报告与 debug APK artifact
+  - `.github/workflows/release.yml` 在 `v*` tag 时先执行单元测试与构建校验，优先上传仓库内已构建的 `release/NiConn-<tag>.apk`（缺失时回退使用 CI 构建产物），确保 GitHub Release 资源与文档 SHA-256 一致
+- **开源发布整理**
+  - 移除 `PtpIpSession.kt` 注释中的示例客户端 UUID，`.gitignore` 补充忽略 `.kotlin/`、`*.aab`、`*.hprof`
+  - 补充英文 Parameter Settings 文档章节与 CI 徽章，修复 README 重复标题
 
 ### 协议与底层
 
-- 参数设置新增 `ExposureMeteringMode (0x500B)`，使用 `GetDevicePropDesc (0x1014)` / `SetDevicePropValue (0x1016)` 读写 8 项参数，并支持 `UserMode (0xD0FC)` 解析 U1–U3
+- 参数设置新增 `ExposureMeteringMode (0x500B, UINT16)`，使用 `GetDevicePropDesc (0x1014)` / `SetDevicePropValue (0x1016)` 读写 8 项参数，并支持 `UserMode (0xD0FC)` 解析 U1–U3
+- `PropSpecs` 新增 `USER_MODE (0xD0FC, UINT8)`；自动包围在 `ExposureProgramMode` 为 U1 / U2 / U3 时追加读取 `UserMode (0xD0FC)`
 - `PtpDataCodec.parsePropDesc` 扩展支持 UINT8 / INT8 与 Range 形式
-- 新增自动包围相关设备属性（包围开关 / 类型、AE / WB / ADL 图案与步长、顺序、变化量、EV 步长、HDR）
+- 自动包围新增相机原生包围属性（包围开关 / 类型、AE / WB / ADL 图案与步长、顺序、变化量、EV 步长、HDR）；模式解析集中到 `BracketPlan.resolveEffectiveMode` 等纯函数，供阻断判断、M 档变化量联动与界面文案复用
+
+### 测试与构建
+
+- 单元测试：**415 个全部通过**（较 v1.2.2 新增参数设置、自动包围与 U 模式相关测试）
+- 构建：`./gradlew :app:testDebugUnitTest :app:assembleDebug` 通过
+- 兼容性：Android 8.0+（minSdk 26 / targetSdk 36）；原生包围属性仍待 Z50II 真机验证；WB 包围需非 RAW 格式、ADL 需 SDR 色调；运行页保持屏幕常亮、需前台
 
 ### 发布与验证
 
-- 单元测试：412 个单元测试全部通过（新增参数设置 ViewModel / 规则 / 格式化与自动包围计划 / 控制器 / ViewModel 测试）
-- 发布包：`release/NiConn-v1.3.0.apk`（versionName 1.3.0 / versionCode 19，debug 签名，22,612,504 bytes）
-- SHA-256：`aa440750e1f81f8b808aa18450f41d3e2f0875ba28dc8d576aece7cb414ba832`
+- 发布包：`release/NiConn-v2.0.0.apk`（versionName 2.0.0 / versionCode 21，debug 签名，`applicationId com.niconn.app`，21,750,380 bytes，约 20.7 MiB）
+- SHA-256：`ad7caf7c1c93e8cb06ecb97a2fd6bf33d7ff879a8dc136359b91f89f778336e4`
+- 改动对比：https://github.com/Debugzzz/NiConn/compare/v1.2.2...v2.0.0
 
 ---
 

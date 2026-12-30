@@ -26,7 +26,7 @@
 
 手机开启热点，相机通过「连接至智能设备」的 STA 模式加入热点后，NiConn 可以完成相机发现、配对、实时取景、参数调节、间隔拍摄、相册管理与照片水印等完整工作流。
 
-> 当前正式版本：**v1.4.0**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
+> 当前正式版本：**v2.0.0**。本项目为独立实现的第三方兼容工具，与 Nikon Corporation 无隶属或授权关系。
 
 ## 🎬 介绍视频
 
@@ -174,16 +174,16 @@ App 内完成拍摄策划，按计划逐张触发相机拍照：
 
 ## 下载安装
 
-- 安装包：[release/NiConn-v1.4.0.apk](release/NiConn-v1.4.0.apk)
-- 版本：**v1.4.0**（versionCode 20，debug 签名）
+- 安装包：[release/NiConn-v2.0.0.apk](release/NiConn-v2.0.0.apk)
+- 版本：**v2.0.0**（versionCode 21，debug 签名）
 - 构建日期：2026-12-30
 - 单元测试：415 个单元测试全部通过
-- 更新说明：[docs/releases/v1.4.0.md](docs/releases/v1.4.0.md)
-- SHA-256：`60d2856b1b1677ef8c074e5f9bc47dce64a1c62fad58d42919834d4242cbb221`
+- 更新说明：[docs/releases/v2.0.0.md](docs/releases/v2.0.0.md)
+- SHA-256：`ad7caf7c1c93e8cb06ecb97a2fd6bf33d7ff879a8dc136359b91f89f778336e4`
 - 安装：允许「安装未知来源应用」，或执行：
 
 ```bash
-adb install -r release/NiConn-v1.4.0.apk
+adb install -r release/NiConn-v2.0.0.apk
 ```
 
 历史版本见 [Releases](https://github.com/Debugzzz/NiConn/releases)。

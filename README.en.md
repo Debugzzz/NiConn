@@ -26,7 +26,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v1.4.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v2.0.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -167,16 +167,16 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v1.4.0.apk](release/NiConn-v1.4.0.apk)
-- Version: **v1.4.0** (versionCode 20, debug signed)
+- APK: [release/NiConn-v2.0.0.apk](release/NiConn-v2.0.0.apk)
+- Version: **v2.0.0** (versionCode 21, debug signed)
 - Build date: 2026-12-30
 - Unit tests: 415 passed
-- Release notes: [docs/releases/v1.4.0.md](docs/releases/v1.4.0.md)
-- SHA-256: `60d2856b1b1677ef8c074e5f9bc47dce64a1c62fad58d42919834d4242cbb221`
+- Release notes: [docs/releases/v2.0.0.md](docs/releases/v2.0.0.md)
+- SHA-256: `ad7caf7c1c93e8cb06ecb97a2fd6bf33d7ff879a8dc136359b91f89f778336e4`
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v1.4.0.apk
+adb install -r release/NiConn-v2.0.0.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
