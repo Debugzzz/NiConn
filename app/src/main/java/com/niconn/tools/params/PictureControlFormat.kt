@@ -4,21 +4,15 @@ package com.niconn.tools.params
 object PictureControlFormat {
     /**
      * ActivePicCtrlItem / BasePictureControl → 显示名称（规范 9.9.1）。
-     * 内置与创意优化校准始终使用本地化名称；自定义优化校准（201..209）在注册名与当前语言匹配时优先使用，
-     * 否则回退到本地化的「自定义 N / Custom N」。未知项始终回退到本地化名称。
+     * 内置（1..11）与创意（101..120）优化校准始终忽略注册名并使用本地化名称；
+     * 自定义/云创/其它未知编号优先显示相机返回的实际注册名（trim 后非空，不受语言过滤），
+     * 注册名为空时 201..209 回退「自定义 N / Custom N」，其余回退「优化校准 N / Picture Control N」。
      */
     fun itemName(item: Int, english: Boolean = false, customName: String? = null): String {
-        if (item in 201..209) {
-            val registered = customName?.trim()
-            if (!registered.isNullOrEmpty() && matchesLanguage(registered, english)) return registered
-        }
+        if (item in 1..11 || item in 101..120) return builtinItemName(item, english)
+        val registered = customName?.trim()
+        if (!registered.isNullOrEmpty()) return registered
         return builtinItemName(item, english)
-    }
-
-    /** 中文模式要求名称至少含一个 CJK 字符；英文模式要求不含 CJK 字符。 */
-    private fun matchesLanguage(name: String, english: Boolean): Boolean {
-        val hasCjk = name.any { it in '\u4e00'..'\u9fff' }
-        return if (english) !hasCjk else hasCjk
     }
 
     private fun builtinItemName(item: Int, english: Boolean): String = when (item) {

@@ -142,20 +142,20 @@ class PictureControlFormatTest {
     }
 
     @Test
-    fun customItemNameUsesLanguageMatchingRegistrationName() {
+    fun customItemNameUsesRegistrationNameRegardlessOfLanguage() {
         assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = "MyLook"))
         assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = "  MyLook  "))
-        assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = "MyLook"))
-        assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = "  MyLook  "))
+        assertEquals("MyLook", PictureControlFormat.itemName(201, english = false, customName = "MyLook"))
+        assertEquals("MyLook", PictureControlFormat.itemName(201, english = false, customName = "  MyLook  "))
 
         assertEquals("人像柔和", PictureControlFormat.itemName(201, english = false, customName = "人像柔和"))
         assertEquals("人像柔和", PictureControlFormat.itemName(201, english = false, customName = "  人像柔和  "))
-        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "人像柔和"))
-        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "  人像柔和  "))
+        assertEquals("人像柔和", PictureControlFormat.itemName(201, english = true, customName = "人像柔和"))
+        assertEquals("人像柔和", PictureControlFormat.itemName(201, english = true, customName = "  人像柔和  "))
 
-        // 中英混排：中文模式可用，英文模式回退。
+        // 中英混排原样显示。
         assertEquals("MyLook 人像", PictureControlFormat.itemName(201, english = false, customName = "MyLook 人像"))
-        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "MyLook 人像"))
+        assertEquals("MyLook 人像", PictureControlFormat.itemName(201, english = true, customName = "MyLook 人像"))
 
         // 空白/缺失时回退本地化，全部自定义项均覆盖。
         assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = "   "))
@@ -165,34 +165,65 @@ class PictureControlFormatTest {
         assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = null))
         for (item in 201..209) {
             val n = item - 200
-            assertEquals("自定义 $n", PictureControlFormat.itemName(item, english = false, customName = "English Name"))
-            assertEquals("Custom $n", PictureControlFormat.itemName(item, english = true, customName = "中文名称"))
+            assertEquals("English Name", PictureControlFormat.itemName(item, english = false, customName = "English Name"))
+            assertEquals("中文名称", PictureControlFormat.itemName(item, english = true, customName = "中文名称"))
             assertEquals("自定义 $n", PictureControlFormat.itemName(item, english = false, customName = "   "))
             assertEquals("Custom $n", PictureControlFormat.itemName(item, english = true, customName = "   "))
         }
     }
 
     @Test
-    fun unknownItemIgnoresCustomNameAndFallsBackLocalized() {
-        for (item in listOf(0, 12, 100, 121, 200, 210, 999)) {
+    fun cloudItemNamesUseCustomNameAndFallbackLocalizedWhenBlank() {
+        // 云创/其它未知编号（如 301、302）在两种语言下都优先显示相机实际注册名。
+        val cases = listOf(
+            301 to "Golden Hour",
+            302 to "Nostalgic Film",
+            210 to "Cloud Recipe",
+            999 to "Any Custom",
+        )
+        for ((item, name) in cases) {
+            assertEquals(name, PictureControlFormat.itemName(item, english = false, customName = name))
+            assertEquals(name, PictureControlFormat.itemName(item, english = true, customName = "  $name  "))
+        }
+        assertEquals("暮色胶片", PictureControlFormat.itemName(301, english = false, customName = "暮色胶片"))
+        assertEquals("暮色胶片", PictureControlFormat.itemName(301, english = true, customName = "暮色胶片"))
+
+        // 空名回退：201..209 用「自定义 N」，其它未知编号用「优化校准 N」。
+        for (item in 201..209) {
+            val n = item - 200
+            assertEquals("自定义 $n", PictureControlFormat.itemName(item, english = false, customName = " "))
+            assertEquals("Custom $n", PictureControlFormat.itemName(item, english = true, customName = ""))
+            assertEquals("自定义 $n", PictureControlFormat.itemName(item, english = false, customName = null))
+        }
+        for (item in listOf(210, 301, 302, 999)) {
+            assertEquals("优化校准 $item", PictureControlFormat.itemName(item, english = false, customName = " "))
+            assertEquals("Picture Control $item", PictureControlFormat.itemName(item, english = true, customName = ""))
+            assertEquals("优化校准 $item", PictureControlFormat.itemName(item, english = false, customName = null))
+            assertEquals("Picture Control $item", PictureControlFormat.itemName(item, english = true, customName = null))
+        }
+    }
+
+    @Test
+    fun unknownItemUsesCustomNameAndFallsBackLocalizedWhenBlank() {
+        for (item in listOf(0, 12, 100, 121, 200, 210, 301, 302, 999)) {
             assertEquals(
                 "item $item zh with English name",
-                "优化校准 $item",
+                "MyLook",
                 PictureControlFormat.itemName(item, english = false, customName = "MyLook"),
             )
             assertEquals(
                 "item $item zh with Chinese name",
-                "优化校准 $item",
+                "中文名称",
                 PictureControlFormat.itemName(item, english = false, customName = "中文名称"),
             )
             assertEquals(
                 "item $item en with English name",
-                "Picture Control $item",
+                "MyLook",
                 PictureControlFormat.itemName(item, english = true, customName = "MyLook"),
             )
             assertEquals(
                 "item $item en with Chinese name",
-                "Picture Control $item",
+                "中文名称",
                 PictureControlFormat.itemName(item, english = true, customName = "中文名称"),
             )
             assertEquals(

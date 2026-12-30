@@ -685,8 +685,8 @@ class CameraParamsPictureControlTest {
             assertFalse(pc.items.contains(101))
             assertEquals("MyLook", pc.names[201])
             assertEquals("MyCustom", pc.names[209])
-            // 默认中文模式下英文注册名语言不匹配，回退本地化名称；英文模式才使用注册名。
-            assertEquals("自定义 1", PictureControlFormat.itemName(201, customName = pc.names[201]))
+            // 自定义/云创注册名不受界面语言过滤，中文/英文模式均显示相机实际命名。
+            assertEquals("MyLook", PictureControlFormat.itemName(201, customName = pc.names[201]))
             assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = pc.names[201]))
         }
 
@@ -814,6 +814,203 @@ class CameraParamsPictureControlTest {
             val pc = vm.state.value.pictureControl
             assertEquals(listOf(1, 201), pc.items)
             assertEquals("MyLook", pc.names[201])
+        }
+
+    @Test
+    fun refreshPictureControlCatalogMergesCloudExtrasFromDataListAndPollingRetainsThem() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 3)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(301, sampleData(base = 301, registrationName = "Golden Hour"))
+                seedItem(302, sampleData(base = 302, registrationName = "Nostalgic Film"))
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            var pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 301, 302), pc.items)
+            assertEquals("Golden Hour", pc.names[301])
+            assertEquals("Nostalgic Film", pc.names[302])
+            assertEquals(1, fake.countOpcode(PictureControlController.OP_GET_DATA_LIST))
+
+            // 后续轮询不再请求 0x9443，但 desc.values 不含的云创项仍必须保留。
+            vm.refreshNow()
+            pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 301, 302), pc.items)
+            assertEquals("Golden Hour", pc.names[301])
+            assertEquals("Nostalgic Film", pc.names[302])
+            assertEquals(1, fake.countOpcode(PictureControlController.OP_GET_DATA_LIST))
+        }
+
+    @Test
+    fun refreshPictureControlCatalogReplacesExtrasWhenCloudItemsAddedOrRemoved() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 3)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(301, sampleData(base = 301, registrationName = "Golden Hour"))
+                hideFromDataList = setOf(301)
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            assertEquals(listOf(1, 3), vm.state.value.pictureControl.items)
+
+            fake.hideFromDataList = emptySet()
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            var pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 301), pc.items)
+            assertEquals("Golden Hour", pc.names[301])
+
+            fake.hideFromDataList = setOf(301)
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3), pc.items)
+            assertFalse(pc.items.contains(301))
+            assertEquals(3, fake.countOpcode(PictureControlController.OP_GET_DATA_LIST))
+        }
+
+    @Test
+    fun refreshPictureControlCatalogDataListFailureKeepsOldExtras() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 3)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(301, sampleData(base = 301, registrationName = "Golden Hour"))
+            }
+            val vm = CameraParamsViewModel { fake }
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            assertEquals(listOf(1, 3, 301), vm.state.value.pictureControl.items)
+
+            fake.failDataList = true
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            var pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 301), pc.items)
+            assertEquals("Golden Hour", pc.names[301])
+
+            // 恢复成功且云创项被移除后，extras 必须按新列表替换。
+            fake.failDataList = false
+            fake.hideFromDataList = setOf(301)
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3), pc.items)
+            assertFalse(pc.items.contains(301))
+        }
+
+    @Test
+    fun refreshPictureControlCatalogDescEmptyUsesAllDataListItemsIncludingCloudExtras() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = emptyList()
+                seedItem(1, sampleData(base = 1))
+                seedItem(4, sampleData(base = 4))
+                seedItem(201, sampleData(base = 201, registrationName = "MyLook"))
+                seedItem(209, sampleData(base = 209, registrationName = "MyCustom"))
+                seedItem(301, sampleData(base = 301, registrationName = "Golden Hour"))
+                seedItem(302, sampleData(base = 302, registrationName = "Nostalgic Film"))
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 4, 201, 209, 301, 302), pc.items)
+            assertEquals("Golden Hour", pc.names[301])
+            assertEquals("Nostalgic Film", pc.names[302])
+        }
+
+    @Test
+    fun refreshPictureControlCatalogIncludesCustomAndCloudExtraNumbersFromDataList() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 3)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(209, sampleData(base = 209, registrationName = "MyCustom"))
+                seedItem(301, sampleData(base = 301, registrationName = "Golden Hour"))
+                seedItem(302, sampleData(base = 302, registrationName = "Nostalgic Film"))
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 209, 301, 302), pc.items)
+            assertEquals("MyCustom", pc.names[209])
+            assertEquals("Golden Hour", pc.names[301])
+            assertEquals("Nostalgic Film", pc.names[302])
+        }
+
+    @Test
+    fun refreshPictureControlCatalogKeepsCurrentCloudItemEvenWhenMissingFromDescAndDataList() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 301
+                activeEnumValues = listOf(1, 3)
+                hideFromDataList = setOf(301)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(301, sampleData(base = 301, registrationName = "Golden Hour"))
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(301, pc.item)
+            assertEquals(listOf(1, 3, 301), pc.items)
+            assertEquals("Golden Hour", pc.names[301])
+        }
+
+    @Test
+    fun refreshPictureControlCatalogSkipsEmptyRegistrationNameForExtraItems() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 3)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(301, sampleData(base = 301, registrationName = ""))
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 301), pc.items)
+            assertFalse(pc.names.containsKey(301))
+            assertEquals(
+                "优化校准 301",
+                PictureControlFormat.itemName(301, english = false, customName = pc.names[301]),
+            )
         }
 
     @Test

@@ -46,6 +46,9 @@ class CameraParamsViewModel(
     private var pcSessionRef: PtpIpSession? = null
     private var pcDataList: List<PictureControlListItem> = emptyList()
     private var pcDataListLoaded = false
+
+    /** 0x9443 返回但不在 ActivePicCtrlItem 描述枚举中的额外目录项（如云创优化校准），保持相机返回顺序。 */
+    private var pcExtraItems: List<Int> = emptyList()
     private var pcCapList: Map<Int, PictureControlCapability> = emptyMap()
     private var pcCapListLoaded = false
     private val pcCapAttempted = mutableSetOf<Int>()
@@ -430,6 +433,7 @@ class CameraParamsViewModel(
                 if (dataList != null) {
                     pcDataList = dataList
                     pcDataListLoaded = true
+                    updatePcExtraItems(descValues, dataList.map { it.item })
                     for (entry in dataList) {
                         updatePcName(pcNames, entry.item, entry.currentData.registrationName)
                     }
@@ -444,13 +448,9 @@ class CameraParamsViewModel(
             }
 
             val catalogItems = pcDataList.map { it.item }.distinct()
-            // 轮询时 desc.values 为准（缓存可能已过期，不能把相机已移除的旧项重新并入）；
-            // desc.values 为空时才回退到缓存的 dataList。
-            val items = if (descValues.isNotEmpty()) {
-                buildPcItems(descValues, emptyList(), item)
-            } else {
-                buildPcItems(emptyList(), catalogItems, item)
-            }
+            // 轮询时 desc.values 为准（缓存可能已过期，不能把相机已移除的旧项重新并入），
+            // 但保留上次 0x9443 实时返回的额外项（如云创优化校准）；desc.values 为空时回退到缓存的 dataList。
+            val items = buildPcItems(descValues, catalogItems, pcExtraItems, item)
             val listItem = pcDataList.firstOrNull { it.item == item }
             val sameItem = prev.item == item
             val forceItem = pcForceItemRefresh == item
@@ -547,6 +547,8 @@ class CameraParamsViewModel(
         if (fetchedDataList != null) {
             pcDataList = fetchedDataList
             pcDataListLoaded = true
+            // 成功返回时用本次 dataList 重建额外项（反映新增/删除）；失败时保留旧 extras。
+            updatePcExtraItems(descValues, fetchedDataList.map { it.item })
         }
         val fetchedCapList = pcCall { controller.fetchCapabilityList() }
         if (fetchedCapList != null) {
@@ -576,7 +578,7 @@ class CameraParamsViewModel(
         val hlgTone = if (toneMode != null) toneMode == TONE_MODE_HLG else prev.hlgTone
 
         val dataItems = fetchedDataList?.map { it.item }?.distinct().orEmpty()
-        val items = buildPcItems(descValues, dataItems, item)
+        val items = buildPcItems(descValues, dataItems, pcExtraItems, item)
 
         val names = oldNames.toMutableMap()
         if (fetchedDataList != null) {
@@ -622,23 +624,38 @@ class CameraParamsViewModel(
     }
 
     /**
-     * 构建优化校准目录项：desc.values 非空时严格以相机枚举（顺序即相机顺序）为准，
-     * 不混入缓存或列表中的其它项；desc.values 为空时使用相机列表返回项；都没有时仅保留当前项。
+     * 构建优化校准目录项：
+     * - desc.values 非空时按相机枚举顺序在前，追加 0x9443 返回但不在描述枚举中的额外项（保持返回顺序）；
+     * - desc.values 为空时使用相机 dataList 项（按既有顺序排序）；都缺失时回退到持久化的额外项；
+     * - 最后补充当前 ActivePicCtrlItem（若不在上述列表中）。
+     * 所有项均来自相机返回，不添加静态预设。
      */
     private fun buildPcItems(
         descValues: List<Int>,
         dataItems: List<Int>,
+        extraItems: List<Int>,
         currentItem: Int,
     ): List<Int> {
         val result = LinkedHashSet<Int>()
         if (descValues.isNotEmpty()) {
-            // 相机 ActivePicCtrlItem 描述枚举是实际可用列表与顺序，不混入旧缓存项。
             result.addAll(descValues)
+            result.addAll(extraItems)
         } else {
-            result.addAll(dataItems.distinct().sortedWith(PC_ITEM_COMPARATOR))
+            val fallback = if (dataItems.isNotEmpty()) dataItems else extraItems
+            result.addAll(fallback.distinct().sortedWith(PC_ITEM_COMPARATOR))
         }
         result.add(currentItem)
         return result.toList()
+    }
+
+    /** desc.values 非空时记录 0x9443 中不属于描述枚举的额外项；desc.values 为空时不持久化额外项。 */
+    private fun updatePcExtraItems(descValues: List<Int>, dataItems: List<Int>) {
+        pcExtraItems = if (descValues.isEmpty()) {
+            emptyList()
+        } else {
+            val descSet = descValues.toSet()
+            dataItems.distinct().filter { it !in descSet }
+        }
     }
 
     private fun updatePcName(names: MutableMap<Int, String>, item: Int, rawName: String?) {
@@ -658,6 +675,7 @@ class CameraParamsViewModel(
         pcSessionRef = null
         pcDataList = emptyList()
         pcDataListLoaded = false
+        pcExtraItems = emptyList()
         pcCapList = emptyMap()
         pcCapListLoaded = false
         pcCapAttempted.clear()
