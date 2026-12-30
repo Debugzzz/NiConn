@@ -200,9 +200,13 @@
     <string name="tools_disconnected_pill">Camera not connected</string>
     <string name="tools_back">Back</string>
     <string name="tools_camera_fallback">Camera</string>
+    <string name="tools_interval_eyebrow">DUAL MODE</string>
     <string name="tools_interval_title">Interval Shooting</string>
-    <string name="tools_interval_sub">App-controlled / In-camera · Dual mode</string>
+    <string name="tools_interval_sub">App-controlled / In-camera</string>
     <string name="tools_interval_summary">Configure in app or read camera settings · Start interval shooting</string>
+    <string name="tools_interval_pill_app">App-controlled</string>
+    <string name="tools_interval_pill_camera">In-camera</string>
+    <string name="tools_interval_pill_mode">Dual mode</string>
     <string name="tools_app_disconnected_toast">Camera disconnected; interval shooting stopped (%1$d shots captured)</string>
     <string name="intv_disconnected_toast">Camera disconnected; it may still be interval shooting</string>
     <string name="tools_section_calc">Calculators</string>

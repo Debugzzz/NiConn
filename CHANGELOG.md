@@ -1,7 +1,7 @@
 # NiConn 更新日志
 
 > 项目：NiConn（尼康 Z50II 无线控制 Android 应用）  
-> 记录范围：v0.1.0（2026-08-06）— v2.0.0（2026-12-30），共 15 个版本  
+> 记录范围：v0.1.0（2026-08-06）— v2.0.1（2026-12-30），共 16 个版本  
 > 版本规则：Git 标签 `vX.Y.Z` 对应 Android `versionName`，括号内为 `versionCode`  
 > 仓库：<https://github.com/Debugzzz/NiConn>
 
@@ -9,6 +9,7 @@
 
 | 版本 | versionCode | 发布日期 | 更新主题 | 单元测试 | 发布说明 |
 | --- | ---: | --- | --- | ---: | --- |
+| [v2.0.1](#v201) | 22 | 2026-12-30 | 工具页视觉统一：间隔拍摄卡片新增浅色版本并对齐参数设置 / 自动包围卡片尺寸与设计语言，进入按钮移至右上角；清理卡片外标题与同步状态文字 | 419 | [v2.0.1.md](docs/releases/v2.0.1.md) |
 | [v2.0.0](#v200) | 21 | 2026-12-30 | 工具箱大版本：新增参数设置（实时摘要卡、8 项参数面板、当前模式只读展示与置灰联动、滑动选择）与自动包围（曝光 / 白平衡 / ADL、U1–U3 用户模式解析、运行页）；修复「点击调整」无响应，简化同步状态并移除刷新按钮 | 419 | [v2.0.0.md](docs/releases/v2.0.0.md) |
 | [v1.2.2](#v122) | 18 | 2026-12-30 | 修复取景三分网格线：按实际显示画面计算、白色分割线 | 345 | [v1.2.2.md](docs/releases/v1.2.2.md) |
 | [v1.2.1](#v121) | 17 | 2026-12-29 | 修复 NEF 照片详情 EXIF 读取（头部 TIFF 解析） | 335 | [v1.2.1.md](docs/releases/v1.2.1.md) |
@@ -26,6 +27,40 @@
 | [v0.1.0](#v010) | 1 | 2026-08-06 | 初版：连接、实时取景、拍摄参数、相册 | — | — |
 
 > 说明：v0.2.2（9）→ v1.0.0（13）与 v1.0.0（13）→ v1.1.1（15）的 `versionCode` 存在跳号，仓库内没有对应的中间版本标签或 Release。v1.3.0（19）与 v1.4.0（20）为本地未对外发布的迭代，已合并发布为 v2.0.0（21）。
+
+---
+
+<a id="v201"></a>
+## v2.0.1 — 2026-12-30
+
+**versionCode**：22 · **类型**：界面优化与问题修复 · **单元测试**：419 个全部通过 · **发布说明**：[docs/releases/v2.0.1.md](docs/releases/v2.0.1.md)
+
+> 工具页视觉统一与细节清理：间隔拍摄卡片新增浅色模式版本，并与参数设置 / 自动包围摘要卡统一设计语言与卡片尺寸；进入按钮移至右上角；移除卡片外的分组标题与同步状态文字。
+
+### 界面改进
+
+- **间隔拍摄卡片浅色版本**：`IntervalShootingHeroArt` 新增 `light` 参数，浅色模式下使用暖白渐变 + 琥珀光晕 + 浅色时间线点阵背景；深色模式保留原深蓝主视觉背景，设置页与运行页头图不受影响
+- **统一工具页卡片设计语言**：间隔拍摄卡片改用 44dp 琥珀圆角图标块、小标题 / 标题 / 副标题、右上角 32dp 圆形进入按钮（`accentSoft` 底 + 细描边 + `accentText` 箭头）、分隔线、36dp 摘要行与底部三枚胶囊（App 控制 / 相机内置 / 双模式）
+- **卡片尺寸对齐**：间隔拍摄卡片结构与参数设置 / 自动包围摘要卡一致，卡片高度保持一致
+- **清理工具页卡片外文字**：移除「参数设置」「自动包围」分组标题，以及右侧「自动同步」「实时同步 · 刚刚同步」状态文字；同步清理不再使用的中英文字符串资源
+- 参数设置子页与自动包围设置页内的同步状态显示保持不变
+- 调整工具页卡片间距，使三张摘要卡排列更紧凑一致
+
+### 测试与构建
+
+- 单元测试：**419 个全部通过**（本次为 UI 布局与文案调整，无新增或删除测试）
+- 构建：`./gradlew :app:testDebugUnitTest :app:assembleDebug` 通过
+- 兼容性：Android 8.0+（minSdk 26 / targetSdk 36）
+
+### 升级与发布
+
+- 支持从 v2.0.0（versionCode 21）覆盖安装；覆盖安装保留已保存的相机、曝光记录、应用设置与相册缓存
+- 安装包为 debug 签名；若签名不一致导致覆盖失败，请先卸载旧版本再安装（卸载会清除应用本地数据）
+- 发布包：`release/NiConn-v2.0.1.apk`（versionName 2.0.1 / versionCode 22，debug 签名，`applicationId com.niconn.app`，21,749,580 bytes，约 20.7 MiB）
+- SHA-256：`ac102721e7d8a0c74a62c8b68a8e26d544e4172f0e8442b3381a05611f97dfbe`
+- 安装：`adb install -r NiConn-v2.0.1.apk`
+- 完整发布说明：[docs/releases/v2.0.1.md](docs/releases/v2.0.1.md)
+- 改动对比：https://github.com/Debugzzz/NiConn/compare/v2.0.0...v2.0.1
 
 ---
 
@@ -643,7 +678,7 @@
 ## 相关文档
 
 - [README.md](README.md) / [README.en.md](README.en.md)
-- 发布说明：[v0.2.2](docs/releases/v0.2.2.md)、[v1.1.1](docs/releases/v1.1.1.md)、[v1.2.0](docs/releases/v1.2.0.md)
+- 发布说明：[v2.0.1](docs/releases/v2.0.1.md)、[v2.0.0](docs/releases/v2.0.0.md)、[v0.2.2](docs/releases/v0.2.2.md)、[v1.1.1](docs/releases/v1.1.1.md)、[v1.2.0](docs/releases/v1.2.0.md)
 - 路线图：[docs/ROADMAP.md](docs/ROADMAP.md)、[docs/TOOLS_ROADMAP.md](docs/TOOLS_ROADMAP.md)
 - 协议文档：[docs/PROTOCOL.md](docs/PROTOCOL.md) / [docs/PROTOCOL.en.md](docs/PROTOCOL.en.md)
 - 使用手册：[docs/USER_MANUAL.md](docs/USER_MANUAL.md)（[PDF 版](docs/NiConn_User_Manual_v1.0.0.pdf)）
@@ -652,4 +687,4 @@
 
 ---
 
-*本更新日志依据仓库 git 历史与标签说明、`docs/ROADMAP.md`、`docs/TOOLS_ROADMAP.md`、`docs/releases/*.md` 及中英文 README 整理，统计截至 2026-12-29。*
+*本更新日志依据仓库 git 历史与标签说明、`docs/ROADMAP.md`、`docs/TOOLS_ROADMAP.md`、`docs/releases/*.md` 及中英文 README 整理，统计截至 2026-12-30。*

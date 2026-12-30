@@ -107,24 +107,33 @@ object IntervalShootingFormat {
 }
 
 /**
- * 间隔拍摄主视觉：深色机身质感 + 右侧快门光圈 + 间隔时间线点阵（纯 Compose Canvas 绘制）。
- * 用作设置页头图背景与运行页顶部头图，不依赖任何位图资源。
+ * 间隔拍摄主视觉：右侧快门光圈 + 间隔时间线点阵（纯 Compose Canvas 绘制）。
+ * 默认深色机身质感，用作设置页头图背景与运行页顶部头图；
+ * [light] 为 true 时切换暖白浅色版本，供工具页浅色模式卡片使用。
  */
 @Composable
-fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
+fun IntervalShootingHeroArt(modifier: Modifier = Modifier, light: Boolean = false) {
     Canvas(modifier) {
         val w = size.width
         val h = size.height
         if (w <= 0f || h <= 0f) return@Canvas
 
-        // 深色背景渐变（炭黑 → 暖棕）
+        // 背景渐变：深色（炭黑 → 暖棕）/ 浅色（暖白 → 淡琥珀）
         drawRect(
-            brush = Brush.verticalGradient(
-                0f to Color(0xFF0B0E13),
-                0.42f to Color(0xFF141922),
-                0.78f to Color(0xFF2A2118),
-                1f to Color(0xFF3E2A12),
-            ),
+            brush = if (light) {
+                Brush.verticalGradient(
+                    0f to Color(0xFFFFFFFF),
+                    0.55f to Color(0xFFFFFBF2),
+                    1f to Color(0xFFF7E8CD),
+                )
+            } else {
+                Brush.verticalGradient(
+                    0f to Color(0xFF0B0E13),
+                    0.42f to Color(0xFF141922),
+                    0.78f to Color(0xFF2A2118),
+                    1f to Color(0xFF3E2A12),
+                )
+            },
             size = size,
         )
 
@@ -134,17 +143,36 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
         val glowRadius = h * 0.66f
         drawCircle(
             brush = Brush.radialGradient(
-                colors = listOf(
-                    Color(0xFFFFD58A).copy(alpha = 0.42f),
-                    Color(0xFFE0A030).copy(alpha = 0.16f),
-                    Color.Transparent,
-                ),
+                colors = if (light) {
+                    listOf(
+                        Color(0xFFFFC76A).copy(alpha = 0.42f),
+                        Color(0xFFE0A030).copy(alpha = 0.15f),
+                        Color.Transparent,
+                    )
+                } else {
+                    listOf(
+                        Color(0xFFFFD58A).copy(alpha = 0.42f),
+                        Color(0xFFE0A030).copy(alpha = 0.16f),
+                        Color.Transparent,
+                    )
+                },
                 center = Offset(cx, cy),
                 radius = glowRadius,
             ),
             radius = glowRadius,
             center = Offset(cx, cy),
         )
+
+        val tickMajor = if (light) Color(0xFF9A630B).copy(alpha = 0.34f) else Color.White.copy(alpha = 0.30f)
+        val tickMinor = if (light) Color(0xFF9A630B).copy(alpha = 0.14f) else Color.White.copy(alpha = 0.13f)
+        val ringColor = if (light) Color(0xFF9A630B).copy(alpha = 0.22f) else Color.White.copy(alpha = 0.16f)
+        val innerRingColor = if (light) Color(0xFFE0A030).copy(alpha = 0.62f) else Color(0xFFF2B64C).copy(alpha = 0.55f)
+        val bladeColor = if (light) Color(0xFF9A630B).copy(alpha = 0.16f) else Color.White.copy(alpha = 0.15f)
+        val centerDotColor = if (light) Color(0xFFE0A030).copy(alpha = 0.92f) else Color(0xFFFFD58A).copy(alpha = 0.90f)
+        val trackColor = if (light) Color(0xFF9A630B).copy(alpha = 0.18f) else Color.White.copy(alpha = 0.12f)
+        val dotMajorColor = if (light) Color(0xFFE0A030).copy(alpha = 0.92f) else Color(0xFFF2B64C).copy(alpha = 0.92f)
+        val dotMinorColor = if (light) Color(0xFFE0A030).copy(alpha = 0.34f) else Color(0xFFF2B64C).copy(alpha = 0.34f)
+        val dotTickColor = if (light) Color(0xFFE0A030).copy(alpha = 0.26f) else Color(0xFFF2B64C).copy(alpha = 0.28f)
 
         // 快门光圈环与刻度
         val ringRadius = h * 0.215f
@@ -154,7 +182,7 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
             val inner = ringRadius * 1.12f
             val outer = ringRadius * (if (i % 6 == 0) 1.30f else 1.21f)
             drawLine(
-                color = Color.White.copy(alpha = if (i % 6 == 0) 0.30f else 0.13f),
+                color = if (i % 6 == 0) tickMajor else tickMinor,
                 start = Offset(
                     cx + cos(angle).toFloat() * inner,
                     cy + sin(angle).toFloat() * inner,
@@ -168,13 +196,13 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
             )
         }
         drawCircle(
-            color = Color.White.copy(alpha = 0.16f),
+            color = ringColor,
             radius = ringRadius,
             center = Offset(cx, cy),
             style = Stroke(width = 1.4.dp.toPx()),
         )
         drawCircle(
-            color = Color(0xFFF2B64C).copy(alpha = 0.55f),
+            color = innerRingColor,
             radius = ringRadius * 0.62f,
             center = Offset(cx, cy),
             style = Stroke(width = 1.8.dp.toPx()),
@@ -186,7 +214,7 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
             val inner = ringRadius * 0.30f
             val outer = ringRadius * 0.62f
             drawLine(
-                color = Color.White.copy(alpha = 0.15f),
+                color = bladeColor,
                 start = Offset(
                     cx + cos(angle).toFloat() * inner,
                     cy + sin(angle).toFloat() * inner,
@@ -201,7 +229,7 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
         }
         // 中心快门亮芯
         drawCircle(
-            color = Color(0xFFFFD58A).copy(alpha = 0.90f),
+            color = centerDotColor,
             radius = ringRadius * 0.16f,
             center = Offset(cx, cy),
         )
@@ -211,7 +239,7 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
         val trackStartX = w * 0.46f
         val trackEndX = w * 0.96f
         drawLine(
-            color = Color.White.copy(alpha = 0.12f),
+            color = trackColor,
             start = Offset(trackStartX, trackY),
             end = Offset(trackEndX, trackY),
             strokeWidth = 1.dp.toPx(),
@@ -222,13 +250,13 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
             val x = trackStartX + (trackEndX - trackStartX) * t
             val major = i % 3 == 0
             drawCircle(
-                color = Color(0xFFF2B64C).copy(alpha = if (major) 0.92f else 0.34f),
+                color = if (major) dotMajorColor else dotMinorColor,
                 radius = (if (major) 2.4.dp else 1.4.dp).toPx(),
                 center = Offset(x, trackY),
             )
             if (major) {
                 drawLine(
-                    color = Color(0xFFF2B64C).copy(alpha = 0.28f),
+                    color = dotTickColor,
                     start = Offset(x, trackY + 5.dp.toPx()),
                     end = Offset(x, trackY + 14.dp.toPx()),
                     strokeWidth = 1.dp.toPx(),
@@ -245,7 +273,11 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
             val left = w * 0.60f + i * (frameW + frameGap)
             val top = h * 0.66f
             drawRoundRect(
-                color = Color.White.copy(alpha = 0.10f - i * 0.02f),
+                color = if (light) {
+                    Color(0xFF9A630B).copy(alpha = 0.16f - i * 0.03f)
+                } else {
+                    Color.White.copy(alpha = 0.10f - i * 0.02f)
+                },
                 topLeft = Offset(left, top),
                 size = Size(frameW, frameH),
                 cornerRadius = CornerRadius(4.dp.toPx(), 4.dp.toPx()),
@@ -253,24 +285,43 @@ fun IntervalShootingHeroArt(modifier: Modifier = Modifier) {
             )
         }
 
-        // 左侧与底部压暗，保证叠加标题可读
+        // 左侧与底部渐隐，保证叠加标题可读
         drawRect(
-            brush = Brush.horizontalGradient(
-                0f to Color(0xFF06080C).copy(alpha = 0.86f),
-                0.55f to Color(0xFF06080C).copy(alpha = 0.32f),
-                1f to Color.Transparent,
-                startX = 0f,
-                endX = w * 0.80f,
-            ),
+            brush = if (light) {
+                Brush.horizontalGradient(
+                    0f to Color.White.copy(alpha = 0.92f),
+                    0.55f to Color.White.copy(alpha = 0.38f),
+                    1f to Color.Transparent,
+                    startX = 0f,
+                    endX = w * 0.80f,
+                )
+            } else {
+                Brush.horizontalGradient(
+                    0f to Color(0xFF06080C).copy(alpha = 0.86f),
+                    0.55f to Color(0xFF06080C).copy(alpha = 0.32f),
+                    1f to Color.Transparent,
+                    startX = 0f,
+                    endX = w * 0.80f,
+                )
+            },
             size = size,
         )
         drawRect(
-            brush = Brush.verticalGradient(
-                0f to Color.Transparent,
-                1f to Color(0xFF05070B).copy(alpha = 0.80f),
-                startY = h * 0.46f,
-                endY = h,
-            ),
+            brush = if (light) {
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    1f to Color(0xFFFFFBF2).copy(alpha = 0.86f),
+                    startY = h * 0.46f,
+                    endY = h,
+                )
+            } else {
+                Brush.verticalGradient(
+                    0f to Color.Transparent,
+                    1f to Color(0xFF05070B).copy(alpha = 0.80f),
+                    startY = h * 0.46f,
+                    endY = h,
+                )
+            },
             topLeft = Offset(0f, h * 0.46f),
             size = Size(w, h * 0.54f),
         )

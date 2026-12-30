@@ -74,11 +74,6 @@
     <string name="params_sheet_done">完成</string>
 
     <!-- 工具页摘要卡 -->
-    <string name="params_hub_title">参数设置</string>
-    <string name="params_hub_status_auto">自动同步</string>
-    <string name="params_hub_status_live">实时同步 · 刚刚同步</string>
-    <string name="params_hub_status_reading">正在读取…</string>
-    <string name="params_hub_status_disconnected">相机未连接</string>
     <string name="params_hub_mode_label">当前模式</string>
     <string name="params_hub_mode_title_p">程序自动</string>
     <string name="params_hub_mode_title_a">光圈优先</string>

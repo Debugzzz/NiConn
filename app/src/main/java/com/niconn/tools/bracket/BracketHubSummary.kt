@@ -45,7 +45,7 @@ import com.niconn.app.R
 import com.niconn.app.rememberPressScale
 
 /**
- * 工具页「自动包围」摘要板块：标题行实时同步状态 + 可点击参数摘要卡。
+ * 工具页「自动包围」摘要卡：当前包围 + 参数摘要，整卡可点击进入。
  * 未连接 / 未读取完成时卡片仍可点击，读数回退为 "--"。
  */
 @Composable
@@ -66,54 +66,9 @@ fun BracketHubSummary(
     val text = Graphite.text
     val textDim = Graphite.textDim
     val muted = Graphite.muted
-    val ok = Graphite.ok
     val danger = Graphite.danger
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // 分组标题行 + 右侧同步状态
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.tool_bracket_title),
-                color = text,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.weight(1f))
-            if (loaded) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(ok.copy(alpha = 0.92f)),
-                )
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    text = stringResource(R.string.bracket_hub_sync_live),
-                    color = muted,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 0.2.sp,
-                    maxLines = 1,
-                )
-            } else {
-                Text(
-                    text = stringResource(
-                        if (state.connected) R.string.bracket_hub_loading else R.string.bracket_hub_disconnected,
-                    ),
-                    color = muted,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 0.2.sp,
-                    maxLines = 1,
-                )
-            }
-        }
-
         val shape = RoundedCornerShape(26.dp)
         val interaction = remember { MutableInteractionSource() }
         val scale = rememberPressScale(interaction, 0.985f)

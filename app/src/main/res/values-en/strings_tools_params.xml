@@ -74,11 +74,6 @@
     <string name="params_sheet_done">Done</string>
 
     <!-- Toolbox hub summary -->
-    <string name="params_hub_title">Camera Settings</string>
-    <string name="params_hub_status_auto">Auto sync</string>
-    <string name="params_hub_status_live">Live sync · Just synced</string>
-    <string name="params_hub_status_reading">Reading…</string>
-    <string name="params_hub_status_disconnected">Camera not connected</string>
     <string name="params_hub_mode_label">CURRENT MODE</string>
     <string name="params_hub_mode_title_p">Program Auto</string>
     <string name="params_hub_mode_title_a">Aperture Priority</string>

@@ -46,7 +46,7 @@ import com.niconn.app.R
 import com.niconn.app.rememberPressScale
 
 /**
- * 工具页「参数设置」摘要板块：标题行同步状态 + 可点击的模式/读数摘要卡。
+ * 工具页「参数设置」摘要卡：当前模式 + 读数摘要，整卡可点击进入。
  * 未连接或未读取完成时读数回退为 "--"，卡片仍可点击进入。
  */
 @Composable
@@ -68,7 +68,6 @@ fun ParamsHubSummary(
     val text = Graphite.text
     val textDim = Graphite.textDim
     val muted = Graphite.muted
-    val ok = Graphite.ok
 
     fun readoutValue(key: ParamKey): String {
         val raw = if (loaded) state.items[key]?.rawValue else null
@@ -76,57 +75,6 @@ fun ParamsHubSummary(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // 分组标题行 + 右侧同步状态
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 9.dp),
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = stringResource(R.string.params_hub_title),
-                color = text,
-                fontSize = 13.5.sp,
-                fontWeight = FontWeight.Bold,
-            )
-            Spacer(Modifier.weight(1f))
-            when {
-                loaded -> {
-                    Box(
-                        Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(ok.copy(alpha = 0.92f)),
-                    )
-                    Spacer(Modifier.width(5.dp))
-                    Text(
-                        text = stringResource(R.string.params_hub_status_auto),
-                        color = muted,
-                        fontSize = 10.sp,
-                        fontFamily = FontFamily.Monospace,
-                        letterSpacing = 0.2.sp,
-                        maxLines = 1,
-                    )
-                }
-                state.connected -> Text(
-                    text = stringResource(R.string.params_hub_status_reading),
-                    color = muted,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 0.2.sp,
-                    maxLines = 1,
-                )
-                else -> Text(
-                    text = stringResource(R.string.params_hub_status_disconnected),
-                    color = muted,
-                    fontSize = 10.sp,
-                    fontFamily = FontFamily.Monospace,
-                    letterSpacing = 0.2.sp,
-                    maxLines = 1,
-                )
-            }
-        }
-
         val shape = RoundedCornerShape(26.dp)
         val interaction = remember { MutableInteractionSource() }
         val scale = rememberPressScale(interaction, 0.985f)

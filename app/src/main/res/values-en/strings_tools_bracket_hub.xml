@@ -1,9 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- Auto Bracketing / Tools hub summary -->
-    <string name="bracket_hub_sync_live">Live sync · Just synced</string>
-    <string name="bracket_hub_disconnected">Camera not connected</string>
-    <string name="bracket_hub_loading">Reading…</string>
     <string name="bracket_hub_card_label">CAMERA BRACKETING</string>
     <string name="bracket_hub_mode">Mode</string>
     <string name="bracket_hub_original">Original</string>

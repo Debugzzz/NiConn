@@ -56,6 +56,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
@@ -64,6 +66,7 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.niconn.app.ConnectionViewModel
 import com.niconn.app.Graphite
+import com.niconn.app.LocalGraphite
 import com.niconn.app.Motion
 import com.niconn.app.R
 import com.niconn.app.rememberPressScale
@@ -429,6 +432,8 @@ private fun ToolsHubScreen(
             )
         }
 
+        Spacer(Modifier.height(14.dp))
+
         ParamsHubSummary(
             state = paramsState,
             onClick = { if (connected) onOpenParams() else onGoConnect() },
@@ -437,74 +442,12 @@ private fun ToolsHubScreen(
         Spacer(Modifier.height(12.dp))
 
         // 主推：间隔拍摄
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 18.dp)
-                .fillMaxWidth()
-                .height(176.dp)
-                .clip(RoundedCornerShape(26.dp))
-                .background(Color(0xFF0A1529))
-                .border(1.dp, Graphite.line, RoundedCornerShape(26.dp))
-                .clickable(
-                    interactionSource = remember { MutableInteractionSource() },
-                    indication = null,
-                    onClick = onOpenIntervalShooting,
-                ),
-        ) {
-            IntervalShootingHeroArt(Modifier.matchParentSize())
-            Column(
-                Modifier
-                    .align(Alignment.BottomStart)
-                    .padding(start = 18.dp, end = 64.dp, bottom = 14.dp),
-            ) {
-                Text(
-                    text = stringResource(R.string.tools_interval_title),
-                    color = Color.White,
-                    fontSize = 25.sp,
-                    fontWeight = FontWeight.ExtraBold,
-                    letterSpacing = 0.2.sp,
-                )
-                Text(
-                    text = stringResource(R.string.tools_interval_sub),
-                    color = Color.White.copy(alpha = 0.74f),
-                    fontSize = 11.sp,
-                )
-                Spacer(Modifier.height(8.dp))
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(
-                        imageVector = Icons.Outlined.Timer,
-                        contentDescription = null,
-                        tint = Color(0xFFF2B64C),
-                        modifier = Modifier.size(14.dp),
-                    )
-                    Spacer(Modifier.width(6.dp))
-                    Text(
-                        text = stringResource(R.string.tools_interval_summary),
-                        color = Color.White.copy(alpha = 0.88f),
-                        fontSize = 10.5.sp,
-                        fontFamily = FontFamily.Monospace,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                }
-            }
-            Box(
-                Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = 18.dp, bottom = 14.dp)
-                    .size(36.dp)
-                    .clip(CircleShape)
-                    .background(Graphite.accent),
-                contentAlignment = Alignment.Center,
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.ChevronRight,
-                    contentDescription = null,
-                    tint = Graphite.accentInk,
-                    modifier = Modifier.size(22.dp),
-                )
-            }
-        }
+        IntervalShootingHubCard(
+            dark = LocalGraphite.current.isDark,
+            onClick = onOpenIntervalShooting,
+        )
+
+        Spacer(Modifier.height(12.dp))
 
         BracketHubSummary(
             state = bracketState,
@@ -601,6 +544,196 @@ private fun ToolsHubScreen(
                 LevelGlyph(color = Graphite.accentText, modifier = Modifier.size(20.dp))
             }
         }
+    }
+}
+
+/**
+ * 工具页「间隔拍摄」主推卡：
+ * 沿用参数设置摘要卡的设计语言（44dp 琥珀图标块 / 标题 + 副标题 / 右上角圆箭头 / 分隔线 / 底部摘要），
+ * 深色模式保留原深蓝主视觉背景，浅色模式切换为暖白浅色背景。
+ */
+@Composable
+private fun IntervalShootingHubCard(
+    dark: Boolean,
+    onClick: () -> Unit,
+) {
+    val shape = RoundedCornerShape(26.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(interaction, 0.985f)
+    val titleColor = if (dark) Color.White else Graphite.text
+    val eyebrowColor = if (dark) Color.White.copy(alpha = 0.60f) else Graphite.muted
+    val descColor = if (dark) Color.White.copy(alpha = 0.74f) else Graphite.muted
+    val summaryColor = if (dark) Color.White.copy(alpha = 0.88f) else Graphite.textDim
+    val summaryIconColor = if (dark) Color(0xFFF2B64C) else Graphite.accentText
+    val dividerColor = if (dark) Color.White.copy(alpha = 0.12f) else Graphite.line
+
+    Box(
+        modifier = Modifier
+            .padding(horizontal = 18.dp)
+            .fillMaxWidth()
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .background(if (dark) Color(0xFF0A1529) else Graphite.surface)
+            .border(1.dp, Graphite.line, shape)
+            .semantics(mergeDescendants = true) {}
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                role = Role.Button,
+                onClick = onClick,
+            ),
+    ) {
+        IntervalShootingHeroArt(Modifier.matchParentSize(), light = !dark)
+        Column(
+            Modifier.padding(start = 14.dp, end = 14.dp, top = 13.dp, bottom = 12.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(44.dp)
+                        .clip(RoundedCornerShape(14.dp))
+                        .background(Graphite.accent),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Timer,
+                        contentDescription = null,
+                        tint = Graphite.accentInk,
+                        modifier = Modifier.size(24.dp),
+                    )
+                }
+                Spacer(Modifier.width(12.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.tools_interval_eyebrow),
+                        color = eyebrowColor,
+                        fontSize = 9.sp,
+                        lineHeight = 11.sp,
+                        fontWeight = FontWeight.Medium,
+                        letterSpacing = 1.4.sp,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = stringResource(R.string.tools_interval_title),
+                        color = titleColor,
+                        fontSize = 16.sp,
+                        lineHeight = 21.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.1.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    Text(
+                        text = stringResource(R.string.tools_interval_sub),
+                        color = descColor,
+                        fontSize = 10.sp,
+                        lineHeight = 14.sp,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Spacer(Modifier.width(8.dp))
+                Box(
+                    Modifier
+                        .size(32.dp)
+                        .clip(CircleShape)
+                        .background(Graphite.accentSoft)
+                        .border(1.dp, Graphite.accentLine.copy(alpha = 0.46f), CircleShape),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    Icon(
+                        imageVector = Icons.Filled.ChevronRight,
+                        contentDescription = null,
+                        tint = Graphite.accentText,
+                        modifier = Modifier.size(16.dp),
+                    )
+                }
+            }
+
+            Spacer(Modifier.height(10.dp))
+            Box(
+                Modifier
+                    .fillMaxWidth()
+                    .height(1.dp)
+                    .background(dividerColor),
+            )
+            Spacer(Modifier.height(10.dp))
+
+            // 与参数设置 / 自动包围摘要卡的读数区同高，保证三张卡片尺寸一致
+            Row(
+                modifier = Modifier.height(36.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.Timer,
+                    contentDescription = null,
+                    tint = summaryIconColor,
+                    modifier = Modifier.size(14.dp),
+                )
+                Spacer(Modifier.width(6.dp))
+                Text(
+                    text = stringResource(R.string.tools_interval_summary),
+                    color = summaryColor,
+                    fontSize = 10.5.sp,
+                    fontFamily = FontFamily.Monospace,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            }
+
+            Spacer(Modifier.height(10.dp))
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(6.dp),
+            ) {
+                IntervalPill(
+                    text = stringResource(R.string.tools_interval_pill_app),
+                    modifier = Modifier.weight(1f),
+                )
+                IntervalPill(
+                    text = stringResource(R.string.tools_interval_pill_camera),
+                    modifier = Modifier.weight(1f),
+                )
+                IntervalPill(
+                    text = stringResource(R.string.tools_interval_pill_mode),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun IntervalPill(
+    text: String,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier
+            .height(24.dp)
+            .clip(RoundedCornerShape(50))
+            .background(Graphite.surfaceHigh.copy(alpha = 0.82f))
+            .padding(horizontal = 5.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Text(
+            text = text,
+            color = Graphite.textDim,
+            fontSize = 9.5.sp,
+            fontWeight = FontWeight.SemiBold,
+            letterSpacing = 0.1.sp,
+            maxLines = 1,
+            softWrap = false,
+            overflow = TextOverflow.Ellipsis,
+        )
     }
 }
 

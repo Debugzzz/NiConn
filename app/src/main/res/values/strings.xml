@@ -200,9 +200,13 @@
     <string name="tools_disconnected_pill">相机未连接</string>
     <string name="tools_back">返回</string>
     <string name="tools_camera_fallback">相机</string>
+    <string name="tools_interval_eyebrow">双模式</string>
     <string name="tools_interval_title">间隔拍摄</string>
-    <string name="tools_interval_sub">App 控制 / 相机内置 · 双模式</string>
+    <string name="tools_interval_sub">App 控制 / 相机内置</string>
     <string name="tools_interval_summary">App 设置或读取相机设置 · 一键间隔拍摄</string>
+    <string name="tools_interval_pill_app">App 控制</string>
+    <string name="tools_interval_pill_camera">相机内置</string>
+    <string name="tools_interval_pill_mode">双模式</string>
     <string name="tools_app_disconnected_toast">相机连接已断开，间隔拍摄已停止（已拍 %1$d 张）</string>
     <string name="intv_disconnected_toast">相机连接已断开；相机可能仍在间隔拍摄</string>
     <string name="tools_section_calc">计算与参考</string>
