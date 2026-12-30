@@ -1,7 +1,7 @@
 # NiConn 更新日志
 
 > 项目：NiConn（尼康 Z50II 无线控制 Android 应用）  
-> 记录范围：v0.1.0（2026-08-06）— v2.0.1（2026-12-30），共 16 个版本  
+> 记录范围：v0.1.0（2026-08-06）— v2.1.0（2026-12-30），共 17 个版本  
 > 版本规则：Git 标签 `vX.Y.Z` 对应 Android `versionName`，括号内为 `versionCode`  
 > 仓库：<https://github.com/Debugzzz/NiConn>
 
@@ -9,6 +9,7 @@
 
 | 版本 | versionCode | 发布日期 | 更新主题 | 单元测试 | 发布说明 |
 | --- | ---: | --- | --- | ---: | --- |
+| [v2.1.0](#v210) | 23 | 2026-12-30 | 参数设置新增「优化校准（Picture Control）」：内置 / 创意 / 自定义列表读取与同步、按相机能力动态显示效果级别 / 快速锐化 / 锐化 / 对比度 / 亮度 / 饱和度 / 色相与单色系滤镜 / 色调微调、底部面板切换与恢复默认 | 462 | [v2.1.0.md](docs/releases/v2.1.0.md) |
 | [v2.0.1](#v201) | 22 | 2026-12-30 | 工具页视觉统一：间隔拍摄卡片新增浅色版本并对齐参数设置 / 自动包围卡片尺寸与设计语言，进入按钮移至右上角；清理卡片外标题与同步状态文字 | 419 | [v2.0.1.md](docs/releases/v2.0.1.md) |
 | [v2.0.0](#v200) | 21 | 2026-12-30 | 工具箱大版本：新增参数设置（实时摘要卡、8 项参数面板、当前模式只读展示与置灰联动、滑动选择）与自动包围（曝光 / 白平衡 / ADL、U1–U3 用户模式解析、运行页）；修复「点击调整」无响应，简化同步状态并移除刷新按钮 | 419 | [v2.0.0.md](docs/releases/v2.0.0.md) |
 | [v1.2.2](#v122) | 18 | 2026-12-30 | 修复取景三分网格线：按实际显示画面计算、白色分割线 | 345 | [v1.2.2.md](docs/releases/v1.2.2.md) |
@@ -27,6 +28,64 @@
 | [v0.1.0](#v010) | 1 | 2026-08-06 | 初版：连接、实时取景、拍摄参数、相册 | — | — |
 
 > 说明：v0.2.2（9）→ v1.0.0（13）与 v1.0.0（13）→ v1.1.1（15）的 `versionCode` 存在跳号，仓库内没有对应的中间版本标签或 Release。v1.3.0（19）与 v1.4.0（20）为本地未对外发布的迭代，已合并发布为 v2.0.0（21）。
+
+---
+
+<a id="v210"></a>
+## v2.1.0 — 2026-12-30
+
+**versionCode**：23 · **类型**：功能更新 · **单元测试**：462 个全部通过 · **发布说明**：[docs/releases/v2.1.0.md](docs/releases/v2.1.0.md)
+
+> 参数设置新增「优化校准（Picture Control）」完整微调：在「色彩与测光」之后新增优化校准卡片与底部面板，支持读取 / 同步当前优化校准、浏览内置 1–11 / 创意 101–120 / 自定义 201–209 列表，并按相机能力动态调整效果级别、快速锐化、锐化 / 中等范围锐化 / 清晰度、对比度 / 亮度 / 饱和度 / 色相与单色系滤镜 / 色调 / 色调浓度；白平衡、测光、曝光、对焦等既有功能保持不变。
+
+### 新增功能
+
+- **优化校准入口（工具 → 参数设置）**
+  - 参数设置页「色彩与测光」之后新增「优化校准」分组与整宽卡片，显示当前优化校准名称（标准、自然、鲜艳、自动、单色、人像、风景、平面、平面单色、深色调单色、丰盈人像等内置风格，以及 20 种创意优化校准与自定义 1–9）与「效果级别 · 点击调整」
+  - 相机不可调或未连接时卡片置灰并显示原因：相机未连接、场景模式不可调、相机只读、相机不支持、HLG 色调不可调；读取中显示「正在读取…」
+- **读取与同步**
+  - 后台轮询 `ActivePicCtrlItem (0xD200)` 与当前优化校准实时数据集；首次连接通过 `GetPicCtrlDataList (0x9443)` 读取可用列表与默认 / 当前数据、`GetPicCtrlCapabilityList (0x9444)` 读取能力信息，按需回退 `GetPicCtrlData (0x90CC)` / `GetPicCtrlCapability (0x90CF)`
+  - 列表按 1..11 内置、101..120 创意优化校准（Dream / Morning / Pop / Sunday / Somber / Drama / Silence / Bleach / Melancholic / Pure / Denim / Toy / Sepia / Blue / Red / Pink / Charcoal / Graphite / Binary / Carbon 等）、201..209 自定义 1–9 展示
+  - 切换当前优化校准通过写入 `ActivePicCtrlItem (0xD200)` 完成；字段微调与恢复默认通过 `SetPicCtrlData (0x90CD)` 写入
+- **完整微调项（按相机能力动态显示 / 隐藏）**
+  - 效果级别 ApplyLevel（0–100，步进 10，支持自动时显示自动）
+  - 快速锐化开关 QuickSharpFlag（开启时相机忽略锐化 / 中等范围锐化 / 清晰度，界面置灰说明）与快速锐化等级 QuickSharp（-2..+2，支持自动时为自动）
+  - 锐化 Sharpening、中等范围锐化 MiddleRangeSharpening、清晰度 Clarity、对比度 Contrast、亮度 Brightness、饱和度 Saturation、色相 Hue（原始值 1/4 档显示为 `+1.0` / `+0.25` 等，支持自动的字段可一键切换自动 `-128`）
+  - 单色系：滤镜效果 FilterEffects（关闭 / 黄 / 橙 / 红 / 绿）、色调 Toning（黑白 / 棕褐 / 蓝晒 / 红 / 黄 / 绿 / 蓝绿 / 蓝 / 蓝紫 / 红紫）、色调浓度 ToningDensity（黑白色调下置灰忽略）
+  - 每个字段按 `PictureControlCapability` 的 selectable / auto 位过滤；能力缺失时提供静态回退范围
+- **底部优化校准面板与交互**
+  - 点击卡片打开底部面板（约占屏幕 92% 高）：顶部当前名称、「恢复默认」与关闭；横向风格选择 chips 切换当前优化校准；字段滑块实时本地拖动、松手写入；自动 chip、开关、枚举 chips 即时写入；写入失败回读相机真实值并 Toast 提示（约 3 秒自动消失）；底部「完成」关闭面板
+  - 「恢复默认」将当前优化校准默认数据集写回相机；写入沿用参数设置 ViewModel 的排队、互斥、3 秒命令 / 6 秒写入超时与 `busy` 复位机制
+- **界面与本地化**：支持中文 / English 双语文案，适配浅色 / 深色主题
+
+### 协议与底层
+
+- 新增 `ActivePicCtrlItem (0xD200)` Get / Set，以及 `GetPicCtrlDataList (0x9443)`、`GetPicCtrlData (0x90CC)`、`SetPicCtrlData (0x90CD)`、`GetPicCtrlCapability (0x90CF)`、`GetPicCtrlCapabilityList (0x9444)`
+- PictureControl DataSet 支持 36 字节标准结构与带自定义曲线的 614 字节结构；`CustomCurveFlag` 与 578 字节曲线数据原样保留，不修改相机内曲线
+- 新增 / 扩展代码模块：`PictureControlModels.kt`（数据契约，`PictureControlData` 等）、`PictureControlCodec.kt`（编解码与列表 / 能力解析）、`PictureControlController.kt`、`PictureControlRules.kt`（锁定 / 字段规格 / 能力过滤 / 联动忽略）、`PictureControlFormat.kt`（中英文名称 / 字段 / 取值）、`CameraParamsViewModel.kt`（轮询与写入扩展）、`CameraParamsScreen.kt` + `PictureControlSheet.kt`（UI）、`strings_tools_params.xml` 中英文资源与相关单元测试
+
+### 兼容性与注意事项
+
+- Scene 场景模式下相机拒绝 `ActivePicCtrlItem`，界面置灰并说明；相机 `GetSet=0` 时置灰；HLG 色调不可调时置灰
+- RAW 文件不受优化校准影响（仅 JPEG / HEIF 直出与取景预览）
+- 设备不支持相关 PTP 命令时显示「相机不支持」；能力位与范围以相机返回为准
+- 原生属性仍需 Z50II 真机验证；白平衡等功能维持 v2.0.x 行为
+
+### 测试与构建
+
+- 单元测试：**462 个全部通过**（历史 v2.0.1 为 419 个；本次新增优化校准编解码、列表 / 能力解析、格式与规则过滤等测试）
+- 构建：`./gradlew :app:testDebugUnitTest :app:assembleDebug` 通过
+- 兼容性：Android 8.0+（minSdk 26 / targetSdk 36）
+
+### 升级与发布
+
+- 支持从 v2.0.1（versionCode 22）覆盖安装，同时兼容 v2.0.0（versionCode 21）覆盖升级；覆盖安装保留已保存的相机、曝光记录、应用设置与相册缓存
+- 安装包为 debug 签名；若签名不一致导致覆盖失败，请先卸载旧版本再安装（卸载会清除应用本地数据）
+- 发布包：`release/NiConn-v2.1.0.apk`（versionName 2.1.0 / versionCode 23，debug 签名，`applicationId com.niconn.app`，22,340,411 bytes，约 21.3 MiB）
+- SHA-256：`094ecca957af2c970ed6b451eca0d8cdd0621b35d5661a485e8aa32430cd6f3b`
+- 安装：`adb install -r NiConn-v2.1.0.apk`
+- 完整发布说明：[docs/releases/v2.1.0.md](docs/releases/v2.1.0.md)
+- 改动对比：https://github.com/Debugzzz/NiConn/compare/v2.0.1...v2.1.0
 
 ---
 

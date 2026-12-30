@@ -97,4 +97,25 @@
     <string name="params_hub_pill_wb_label">WB</string>
     <string name="params_hub_pill_focus_label">Focus</string>
     <string name="params_hub_pill_metering_label">Metering</string>
+
+    <!-- Picture Control -->
+    <string name="params_pc_group_title">Picture Control</string>
+    <string name="params_pc_tile_label">Picture Control</string>
+    <string name="params_pc_loading">Reading…</string>
+    <string name="params_pc_tap_to_adjust">Tap to adjust</string>
+    <string name="params_pc_apply_level_summary">Effect level %1$s · Tap to adjust</string>
+    <string name="params_pc_lock_disconnected">Camera not connected</string>
+    <string name="params_pc_lock_scene_mode">Scene mode locked</string>
+    <string name="params_pc_lock_hlg_tone">HLG tone locked</string>
+    <string name="params_pc_lock_camera_read_only">Camera read-only</string>
+    <string name="params_pc_lock_unsupported">Not supported by camera</string>
+    <string name="params_pc_sheet_title">Picture Control</string>
+    <string name="params_pc_section_style">Style</string>
+    <string name="params_pc_reset_default">Reset to default</string>
+    <string name="params_pc_done">Done</string>
+    <string name="params_pc_auto">Auto</string>
+    <string name="params_pc_close">Close Picture Control</string>
+    <string name="params_pc_ignored">Not available in current setting</string>
+    <string name="params_pc_writing">Writing to camera…</string>
+    <string name="params_pc_sheet_hint">Writes to the camera automatically · Auto sync</string>
 </resources>

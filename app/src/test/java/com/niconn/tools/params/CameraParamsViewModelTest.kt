@@ -526,7 +526,8 @@ class CameraParamsViewModelTest {
         assertEquals(1, fake.callCount()) // 写入命令已发出并挂起
 
         val pollGate = CompletableDeferred<Unit>()
-        fake.blockCommandAt = 11 // 写入(1) + 写入内回读的 9 条 desc(2..10) 后，轮询首条 desc
+        fake.blockCommandAt = 13
+        // 写入(1) + 写入内回读的 9 条 desc(2..10) + 优化校准读取(11..12) 后，轮询首条 desc
         fake.blockCommandGate = pollGate
         val pollJob = launch(UnconfinedTestDispatcher(testScheduler)) { vm.refreshNow() }
 

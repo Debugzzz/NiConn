@@ -74,4 +74,5 @@ data class ParamsUiState(
     val busy: Boolean = false,
     val lastSyncAtMs: Long = 0L,
     val error: String? = null,
+    val pictureControl: PictureControlState = PictureControlState(),
 )

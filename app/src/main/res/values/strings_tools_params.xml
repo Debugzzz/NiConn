@@ -97,4 +97,25 @@
     <string name="params_hub_pill_wb_label">白平衡</string>
     <string name="params_hub_pill_focus_label">对焦</string>
     <string name="params_hub_pill_metering_label">测光</string>
+
+    <!-- 优化校准（Picture Control） -->
+    <string name="params_pc_group_title">优化校准</string>
+    <string name="params_pc_tile_label">优化校准</string>
+    <string name="params_pc_loading">正在读取…</string>
+    <string name="params_pc_tap_to_adjust">点击调整</string>
+    <string name="params_pc_apply_level_summary">效果级别 %1$s · 点击调整</string>
+    <string name="params_pc_lock_disconnected">相机未连接</string>
+    <string name="params_pc_lock_scene_mode">场景模式不可调</string>
+    <string name="params_pc_lock_hlg_tone">HLG 色调不可调</string>
+    <string name="params_pc_lock_camera_read_only">相机只读</string>
+    <string name="params_pc_lock_unsupported">相机不支持</string>
+    <string name="params_pc_sheet_title">优化校准</string>
+    <string name="params_pc_section_style">风格</string>
+    <string name="params_pc_reset_default">恢复默认</string>
+    <string name="params_pc_done">完成</string>
+    <string name="params_pc_auto">自动</string>
+    <string name="params_pc_close">关闭优化校准面板</string>
+    <string name="params_pc_ignored">当前设置下无效</string>
+    <string name="params_pc_writing">正在写入相机…</string>
+    <string name="params_pc_sheet_hint">调整后自动写入相机 · 自动同步</string>
 </resources>

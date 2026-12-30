@@ -92,9 +92,19 @@ fun CameraParamsScreen(
     var sheetKey by remember { mutableStateOf<ParamKey?>(null) }
     var shownKey by remember { mutableStateOf<ParamKey?>(null) }
     var sheetNonce by remember { mutableIntStateOf(0) }
+    var pcSheetOpen by remember { mutableStateOf(false) }
+    val pcLock = PictureControlRules.lockReason(state)
+
+    LaunchedEffect(pcLock, state.connected) {
+        if (pcLock != null) pcSheetOpen = false
+    }
 
     BackHandler {
-        if (sheetKey != null) sheetKey = null else onBack()
+        when {
+            pcSheetOpen -> pcSheetOpen = false
+            sheetKey != null -> sheetKey = null
+            else -> onBack()
+        }
     }
 
     LaunchedEffect(state.error) {
@@ -170,11 +180,24 @@ fun CameraParamsScreen(
                     state = state,
                     english = english,
                     onOpen = { key ->
+                        pcSheetOpen = false
                         shownKey = key
                         sheetNonce += 1
                         sheetKey = key
                     },
                 )
+                // 优化校准组：位于「色彩与测光」之后、「对焦」之前。
+                if (group == ParamGroup.COLOR) {
+                    Spacer(Modifier.height(14.dp))
+                    PictureControlSection(
+                        state = state,
+                        english = english,
+                        onOpen = {
+                            sheetKey = null
+                            pcSheetOpen = true
+                        },
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
@@ -232,6 +255,56 @@ fun CameraParamsScreen(
                     )
                 }
             }
+        }
+
+        // ===== 优化校准遮罩 =====
+        val pcVisible = pcSheetOpen && pcLock == null
+        val pcScrimInteraction = remember { MutableInteractionSource() }
+        AnimatedVisibility(
+            visible = pcVisible,
+            enter = fadeIn(tween(Motion.MEDIUM, easing = Motion.easeOut)),
+            exit = fadeOut(tween(Motion.FAST, easing = Motion.easeIn)),
+            modifier = Modifier
+                .matchParentSize()
+                .zIndex(6f),
+        ) {
+            Box(
+                Modifier
+                    .fillMaxSize()
+                    .background(Color.Black.copy(alpha = 0.58f))
+                    .clickable(
+                        interactionSource = pcScrimInteraction,
+                        indication = null,
+                    ) { pcSheetOpen = false },
+            )
+        }
+
+        // ===== 优化校准底部面板 =====
+        AnimatedVisibility(
+            visible = pcVisible,
+            enter = slideInVertically(
+                animationSpec = tween(Motion.MEDIUM + 20, easing = Motion.easeOut),
+                initialOffsetY = { it },
+            ) + fadeIn(tween(Motion.FAST)),
+            exit = slideOutVertically(
+                animationSpec = tween(200, easing = Motion.easeIn),
+                targetOffsetY = { it },
+            ) + fadeOut(tween(Motion.FAST)),
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .fillMaxWidth()
+                .fillMaxHeight(0.92f)
+                .zIndex(7f),
+        ) {
+            PictureControlSheet(
+                state = state,
+                english = english,
+                onDismiss = { pcSheetOpen = false },
+                onSelectStyle = viewModel::selectPictureControl,
+                onUpdateField = viewModel::updatePictureControlField,
+                onReset = viewModel::resetPictureControl,
+                modifier = Modifier.fillMaxSize(),
+            )
         }
     }
 }
@@ -543,6 +616,205 @@ private fun lockHint(lock: ParamLock?, state: ParamsUiState): String {
         ParamLock.MF_FIXED_SINGLE -> stringResource(R.string.params_lock_mf_single)
         null -> stringResource(R.string.params_lock_unavailable)
     }
+}
+
+@Composable
+private fun PictureControlSection(
+    state: ParamsUiState,
+    english: Boolean,
+    onOpen: () -> Unit,
+) {
+    val pc = state.pictureControl
+    val lock = PictureControlRules.lockReason(state)
+    val ready = pc.loaded && pc.data != null && pc.item != null
+    val name = if (ready) pc.item?.let { PictureControlFormat.itemName(it, english) } else null
+    val trailing = when {
+        lock != null -> pcLockReason(lock)
+        name != null -> name
+        else -> stringResource(R.string.params_pc_loading)
+    }
+    Column(Modifier.fillMaxWidth()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 20.dp, end = 20.dp, bottom = 9.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.params_pc_group_title),
+                color = Graphite.text,
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = trailing,
+                color = Graphite.muted,
+                fontSize = 10.sp,
+                fontFamily = FontFamily.Monospace,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(start = 8.dp),
+            )
+        }
+        PictureControlTile(
+            state = state,
+            english = english,
+            lock = lock,
+            onOpen = onOpen,
+            modifier = Modifier
+                .padding(horizontal = 18.dp)
+                .fillMaxWidth(),
+        )
+    }
+}
+
+@Composable
+private fun PictureControlTile(
+    state: ParamsUiState,
+    english: Boolean,
+    lock: PictureControlLock?,
+    onOpen: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val pc = state.pictureControl
+    val ready = pc.loaded && pc.data != null && pc.item != null
+    val locked = lock != null
+    val loading = !locked && !ready
+    val canOpen = !locked && ready
+    val name = if (ready) {
+        pc.item?.let { PictureControlFormat.itemName(it, english) } ?: "--"
+    } else {
+        "--"
+    }
+    val valueSize = when {
+        name.length >= 9 -> 17.sp
+        name.length >= 7 -> 19.sp
+        else -> 22.sp
+    }
+    val helper = when {
+        locked -> pcLockReason(lock)
+        loading -> stringResource(R.string.params_pc_loading)
+        else -> {
+            val hasApplyLevel = PictureControlRules.fieldSpecs(state)
+                .any { it.field == PictureControlField.APPLY_LEVEL }
+            val applyLevel = pc.data?.applyLevel
+            if (hasApplyLevel && applyLevel != null) {
+                stringResource(
+                    R.string.params_pc_apply_level_summary,
+                    PictureControlFormat.valueLabel(
+                        PictureControlField.APPLY_LEVEL,
+                        applyLevel,
+                        english,
+                    ),
+                )
+            } else {
+                stringResource(R.string.params_pc_tap_to_adjust)
+            }
+        }
+    }
+    val shape = RoundedCornerShape(18.dp)
+    val interaction = remember { MutableInteractionSource() }
+    val scale = rememberPressScale(interaction, 0.97f)
+
+    Box(
+        modifier = modifier
+            .height(88.dp)
+            .graphicsLayer {
+                scaleX = scale
+                scaleY = scale
+            }
+            .clip(shape)
+            .background(if (locked) Graphite.track else Graphite.surface)
+            .border(1.dp, Graphite.line, shape)
+            .clickable(
+                interactionSource = interaction,
+                indication = null,
+                enabled = canOpen,
+                role = Role.Button,
+                onClick = onOpen,
+            )
+            .padding(start = 12.dp, end = 12.dp, top = 11.dp, bottom = 11.dp),
+    ) {
+        Column(Modifier.fillMaxSize()) {
+            Row(
+                Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.params_pc_tile_label),
+                    color = Graphite.muted,
+                    fontSize = 10.5.sp,
+                    lineHeight = 13.sp,
+                    fontWeight = FontWeight.Medium,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f),
+                )
+                if (locked) {
+                    Icon(
+                        imageVector = Icons.Outlined.Lock,
+                        contentDescription = null,
+                        tint = Graphite.muted,
+                        modifier = Modifier.size(12.dp),
+                    )
+                } else {
+                    Box(
+                        Modifier
+                            .size(13.dp)
+                            .clip(CircleShape)
+                            .background(Graphite.accentSoft),
+                        contentAlignment = Alignment.Center,
+                    ) {
+                        Box(
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(Graphite.accent),
+                        )
+                    }
+                }
+            }
+            Spacer(Modifier.height(3.dp))
+            Text(
+                text = name,
+                color = if (locked || loading) Graphite.muted else Graphite.text,
+                fontSize = valueSize,
+                lineHeight = when {
+                    valueSize == 17.sp -> 21.sp
+                    valueSize == 19.sp -> 23.sp
+                    else -> 26.sp
+                },
+                fontWeight = FontWeight.Bold,
+                letterSpacing = (-0.4).sp,
+                fontFamily = FontFamily.Monospace,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+            Spacer(Modifier.weight(1f))
+            Text(
+                text = helper,
+                color = Graphite.muted,
+                fontSize = 10.sp,
+                lineHeight = 13.sp,
+                maxLines = 1,
+                softWrap = false,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+@Composable
+private fun pcLockReason(lock: PictureControlLock?): String = when (lock) {
+    PictureControlLock.DISCONNECTED -> stringResource(R.string.params_pc_lock_disconnected)
+    PictureControlLock.SCENE_MODE -> stringResource(R.string.params_pc_lock_scene_mode)
+    PictureControlLock.HLG_TONE -> stringResource(R.string.params_pc_lock_hlg_tone)
+    PictureControlLock.CAMERA_READ_ONLY -> stringResource(R.string.params_pc_lock_camera_read_only)
+    PictureControlLock.UNSUPPORTED -> stringResource(R.string.params_pc_lock_unsupported)
+    null -> stringResource(R.string.params_pc_tap_to_adjust)
 }
 
 @Composable

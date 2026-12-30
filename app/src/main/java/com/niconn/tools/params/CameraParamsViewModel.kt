@@ -41,6 +41,15 @@ class CameraParamsViewModel(
     /** 排队中的写入数量（所有写入协程都在 Main 调度器上增减）。 */
     private var pendingWrites = 0
 
+    /** 优化校准目录缓存（随 session 变化清空）；失败的数据集/能力列表允许后续刷新重试。 */
+    private var pcSessionRef: PtpIpSession? = null
+    private var pcDataList: List<PictureControlListItem> = emptyList()
+    private var pcDataListLoaded = false
+    private var pcCapList: Map<Int, PictureControlCapability> = emptyMap()
+    private var pcCapListLoaded = false
+    private val pcCapAttempted = mutableSetOf<Int>()
+    private var pcConsecutiveFailures = 0
+
     /** 幂等启动轮询；立即刷新一次，之后每 [POLL_MS] 刷新。 */
     fun start() {
         if (pollJob?.isActive == true) return
@@ -83,7 +92,7 @@ class CameraParamsViewModel(
         launchWrite(
             failureZh = "设置失败：相机拒绝了该模式",
             failureEn = "Set failed: the camera rejected the mode",
-        ) { props ->
+        ) { _, props ->
             props.write(PropSpecs.EXPOSURE_MODE, mode.raw)
         }
     }
@@ -92,15 +101,71 @@ class CameraParamsViewModel(
         launchWrite(
             failureZh = "设置失败：相机拒绝了该参数（可能当前模式不允许）",
             failureEn = "Set failed: the camera rejected the value (possibly not allowed in the current mode)",
-        ) { props ->
+        ) { _, props ->
             props.write(key.spec, rawValue)
+        }
+    }
+
+    /** 切换当前优化校准项（ActivePicCtrlItem）。锁定、未连接或与当前项相同时忽略。 */
+    fun selectPictureControl(item: Int) {
+        val state = _state.value
+        if (PictureControlRules.lockReason(state) != null) return
+        if (item == state.pictureControl.item) return
+        launchWrite(
+            failureZh = PC_SELECT_FAILURE_ZH,
+            failureEn = PC_SELECT_FAILURE_EN,
+        ) { session, _ ->
+            val current = _state.value.pictureControl
+            if (PictureControlRules.lockReason(_state.value) != null) return@launchWrite true
+            if (item == current.item) return@launchWrite true
+            PictureControlController(session).writeActiveItem(item)
+        }
+    }
+
+    /** 修改当前优化校准的某个可微调字段。锁定或参数未变化时忽略。 */
+    fun updatePictureControlField(field: PictureControlField, value: Int) {
+        val state = _state.value
+        if (PictureControlRules.lockReason(state) != null) return
+        if (state.pictureControl.item == null || state.pictureControl.data == null) return
+        launchWrite(
+            failureZh = PC_FIELD_FAILURE_ZH,
+            failureEn = PC_FIELD_FAILURE_EN,
+        ) { session, _ ->
+            // 在互斥锁内基于最新状态重新应用字段，避免连续排队写入用旧快照互相覆盖。
+            if (PictureControlRules.lockReason(_state.value) != null) return@launchWrite true
+            val pc = _state.value.pictureControl
+            val item = pc.item ?: return@launchWrite true
+            val base = pc.data ?: return@launchWrite true
+            val newData = PictureControlRules.withField(base, field, value)
+            if (newData == base) return@launchWrite true
+            PictureControlController(session).setData(item, true, newData)
+        }
+    }
+
+    /** 将当前优化校准恢复为相机返回的默认参数。 */
+    fun resetPictureControl() {
+        val state = _state.value
+        if (PictureControlRules.lockReason(state) != null) return
+        if (state.pictureControl.item == null || state.pictureControl.data == null ||
+            state.pictureControl.defaultData == null
+        ) return
+        launchWrite(
+            failureZh = PC_FIELD_FAILURE_ZH,
+            failureEn = PC_FIELD_FAILURE_EN,
+        ) { session, _ ->
+            if (PictureControlRules.lockReason(_state.value) != null) return@launchWrite true
+            val pc = _state.value.pictureControl
+            val item = pc.item ?: return@launchWrite true
+            val defaultData = pc.defaultData ?: return@launchWrite true
+            if (pc.data == null) return@launchWrite true
+            PictureControlController(session).setData(item, true, defaultData)
         }
     }
 
     private fun launchWrite(
         failureZh: String,
         failureEn: String,
-        write: suspend (DevicePropController) -> Boolean,
+        write: suspend (PtpIpSession, DevicePropController) -> Boolean,
     ) {
         viewModelScope.launch {
             pendingWrites += 1
@@ -115,7 +180,7 @@ class CameraParamsViewModel(
                         }
                         val props = DevicePropController(session)
                         val writeResult = try {
-                            withTimeoutOrNull(COMMAND_TIMEOUT_MS) { write(props) }
+                            withTimeoutOrNull(COMMAND_TIMEOUT_MS) { write(session, props) }
                         } catch (e: CancellationException) {
                             throw e
                         } catch (_: Exception) {
@@ -181,8 +246,13 @@ class CameraParamsViewModel(
     private suspend fun refreshLocked() {
         val session = currentSession()
         if (session == null) {
+            clearPcCache()
             _state.update { ParamsUiState(connected = false, busy = it.busy) }
             return
+        }
+        if (pcSessionRef !== session) {
+            clearPcCache()
+            pcSessionRef = session
         }
         val props = DevicePropController(session)
         val prev = _state.value
@@ -250,23 +320,157 @@ class CameraParamsViewModel(
             }
         }
 
-        if (!anySuccess) return
-
-        // 不拷贝刷新开始时的 busy/error 快照：轮询期间可能有写入开始/结束或错误自动清除，
-        // 用旧的 busy=true 覆盖会把 busy 永久卡住（UI 所有 tile 失活）。
-        _state.update { current ->
-            ParamsUiState(
-                connected = true,
-                loaded = true,
-                modeRaw = modeRaw,
-                modeCode = modeCode,
-                effectiveMode = effectiveMode,
-                items = items,
-                busy = current.busy,
-                lastSyncAtMs = System.currentTimeMillis(),
-                error = current.error,
-            )
+        // 先提交普通 8 项参数：后续优化校准阶段即使超时/被外层取消，也不丢失已读结果。
+        if (anySuccess) {
+            _state.update { current ->
+                ParamsUiState(
+                    connected = true,
+                    loaded = true,
+                    modeRaw = modeRaw,
+                    modeCode = modeCode,
+                    effectiveMode = effectiveMode,
+                    items = items,
+                    busy = current.busy,
+                    lastSyncAtMs = System.currentTimeMillis(),
+                    error = current.error,
+                    pictureControl = current.pictureControl,
+                )
+            }
         }
+
+        // 优化校准阶段：独立短预算，不占用普通参数的提交路径。
+        val pcPrev = if (anySuccess) _state.value.pictureControl else prev.pictureControl
+        val pcResult = try {
+            withTimeoutOrNull(PC_REFRESH_TIMEOUT_MS) {
+                refreshPictureControl(session, pcPrev)
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
+        if (pcResult != null && pcResult.second) {
+            pcConsecutiveFailures = 0
+            _state.update { current ->
+                current.copy(
+                    connected = true,
+                    loaded = true,
+                    pictureControl = pcResult.first,
+                    lastSyncAtMs = System.currentTimeMillis(),
+                )
+            }
+        } else {
+            pcConsecutiveFailures += 1
+            // 超时/瞬时失败不立即判为不支持；连续失败达到阈值才置灰为“相机不支持”。
+            if (!pcPrev.loaded && !pcPrev.unsupported && pcConsecutiveFailures >= PC_UNSUPPORTED_THRESHOLD) {
+                _state.update { current ->
+                    if (current.pictureControl.loaded) current
+                    else current.copy(pictureControl = current.pictureControl.copy(unsupported = true))
+                }
+            }
+        }
+    }
+
+    /**
+     * 读取优化校准实时状态。每个相机调用独立 3 秒超时并吞掉单次失败；
+     * 失败时返回 (prev, false)，是否判定“不支持”由调用方按连续失败阈值决定。
+     */
+    private suspend fun refreshPictureControl(
+        session: PtpIpSession,
+        prev: PictureControlState,
+    ): Pair<PictureControlState, Boolean> {
+        val controller = PictureControlController(session)
+        return try {
+            val activeDesc = pcCall { controller.activeItemDesc() }
+            val activeValue = activeDesc?.currentValue ?: pcCall { controller.readActiveItem() }
+            if (activeValue == null) {
+                return prev to false
+            }
+            val item = activeValue.toInt()
+            val readOnly = activeDesc?.let { !it.getSet } ?: prev.readOnly
+
+            if (!pcDataListLoaded) {
+                val dataList = pcCall { controller.fetchDataList() }
+                if (dataList != null) {
+                    pcDataList = dataList
+                    pcDataListLoaded = true
+                }
+            }
+            if (!pcCapListLoaded) {
+                val capList = pcCall { controller.fetchCapabilityList() }
+                if (capList != null) {
+                    pcCapList = capList.associate { it.item to it.capability }
+                    pcCapListLoaded = true
+                }
+            }
+
+            val catalogItems = pcDataList.map { it.item }.distinct()
+            val items = if (catalogItems.isNotEmpty()) {
+                catalogItems.sortedWith(PC_ITEM_COMPARATOR)
+            } else {
+                listOf(item)
+            }
+            val listItem = pcDataList.firstOrNull { it.item == item }
+            val sameItem = prev.item == item
+
+            val fetchedData = pcCall { controller.fetchData(item, false) }
+            val currentData = fetchedData
+                ?: listItem?.currentData
+                ?: if (sameItem) prev.data else null
+
+            val defaultData = listItem?.defaultData
+                ?: pcCall { controller.fetchData(item, true) }
+                ?: if (sameItem) prev.defaultData else null
+
+            var capability = pcCapList[item]
+            if (capability == null && item !in pcCapAttempted) {
+                pcCapAttempted += item
+                val fetchedCap = pcCall { controller.fetchCapability(item) }
+                if (fetchedCap != null) {
+                    pcCapList = pcCapList + (item to fetchedCap)
+                    capability = fetchedCap
+                }
+            }
+            if (capability == null && sameItem) capability = prev.capability
+
+            val toneMode = pcCall { controller.readToneMode() }
+            val hlgTone = if (toneMode != null) toneMode == TONE_MODE_HLG else prev.hlgTone
+
+            val state = PictureControlState(
+                loaded = currentData != null,
+                item = item,
+                data = currentData,
+                defaultData = defaultData,
+                capability = capability,
+                items = items,
+                readOnly = readOnly,
+                hlgTone = hlgTone,
+                unsupported = false,
+            )
+            state to true
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            prev to false
+        }
+    }
+
+    private suspend fun <T> pcCall(block: suspend () -> T?): T? = try {
+        withTimeoutOrNull(COMMAND_TIMEOUT_MS) { block() }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    private fun clearPcCache() {
+        pcSessionRef = null
+        pcDataList = emptyList()
+        pcDataListLoaded = false
+        pcCapList = emptyMap()
+        pcCapListLoaded = false
+        pcCapAttempted.clear()
+        pcConsecutiveFailures = 0
     }
 
     private suspend fun readUserMode(props: DevicePropController): Long? {
@@ -319,11 +523,35 @@ class CameraParamsViewModel(
         /** 单次完整刷新的总超时（含锁等待）。 */
         const val REFRESH_TIMEOUT_MS = 5000L
 
+        /** 优化校准读取阶段预算：需明显小于 [REFRESH_TIMEOUT_MS]，且普通参数已先行提交。 */
+        private const val PC_REFRESH_TIMEOUT_MS = 1800L
+
+        /** 连续读取优化校准失败达到该次数才判定为“相机不支持”，避免瞬时超时误报。 */
+        private const val PC_UNSUPPORTED_THRESHOLD = 3
+
+        private const val TONE_MODE_HLG = 2
+
         /** 单次写入的总超时（含锁等待、写入与回读）。 */
         const val WRITE_TIMEOUT_MS = 6000L
 
         private const val TIMEOUT_ZH = "设置超时：相机未响应"
         private const val TIMEOUT_EN = "Set timed out: the camera did not respond"
+
+        private const val PC_SELECT_FAILURE_ZH =
+            "设置失败：相机拒绝了该优化校准（可能当前模式不允许）"
+        private const val PC_SELECT_FAILURE_EN =
+            "Set failed: the camera rejected the picture control (possibly not allowed in the current mode)"
+        private const val PC_FIELD_FAILURE_ZH = "设置失败：相机拒绝了该优化校准参数"
+        private const val PC_FIELD_FAILURE_EN = "Set failed: the camera rejected the picture control setting"
+
+        private fun pcItemRank(item: Int): Int = when (item) {
+            in 1..11 -> 0
+            in 101..120 -> 1
+            in 201..209 -> 2
+            else -> 3
+        }
+
+        private val PC_ITEM_COMPARATOR = compareBy<Int>({ pcItemRank(it) }, { it })
 
         private const val U1_RAW = 0x8050L
         private const val U2_RAW = 0x8051L
