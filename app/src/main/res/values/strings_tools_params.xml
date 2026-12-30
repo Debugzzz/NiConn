@@ -102,6 +102,8 @@
     <string name="params_pc_group_title">优化校准</string>
     <string name="params_pc_tile_label">优化校准</string>
     <string name="params_pc_loading">正在读取…</string>
+    <string name="params_pc_querying">正在查询相机…</string>
+    <string name="params_pc_query_retry">重新查询</string>
     <string name="params_pc_tap_to_adjust">点击调整</string>
     <string name="params_pc_apply_level_summary">效果级别 %1$s · 点击调整</string>
     <string name="params_pc_lock_disconnected">相机未连接</string>

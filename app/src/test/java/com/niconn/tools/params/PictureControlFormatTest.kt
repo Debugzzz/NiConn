@@ -77,6 +77,21 @@ class PictureControlFormatTest {
     }
 
     @Test
+    fun customRegistrationNameTakesPriorityAndBlankFallsBack() {
+        assertEquals("MyLook", PictureControlFormat.itemName(201, english = false, customName = "MyLook"))
+        assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = "MyLook"))
+        assertEquals("MyLook", PictureControlFormat.itemName(1, english = true, customName = "  MyLook  "))
+        assertEquals("自定义 1", PictureControlFormat.itemName(201, customName = "   "))
+        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = ""))
+        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = null))
+        // 未提供/空白注册名时内置、创意、自定义、未知名称均不受影响。
+        assertEquals("标准", PictureControlFormat.itemName(1, customName = " "))
+        assertEquals("Vivid", PictureControlFormat.itemName(3, english = true, customName = null))
+        assertEquals("Pop", PictureControlFormat.itemName(103, english = true, customName = ""))
+        assertEquals("Picture Control 999", PictureControlFormat.itemName(999, english = true, customName = "  "))
+    }
+
+    @Test
     fun fieldLabelsChineseAndEnglish() {
         val cases = listOf(
             PictureControlField.APPLY_LEVEL to ("效果级别" to "Effect level"),

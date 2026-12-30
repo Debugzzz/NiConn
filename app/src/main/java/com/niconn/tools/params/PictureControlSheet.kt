@@ -27,6 +27,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
@@ -69,6 +70,7 @@ fun PictureControlSheet(
     onSelectStyle: (Int) -> Unit,
     onUpdateField: (PictureControlField, Int) -> Unit,
     onReset: () -> Unit,
+    onQueryCatalog: () -> Unit = {},
     modifier: Modifier = Modifier,
 ) {
     val pc = state.pictureControl
@@ -84,7 +86,7 @@ fun PictureControlSheet(
         lastManual = emptyMap()
     }
 
-    val current = draft ?: pc.data ?: return
+    val current = draft ?: pc.data
 
     val sheetShape = RoundedCornerShape(topStart = 24.dp, topEnd = 24.dp)
     val sheetInteraction = remember { MutableInteractionSource() }
@@ -133,7 +135,9 @@ fun PictureControlSheet(
                 )
                 Spacer(Modifier.height(2.dp))
                 Text(
-                    text = pc.item?.let { PictureControlFormat.itemName(it, english) } ?: "--",
+                    text = pc.item?.let {
+                        PictureControlFormat.itemName(it, english, pc.names[it])
+                    } ?: "--",
                     color = Graphite.text,
                     fontSize = 24.sp,
                     lineHeight = 28.sp,
@@ -211,16 +215,62 @@ fun PictureControlSheet(
 
         // ===== 风格选择 =====
         Spacer(Modifier.height(12.dp))
-        Text(
-            text = stringResource(R.string.params_pc_section_style),
-            color = Graphite.muted,
-            fontSize = 11.sp,
-            fontWeight = FontWeight.SemiBold,
-            letterSpacing = 0.8.sp,
-            fontFamily = FontFamily.Monospace,
-            maxLines = 1,
-            modifier = Modifier.padding(horizontal = 16.dp),
-        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(
+                text = stringResource(R.string.params_pc_section_style),
+                color = Graphite.muted,
+                fontSize = 11.sp,
+                fontWeight = FontWeight.SemiBold,
+                letterSpacing = 0.8.sp,
+                fontFamily = FontFamily.Monospace,
+                maxLines = 1,
+            )
+            Spacer(Modifier.weight(1f))
+            if (pc.querying) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(12.dp),
+                        color = Graphite.accent,
+                        strokeWidth = 1.5.dp,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        text = stringResource(R.string.params_pc_querying),
+                        color = Graphite.muted,
+                        fontSize = 11.sp,
+                        maxLines = 1,
+                    )
+                }
+            } else {
+                val retryEnabled = !state.busy
+                val retryInteraction = remember { MutableInteractionSource() }
+                Box(
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(50))
+                        .clickable(
+                            interactionSource = retryInteraction,
+                            indication = null,
+                            enabled = retryEnabled,
+                            role = Role.Button,
+                            onClick = onQueryCatalog,
+                        )
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(
+                        text = stringResource(R.string.params_pc_query_retry),
+                        color = if (retryEnabled) Graphite.accentText else Graphite.muted,
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        maxLines = 1,
+                    )
+                }
+            }
+        }
         Spacer(Modifier.height(6.dp))
         LazyRow(
             modifier = Modifier.fillMaxWidth(),
@@ -230,7 +280,7 @@ fun PictureControlSheet(
         ) {
             items(styleItems, key = { it }) { item ->
                 val selected = item == pc.item
-                val chipEnabled = !state.busy && !selected
+                val chipEnabled = !state.busy && !pc.querying && !selected
                 val chipShape = RoundedCornerShape(50)
                 val chipInteraction = remember { MutableInteractionSource() }
                 Box(
@@ -262,10 +312,10 @@ fun PictureControlSheet(
                         contentAlignment = Alignment.Center,
                     ) {
                         Text(
-                            text = PictureControlFormat.itemName(item, english),
+                            text = PictureControlFormat.itemName(item, english, pc.names[item]),
                             color = when {
                                 selected -> Graphite.accentInk
-                                state.busy -> Graphite.muted
+                                state.busy || pc.querying -> Graphite.muted
                                 else -> Graphite.textDim
                             },
                             fontSize = 12.5.sp,
@@ -286,96 +336,129 @@ fun PictureControlSheet(
         )
         Spacer(Modifier.height(2.dp))
 
-        // ===== 微调区（可滚动） =====
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .fillMaxWidth()
-                .verticalScroll(rememberScrollState())
-                .padding(horizontal = 16.dp)
-                .padding(top = 8.dp, bottom = 12.dp),
-            verticalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            specs.forEach { spec ->
-                key(spec.field) {
-                    val value = PictureControlRules.fieldValue(current, spec.field)
-                    when {
-                        spec.field == PictureControlField.QUICK_SHARP_FLAG -> {
-                            QuickSharpFlagRow(
-                                spec = spec,
-                                value = value,
-                                busy = state.busy,
-                                english = english,
-                                onToggle = {
-                                    if (!state.busy && spec.enabled && !spec.ignored) {
-                                        onUpdateField(
-                                            PictureControlField.QUICK_SHARP_FLAG,
-                                            if (value == 0) 1 else 0,
-                                        )
-                                    }
-                                },
-                            )
-                        }
-                        spec.enumValues != null -> {
-                            EnumFieldCard(
-                                spec = spec,
-                                value = value,
-                                busy = state.busy,
-                                english = english,
-                                onSelect = { next -> onUpdateField(spec.field, next) },
-                            )
-                        }
-                        else -> {
-                            NumericFieldCard(
-                                spec = spec,
-                                value = value,
-                                busy = state.busy,
-                                english = english,
-                                defaultData = pc.defaultData,
-                                lastManual = lastManual,
-                                onDraftField = { field, next ->
-                                    val base = draft ?: pc.data
-                                    if (base != null) {
-                                        draft = PictureControlRules.withField(base, field, next)
-                                    }
-                                },
-                                onCommitField = { field ->
-                                    val latest = draft ?: pc.data
-                                    if (latest != null) {
-                                        val nextValue = PictureControlRules.fieldValue(latest, field)
-                                        val cameraValue = pc.data?.let {
-                                            PictureControlRules.fieldValue(it, field)
+        if (current != null) {
+            // ===== 微调区（可滚动） =====
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp, bottom = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                specs.forEach { spec ->
+                    key(spec.field) {
+                        val value = PictureControlRules.fieldValue(current, spec.field)
+                        when {
+                            spec.field == PictureControlField.QUICK_SHARP_FLAG -> {
+                                QuickSharpFlagRow(
+                                    spec = spec,
+                                    value = value,
+                                    busy = state.busy,
+                                    english = english,
+                                    onToggle = {
+                                        if (!state.busy && spec.enabled && !spec.ignored) {
+                                            onUpdateField(
+                                                PictureControlField.QUICK_SHARP_FLAG,
+                                                if (value == 0) 1 else 0,
+                                            )
                                         }
-                                        if (nextValue != PictureControlSpecs.AUTO_VALUE &&
-                                            nextValue != cameraValue
-                                        ) {
-                                            onUpdateField(field, nextValue)
+                                    },
+                                )
+                            }
+                            spec.enumValues != null -> {
+                                EnumFieldCard(
+                                    spec = spec,
+                                    value = value,
+                                    busy = state.busy,
+                                    english = english,
+                                    onSelect = { next -> onUpdateField(spec.field, next) },
+                                )
+                            }
+                            else -> {
+                                NumericFieldCard(
+                                    spec = spec,
+                                    value = value,
+                                    busy = state.busy,
+                                    english = english,
+                                    defaultData = pc.defaultData,
+                                    lastManual = lastManual,
+                                    onDraftField = { field, next ->
+                                        val base = draft ?: pc.data
+                                        if (base != null) {
+                                            draft = PictureControlRules.withField(base, field, next)
                                         }
-                                    }
-                                },
-                                onToggleAuto = {
-                                    if (value != PictureControlSpecs.AUTO_VALUE) {
-                                        lastManual = lastManual + (spec.field to value)
-                                        onUpdateField(spec.field, PictureControlSpecs.AUTO_VALUE)
-                                    } else {
-                                        val step = spec.step.coerceAtLeast(1)
-                                        val restoreRaw = lastManual[spec.field]
-                                            ?: pc.defaultData?.let {
-                                                PictureControlRules.fieldValue(it, spec.field)
+                                    },
+                                    onCommitField = { field ->
+                                        val latest = draft ?: pc.data
+                                        if (latest != null) {
+                                            val nextValue = PictureControlRules.fieldValue(latest, field)
+                                            val cameraValue = pc.data?.let {
+                                                PictureControlRules.fieldValue(it, field)
                                             }
-                                            ?: 0
-                                        val restore = if (restoreRaw == PictureControlSpecs.AUTO_VALUE) {
-                                            if (0 in spec.min..spec.max) 0 else spec.min
-                                        } else {
-                                            ((restoreRaw.toFloat() / step).roundToInt() * step)
-                                                .coerceIn(spec.min, spec.max)
+                                            if (nextValue != PictureControlSpecs.AUTO_VALUE &&
+                                                nextValue != cameraValue
+                                            ) {
+                                                onUpdateField(field, nextValue)
+                                            }
                                         }
-                                        onUpdateField(spec.field, restore)
-                                    }
-                                },
-                            )
+                                    },
+                                    onToggleAuto = {
+                                        if (value != PictureControlSpecs.AUTO_VALUE) {
+                                            lastManual = lastManual + (spec.field to value)
+                                            onUpdateField(spec.field, PictureControlSpecs.AUTO_VALUE)
+                                        } else {
+                                            val step = spec.step.coerceAtLeast(1)
+                                            val restoreRaw = lastManual[spec.field]
+                                                ?: pc.defaultData?.let {
+                                                    PictureControlRules.fieldValue(it, spec.field)
+                                                }
+                                                ?: 0
+                                            val restore = if (restoreRaw == PictureControlSpecs.AUTO_VALUE) {
+                                                if (0 in spec.min..spec.max) 0 else spec.min
+                                            } else {
+                                                ((restoreRaw.toFloat() / step).roundToInt() * step)
+                                                    .coerceIn(spec.min, spec.max)
+                                            }
+                                            onUpdateField(spec.field, restore)
+                                        }
+                                    },
+                                )
+                            }
                         }
                     }
+                }
+            }
+        } else {
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (pc.querying) {
+                    CircularProgressIndicator(
+                        modifier = Modifier.size(22.dp),
+                        color = Graphite.accent,
+                        strokeWidth = 2.dp,
+                    )
+                    Spacer(Modifier.height(10.dp))
+                    Text(
+                        text = stringResource(R.string.params_pc_querying),
+                        color = Graphite.muted,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                    )
+                } else {
+                    Text(
+                        text = stringResource(R.string.params_pc_loading),
+                        color = Graphite.muted,
+                        fontSize = 12.sp,
+                        maxLines = 1,
+                    )
                 }
             }
         }

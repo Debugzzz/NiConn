@@ -26,7 +26,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v2.1.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v2.1.1**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -103,8 +103,11 @@ Configure interval shooting in the camera menu, then let the app start and stop 
   - Write failures show a brief notice (auto-dismiss after ~3 s) and re-read the real camera state; Chinese / English and light / dark themes supported
 - **Picture Control** (grouped after Colour & Metering):
   - Full-width card showing the current Picture Control name (Standard / Neutral / Vivid / Auto / Monochrome / Portrait / Landscape / Flat / Flat Monochrome / Deep Tone Monochrome / Rich Tone Portrait, plus 20 Creative Picture Controls and Custom 1–9, etc.) and "Effect level · tap to adjust"; shows "Reading…" while loading and is greyed out with a reason when disconnected, in Scene mode, camera read-only, unsupported by the camera, or HLG tone
-  - Polls `ActivePicCtrlItem (0xD200)` and the active Picture Control dataset in the background; initially reads the available list and capabilities via `GetPicCtrlDataList (0x9443)` / `GetPicCtrlCapabilityList (0x9444)` (with `GetPicCtrlData (0x90CC)` / `GetPicCtrlCapability (0x90CF)` fallback); lists built-in 1–11, Creative 101–120 (Dream / Morning / Pop / Sunday / Somber / Drama / Silence / Bleach / Melancholic / Pure / Denim / Toy / Sepia / Blue / Red / Pink / Charcoal / Graphite / Binary / Carbon, etc.) and Custom 1–9 (201–209)
-  - Tapping the card opens a bottom Picture Control sheet (~92% screen height): horizontal style chips switch the active Picture Control by writing `ActivePicCtrlItem (0xD200)` (field edits and Reset write through `SetPicCtrlData (0x90CD)`); adjusts Effect level (0–100, step 10), Quick sharp switch / level (-2..+2), Sharpening / Middle-range sharpening / Clarity / Contrast / Brightness / Saturation / Hue (quarter-stop display such as `+1.0` / `+0.25`; auto toggle `-128` where supported), Monochrome filter effects (Off / Yellow / Orange / Red / Green), Toning (B&W / Sepia / Cyanotype / Red / Yellow / Green / Blue-green / Blue / Blue-purple / Red-purple) and Toning density
+  - Polls `ActivePicCtrlItem (0xD200)` and the active Picture Control dataset in the background; opening the Picture Control card / sheet immediately queries the camera in real time via the `ActivePicCtrlItem (0xD200)` property-description enum (actual supported items and order), `GetPicCtrlDataList (0x9443)` and `GetPicCtrlCapabilityList (0x9444)`, and fetches the current item's `GetPicCtrlData (0x90CC)` / `GetPicCtrlCapability (0x90CF)` as needed (falling back to list / previous data on failure). The style list prefers the description enum `values`, otherwise the `GetPicCtrlDataList` items, and falls back to only the current item when both fail / are empty; no static guessed Picture Controls are added and the current item is always included (built-in 1–11, Creative 101–120 such as Dream / Morning / Pop / Sunday / Somber / Drama / Silence / Bleach / Melancholic / Pure / Denim / Toy / Sepia / Blue / Red / Pink / Charcoal / Graphite / Binary / Carbon, and Custom 1–9 / 201–209 are shown only when returned by the camera)
+  - Style names follow camera data: Custom 1–9 show the real `RegistrationName` stored in the camera dataset instead of a fixed "Custom N" label; built-in / Creative styles keep localized names (falling back to localized / numbered names when no registered name is returned)
+  - Selecting a style writes `ActivePicCtrlItem (0xD200)` and re-queries that style's current data, default data and capability in real time so fields, ranges and defaults match the new style immediately; query results update the Picture Control catalog / capability cache for subsequent polling
+  - Queries use a separate `querying` state that does not occupy write `busy` or block regular parameter refresh; failures keep existing data and can be retried from the style area's "Re-query" action
+  - Tapping the card opens a bottom Picture Control sheet (~92% screen height): horizontal style chips switch the active Picture Control by writing `ActivePicCtrlItem (0xD200)` (field edits and Reset write through `SetPicCtrlData (0x90CD)`); while opening / querying, the style area shows "Querying camera…" with style switching disabled, and a loading placeholder is shown when no data is available yet; adjusts Effect level (0–100, step 10), Quick sharp switch / level (-2..+2), Sharpening / Middle-range sharpening / Clarity / Contrast / Brightness / Saturation / Hue (quarter-stop display such as `+1.0` / `+0.25`; auto toggle `-128` where supported), Monochrome filter effects (Off / Yellow / Orange / Red / Green), Toning (B&W / Sepia / Cyanotype / Red / Yellow / Green / Blue-green / Blue / Blue-purple / Red-purple) and Toning density
   - Fields are filtered by the camera's `PictureControlCapability` selectable / auto bits (static fallback ranges when capability data is missing); Quick sharp on greys out Sharpening / Middle-range sharpening / Clarity; B&W toning greys out Toning density; sliders preview locally and write on release, auto chips / switches / enum chips write immediately, failed writes re-read camera values with a ~3 s toast, "Reset" writes the current Picture Control defaults back, and "Done" closes the sheet
 
 ### Auto Bracketing (Tools → Auto Bracketing)
@@ -124,7 +127,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 | Depth of Field / Hyperfocal | DOF range, hyperfocal distance, near / far limits |
 | Equivalent Focal Length / FOV | DX ↔ FX equivalence and horizontal / vertical / diagonal angles of view |
 | Storage & Battery Estimator | Shots, recordable duration and battery estimate by format and capacity |
-| Parameter Settings | Live summary card + full panel: read-only mode display, eight parameters synced about every 0.8 s, and full Picture Control adjustment (built-in / Creative / Custom lists, effect level, quick sharp, sharpening, contrast, brightness, saturation, hue, monochrome filter / toning, reset to defaults); swipe / tap to edit, locked items greyed out with a reason |
+| Parameter Settings | Live summary card + full panel: read-only mode display, eight parameters synced about every 0.8 s, and full Picture Control adjustment (real-time camera query of supported Picture Controls and custom registered names when opened, style data / capability refresh on selection, effect level, quick sharp, sharpening, contrast, brightness, saturation, hue, monochrome filter / toning, reset to defaults); swipe / tap to edit, locked items greyed out with a reason |
 | Auto Bracketing | Native camera bracketing (AE only / WB / ADL) with U1–U3 user-mode resolution: set shots, step and order, trigger a full sequence with live progress and restore original settings on completion / stop / error |
 | Bulb / Long Exposure Timer | Reads camera mode, shutter and remaining exposure; preset / custom countdown, exposure history, optional remote Bulb control that restores camera settings |
 | Level | Live roll, pitch and portrait yaw gauges from the camera's level-sensor properties |
@@ -173,17 +176,17 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v2.1.0.apk](release/NiConn-v2.1.0.apk)
-- Version: **v2.1.0** (versionCode 23, debug signed)
+- APK: [release/NiConn-v2.1.1.apk](release/NiConn-v2.1.1.apk)
+- Version: **v2.1.1** (versionCode 24, debug signed)
 - Build date: 2026-12-30
-- Unit tests: 462 passed
-- Release notes: [docs/releases/v2.1.0.md](docs/releases/v2.1.0.md)
-- File size: 22,340,411 bytes (~21.3 MiB)
-- SHA-256: `094ecca957af2c970ed6b451eca0d8cdd0621b35d5661a485e8aa32430cd6f3b`
+- Unit tests: 471 passed
+- Release notes: [docs/releases/v2.1.1.md](docs/releases/v2.1.1.md)
+- File size: 21,889,968 bytes (~20.9 MiB)
+- SHA-256: `b6626b2b9bbc35fc491deeab922f158440fb326256a6484c39c75d9917cc30f8`
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v2.1.0.apk
+adb install -r release/NiConn-v2.1.1.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
@@ -204,7 +207,7 @@ Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
 
 ### Parameter Settings / Picture Control
 
-- Tools → Parameter Settings → switch to the Picture Control card (after Colour & Metering). Tap the card to open the bottom sheet, pick a style in the horizontal chips, drag sliders (written on release) or tap auto / switches / enums for immediate writes, use Reset to restore the current Picture Control defaults, then tap Done to close. Scene mode, read-only camera, HLG tone or unsupported PTP commands grey out the card with a reason.
+- Tools → Parameter Settings → switch to the Picture Control card (after Colour & Metering). Tap the card to open the bottom sheet (this immediately queries the camera for its actual Picture Controls and registered names; use Re-query if needed), pick a style in the horizontal chips (re-queries that style's data / capability), drag sliders (written on release) or tap auto / switches / enums for immediate writes, use Reset to restore the current Picture Control defaults, then tap Done to close. Scene mode, read-only camera, HLG tone or unsupported PTP commands grey out the card with a reason.
 
 ### Auto Bracketing
 
@@ -269,7 +272,7 @@ release/          # Prebuilt APKs
 - **Use Electronic Shutter** toggles camera `SilentMode`. It may affect flash and other settings while active; the original value is restored after capture, but if the app is force-killed or the camera disconnects mid-shot, check whether silent mode is still on.
 - Gallery download / delete requires an active camera connection; interrupted downloads clean up temporary files automatically.
 - During camera built-in interval shooting, some camera menus and parameters are locked by the camera firmware.
-- Picture Control depends on camera PTP command support: Scene mode rejects `ActivePicCtrlItem`, a read-only camera (`GetSet=0`), HLG tone and unsupported commands grey out the card with a reason; available fields and auto options follow the camera's capability bits, while slider ranges use conservative spec-based bounds (actual acceptance depends on the camera); RAW files are unaffected (Picture Control applies only to JPEG / HEIF output and live preview); native properties still need Z50II on-device verification.
+- Picture Control depends on camera PTP command support: Scene mode rejects `ActivePicCtrlItem`, a read-only camera (`GetSet=0`), HLG tone and unsupported commands grey out the card with a reason; available Picture Controls, order and custom registered names follow the camera's real-time response when the sheet is opened (no static guessed items, the current item is always kept, and failed queries retain existing data for retry); available fields and auto options follow the camera's capability bits, while slider ranges use conservative spec-based bounds (actual acceptance depends on the camera); RAW files are unaffected (Picture Control applies only to JPEG / HEIF output and live preview); native properties still need Z50II on-device verification.
 - The screen-off guard uses a `specialUse` foreground service; declare its purpose in Play Console if publishing to an app store.
 
 ## Asset Sources

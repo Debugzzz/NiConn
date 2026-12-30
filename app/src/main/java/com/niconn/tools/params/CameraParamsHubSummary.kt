@@ -371,6 +371,7 @@ private fun HubPill(
             text = label,
             color = muted,
             fontSize = 9.5.sp,
+            lineHeight = 13.sp,
             maxLines = 1,
             softWrap = false,
         )
@@ -379,6 +380,7 @@ private fun HubPill(
             text = value,
             color = textDim,
             fontSize = 9.5.sp,
+            lineHeight = 13.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.1.sp,
             maxLines = 1,

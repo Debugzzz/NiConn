@@ -36,6 +36,7 @@ class CameraParamsViewModel(
     private val mutex = Mutex()
     private var pollJob: Job? = null
     private var refreshJob: Job? = null
+    private var catalogJob: Job? = null
     private var errorClearJob: Job? = null
 
     /** 排队中的写入数量（所有写入协程都在 Main 调度器上增减）。 */
@@ -49,6 +50,12 @@ class CameraParamsViewModel(
     private var pcCapListLoaded = false
     private val pcCapAttempted = mutableSetOf<Int>()
     private var pcConsecutiveFailures = 0
+
+    /** 缓存中相机返回的优化校准注册名（item → registrationName）。 */
+    private val pcNames = mutableMapOf<Int, String>()
+
+    /** 切换 ActivePicCtrlItem 成功后，下一次刷新强制重新查询该 item 的默认数据与能力。 */
+    private var pcForceItemRefresh: Int? = null
 
     /** 幂等启动轮询；立即刷新一次，之后每 [POLL_MS] 刷新。 */
     fun start() {
@@ -71,6 +78,28 @@ class CameraParamsViewModel(
     fun refresh() {
         if (refreshJob?.isActive == true) return
         refreshJob = viewModelScope.launch { refreshNow() }
+    }
+
+    /**
+     * 实时向相机强制查询优化校准目录与当前项数据/能力（供打开优化校正面板时调用）。
+     * 不复用目录缓存；不影响 busy，经 mutex 与轮询/写入串行，结束后复位 querying。
+     */
+    fun refreshPictureControlCatalog() {
+        if (catalogJob?.isActive == true) return
+        _state.update { it.copy(pictureControl = it.pictureControl.copy(querying = true)) }
+        catalogJob = viewModelScope.launch {
+            try {
+                withTimeoutOrNull(PC_CATALOG_TIMEOUT_MS) {
+                    mutex.withLock { refreshPictureControlCatalogLocked() }
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                // 保留已有数据，不因一次主动查询失败误报 unsupported。
+            } finally {
+                _state.update { it.copy(pictureControl = it.pictureControl.copy(querying = false)) }
+            }
+        }
     }
 
     /** 立即刷新一次（挂起，供测试与轮询循环直接调用）。 */
@@ -118,7 +147,9 @@ class CameraParamsViewModel(
             val current = _state.value.pictureControl
             if (PictureControlRules.lockReason(_state.value) != null) return@launchWrite true
             if (item == current.item) return@launchWrite true
-            PictureControlController(session).writeActiveItem(item)
+            val ok = PictureControlController(session).writeActiveItem(item)
+            if (ok) pcForceItemRefresh = item
+            ok
         }
     }
 
@@ -355,7 +386,9 @@ class CameraParamsViewModel(
                 current.copy(
                     connected = true,
                     loaded = true,
-                    pictureControl = pcResult.first,
+                    pictureControl = pcResult.first.copy(
+                        querying = current.pictureControl.querying,
+                    ),
                     lastSyncAtMs = System.currentTimeMillis(),
                 )
             }
@@ -374,6 +407,8 @@ class CameraParamsViewModel(
     /**
      * 读取优化校准实时状态。每个相机调用独立 3 秒超时并吞掉单次失败；
      * 失败时返回 (prev, false)，是否判定“不支持”由调用方按连续失败阈值决定。
+     * 每次轮询仍重新读取 ActivePicCtrlItem 描述：若相机枚举 values 可用，
+     * 则目录项以相机实时枚举为准更新，而不只停留在首次缓存。
      */
     private suspend fun refreshPictureControl(
         session: PtpIpSession,
@@ -388,12 +423,16 @@ class CameraParamsViewModel(
             }
             val item = activeValue.toInt()
             val readOnly = activeDesc?.let { !it.getSet } ?: prev.readOnly
+            val descValues = activeDesc?.values?.map { it.toInt() }?.distinct().orEmpty()
 
             if (!pcDataListLoaded) {
                 val dataList = pcCall { controller.fetchDataList() }
                 if (dataList != null) {
                     pcDataList = dataList
                     pcDataListLoaded = true
+                    for (entry in dataList) {
+                        updatePcName(pcNames, entry.item, entry.currentData.registrationName)
+                    }
                 }
             }
             if (!pcCapListLoaded) {
@@ -405,24 +444,47 @@ class CameraParamsViewModel(
             }
 
             val catalogItems = pcDataList.map { it.item }.distinct()
-            val items = if (catalogItems.isNotEmpty()) {
-                catalogItems.sortedWith(PC_ITEM_COMPARATOR)
+            // 轮询时 desc.values 为准（缓存可能已过期，不能把相机已移除的旧项重新并入）；
+            // desc.values 为空时才回退到缓存的 dataList。
+            val items = if (descValues.isNotEmpty()) {
+                buildPcItems(descValues, emptyList(), item)
             } else {
-                listOf(item)
+                buildPcItems(emptyList(), catalogItems, item)
             }
             val listItem = pcDataList.firstOrNull { it.item == item }
             val sameItem = prev.item == item
+            val forceItem = pcForceItemRefresh == item
 
             val fetchedData = pcCall { controller.fetchData(item, false) }
             val currentData = fetchedData
                 ?: listItem?.currentData
                 ?: if (sameItem) prev.data else null
+            if (currentData != null) {
+                updatePcName(pcNames, item, currentData.registrationName)
+            }
 
-            val defaultData = listItem?.defaultData
-                ?: pcCall { controller.fetchData(item, true) }
-                ?: if (sameItem) prev.defaultData else null
+            val defaultData = if (forceItem) {
+                pcCall { controller.fetchData(item, true) }
+                    ?: listItem?.defaultData
+                    ?: if (sameItem) prev.defaultData else null
+            } else {
+                listItem?.defaultData
+                    ?: pcCall { controller.fetchData(item, true) }
+                    ?: if (sameItem) prev.defaultData else null
+            }
 
-            var capability = pcCapList[item]
+            var capability: PictureControlCapability? = null
+            if (forceItem) {
+                // 切换成功后强制重新查询新选中项的能力，旧的 capability 列表缓存仅作失败回退。
+                pcCapAttempted += item
+                val fetchedCap = pcCall { controller.fetchCapability(item) }
+                if (fetchedCap != null) {
+                    pcCapList = pcCapList + (item to fetchedCap)
+                    capability = fetchedCap
+                }
+                if (pcForceItemRefresh == item) pcForceItemRefresh = null
+            }
+            if (capability == null) capability = pcCapList[item]
             if (capability == null && item !in pcCapAttempted) {
                 pcCapAttempted += item
                 val fetchedCap = pcCall { controller.fetchCapability(item) }
@@ -446,6 +508,7 @@ class CameraParamsViewModel(
                 readOnly = readOnly,
                 hlgTone = hlgTone,
                 unsupported = false,
+                names = pcNames.toMap(),
             )
             state to true
         } catch (e: CancellationException) {
@@ -453,6 +516,134 @@ class CameraParamsViewModel(
         } catch (_: Exception) {
             prev to false
         }
+    }
+
+    /**
+     * 调用方需持有 [mutex]。强制重新查询相机当前优化校准目录与当前项的实时数据/能力，
+     * 不使用目录缓存替代本次请求；部分失败时按相机返回与上次值合理回退。
+     */
+    private suspend fun refreshPictureControlCatalogLocked() {
+        val session = currentSession() ?: return
+        if (pcSessionRef !== session) {
+            clearPcCache()
+            pcSessionRef = session
+        }
+        val controller = PictureControlController(session)
+        val prev = _state.value.pictureControl
+
+        val activeDesc = pcCall { controller.activeItemDesc() }
+        val activeValue = activeDesc?.currentValue ?: pcCall { controller.readActiveItem() }
+            ?: return
+        val item = activeValue.toInt()
+        val readOnly = activeDesc?.let { !it.getSet } ?: prev.readOnly
+        val descValues = activeDesc?.values?.map { it.toInt() }?.distinct().orEmpty()
+
+        val oldDataList = pcDataList
+        val oldCapMap = pcCapList
+        val oldNames = pcNames.toMap()
+
+        // 强制重新获取两个列表；失败时保留旧缓存仅用于字段/能力回退，不用于臆造目录项。
+        val fetchedDataList = pcCall { controller.fetchDataList() }
+        if (fetchedDataList != null) {
+            pcDataList = fetchedDataList
+            pcDataListLoaded = true
+        }
+        val fetchedCapList = pcCall { controller.fetchCapabilityList() }
+        if (fetchedCapList != null) {
+            pcCapList = fetchedCapList.associate { it.item to it.capability }
+            pcCapListLoaded = true
+        }
+
+        val sameItem = prev.item == item
+        val listItem = (fetchedDataList ?: oldDataList).firstOrNull { it.item == item }
+        val currentData = pcCall { controller.fetchData(item, false) }
+            ?: listItem?.currentData
+            ?: if (sameItem) prev.data else null
+        val defaultData = pcCall { controller.fetchData(item, true) }
+            ?: listItem?.defaultData
+            ?: if (sameItem) prev.defaultData else null
+        val fetchedCap = pcCall { controller.fetchCapability(item) }
+        if (fetchedCap != null) {
+            pcCapList = pcCapList + (item to fetchedCap)
+            pcCapAttempted += item
+        }
+        val capability = fetchedCap
+            ?: pcCapList[item]
+            ?: oldCapMap[item]
+            ?: if (sameItem) prev.capability else null
+
+        val toneMode = pcCall { controller.readToneMode() }
+        val hlgTone = if (toneMode != null) toneMode == TONE_MODE_HLG else prev.hlgTone
+
+        val dataItems = fetchedDataList?.map { it.item }?.distinct().orEmpty()
+        val items = buildPcItems(descValues, dataItems, item)
+
+        val names = oldNames.toMutableMap()
+        if (fetchedDataList != null) {
+            for (entry in fetchedDataList) {
+                updatePcName(names, entry.item, entry.currentData.registrationName)
+            }
+        }
+        if (currentData != null) updatePcName(names, item, currentData.registrationName)
+
+        // desc.values 中未出现在 dataList 的项，按需拉取 currentData 以收集相机注册名（限定次数）。
+        val listDataItems = fetchedDataList?.map { it.item }?.toSet().orEmpty()
+        var nameFetchCount = 0
+        for (candidate in descValues) {
+            if (candidate == item || candidate in listDataItems) continue
+            if (nameFetchCount >= PC_NAME_FETCH_LIMIT) break
+            nameFetchCount += 1
+            val data = pcCall { controller.fetchData(candidate, false) }
+            if (data != null) {
+                updatePcName(names, candidate, data.registrationName)
+            }
+        }
+        pcNames.clear()
+        pcNames.putAll(names)
+        pcConsecutiveFailures = 0
+
+        val newPc = prev.copy(
+            loaded = currentData != null,
+            item = item,
+            data = currentData,
+            defaultData = defaultData,
+            capability = capability,
+            items = items,
+            readOnly = readOnly,
+            hlgTone = hlgTone,
+            unsupported = false,
+            names = names.toMap(),
+        )
+        _state.update { current ->
+            current.copy(
+                pictureControl = newPc.copy(querying = current.pictureControl.querying),
+            )
+        }
+    }
+
+    /**
+     * 构建优化校准目录项：desc.values 非空时严格以相机枚举（顺序即相机顺序）为准，
+     * 不混入缓存或列表中的其它项；desc.values 为空时使用相机列表返回项；都没有时仅保留当前项。
+     */
+    private fun buildPcItems(
+        descValues: List<Int>,
+        dataItems: List<Int>,
+        currentItem: Int,
+    ): List<Int> {
+        val result = LinkedHashSet<Int>()
+        if (descValues.isNotEmpty()) {
+            // 相机 ActivePicCtrlItem 描述枚举是实际可用列表与顺序，不混入旧缓存项。
+            result.addAll(descValues)
+        } else {
+            result.addAll(dataItems.distinct().sortedWith(PC_ITEM_COMPARATOR))
+        }
+        result.add(currentItem)
+        return result.toList()
+    }
+
+    private fun updatePcName(names: MutableMap<Int, String>, item: Int, rawName: String?) {
+        val name = rawName?.trim().orEmpty()
+        if (name.isNotEmpty()) names[item] = name else names.remove(item)
     }
 
     private suspend fun <T> pcCall(block: suspend () -> T?): T? = try {
@@ -470,6 +661,8 @@ class CameraParamsViewModel(
         pcCapList = emptyMap()
         pcCapListLoaded = false
         pcCapAttempted.clear()
+        pcNames.clear()
+        pcForceItemRefresh = null
         pcConsecutiveFailures = 0
     }
 
@@ -508,6 +701,8 @@ class CameraParamsViewModel(
         pollJob = null
         refreshJob?.cancel()
         refreshJob = null
+        catalogJob?.cancel()
+        catalogJob = null
         errorClearJob?.cancel()
         errorClearJob = null
         super.onCleared()
@@ -525,6 +720,12 @@ class CameraParamsViewModel(
 
         /** 优化校准读取阶段预算：需明显小于 [REFRESH_TIMEOUT_MS]，且普通参数已先行提交。 */
         private const val PC_REFRESH_TIMEOUT_MS = 1800L
+
+        /** 主动实时查询优化校准目录的整体预算（含锁等待与所有命令）。 */
+        private const val PC_CATALOG_TIMEOUT_MS = 4000L
+
+        /** 为 desc.values 中缺失 dataList 的项补拉注册名时最多额外发起的命令数。 */
+        private const val PC_NAME_FETCH_LIMIT = 8
 
         /** 连续读取优化校准失败达到该次数才判定为“相机不支持”，避免瞬时超时误报。 */
         private const val PC_UNSUPPORTED_THRESHOLD = 3

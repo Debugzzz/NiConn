@@ -127,6 +127,10 @@ data class PictureControlState(
     val hlgTone: Boolean = false,
     /** 相机不支持优化校准读写或操作失败。 */
     val unsupported: Boolean = false,
+    /** 正在向相机实时查询优化校准目录/数据。 */
+    val querying: Boolean = false,
+    /** 相机返回的优化校准注册名（item → registrationName，仅非空项）。 */
+    val names: Map<Int, String> = emptyMap(),
 )
 
 /**

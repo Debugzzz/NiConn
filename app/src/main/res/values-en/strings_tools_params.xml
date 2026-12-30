@@ -102,6 +102,8 @@
     <string name="params_pc_group_title">Picture Control</string>
     <string name="params_pc_tile_label">Picture Control</string>
     <string name="params_pc_loading">Reading…</string>
+    <string name="params_pc_querying">Querying camera…</string>
+    <string name="params_pc_query_retry">Re-query</string>
     <string name="params_pc_tap_to_adjust">Tap to adjust</string>
     <string name="params_pc_apply_level_summary">Effect level %1$s · Tap to adjust</string>
     <string name="params_pc_lock_disconnected">Camera not connected</string>

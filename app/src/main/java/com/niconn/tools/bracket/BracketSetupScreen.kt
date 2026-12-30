@@ -614,7 +614,7 @@ private fun CameraStatusCard(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(52.dp),
+                .heightIn(min = 52.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
@@ -628,6 +628,7 @@ private fun CameraStatusCard(
                     text = badge,
                     color = badgeTextColor,
                     fontSize = badgeFontSize,
+                    lineHeight = badgeFontSize * 1.15f,
                     fontWeight = FontWeight.ExtraBold,
                     fontFamily = FontFamily.Monospace,
                     letterSpacing = badgeLetterSpacing,
@@ -644,6 +645,7 @@ private fun CameraStatusCard(
                     text = stringResource(R.string.bracket_mode_eyebrow),
                     color = Graphite.muted,
                     fontSize = 10.sp,
+                    lineHeight = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 1.1.sp,
                     fontFamily = FontFamily.Monospace,
@@ -655,6 +657,7 @@ private fun CameraStatusCard(
                     text = modeName,
                     color = Graphite.text,
                     fontSize = 17.sp,
+                    lineHeight = 21.sp,
                     fontWeight = FontWeight.Bold,
                     letterSpacing = (-0.2).sp,
                     maxLines = 1,
@@ -691,6 +694,7 @@ private fun CameraStatusCard(
                         text = syncLabel,
                         color = if (syncOk) Graphite.text else Graphite.muted,
                         fontSize = 10.sp,
+                        lineHeight = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                     )
@@ -699,6 +703,7 @@ private fun CameraStatusCard(
                     text = syncTime,
                     color = Graphite.muted,
                     fontSize = 10.sp,
+                    lineHeight = 13.sp,
                     fontFamily = FontFamily.Monospace,
                     maxLines = 1,
                     modifier = Modifier.padding(start = 11.dp),
@@ -765,15 +770,18 @@ private fun StatusMetaChip(
             text = label,
             color = Graphite.muted,
             fontSize = 9.5.sp,
+            lineHeight = 12.sp,
             maxLines = 1,
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.weight(1f, fill = false),
         )
         Spacer(Modifier.width(4.dp))
         Text(
             text = value,
             color = valueColor,
             fontSize = 9.5.sp,
+            lineHeight = 12.sp,
             fontWeight = FontWeight.SemiBold,
             letterSpacing = 0.1.sp,
             fontFamily = if (valueMono) FontFamily.Monospace else null,
@@ -1499,7 +1507,7 @@ private fun ParamTile(
     val scale = rememberPressScale(interaction, 0.985f)
     Box(
         modifier = modifier
-            .height(86.dp)
+            .heightIn(min = 86.dp)
             .graphicsLayer {
                 scaleX = scale
                 scaleY = scale
@@ -1519,13 +1527,14 @@ private fun ParamTile(
             Row(
                 Modifier
                     .fillMaxWidth()
-                    .height(14.dp),
+                    .heightIn(min = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Text(
                     text = spec.label,
                     color = labelColor,
                     fontSize = 10.sp,
+                    lineHeight = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     letterSpacing = 0.1.sp,
                     maxLines = 1,
@@ -1565,6 +1574,12 @@ private fun ParamTile(
                 text = spec.value,
                 color = valueColor,
                 fontSize = spec.valueFontSize,
+                lineHeight = when (spec.valueFontSize) {
+                    15.sp -> 19.sp
+                    17.sp -> 22.sp
+                    20.sp -> 24.sp
+                    else -> 25.sp
+                },
                 fontWeight = FontWeight.Bold,
                 fontFamily = FontFamily.Monospace,
                 letterSpacing = (-0.3).sp,

@@ -10,6 +10,7 @@ import com.niconn.service.PropType
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.test.StandardTestDispatcher
@@ -65,6 +66,15 @@ class CameraParamsPictureControlTest {
         @Volatile var rejectPcWrites: Boolean = false
         @Volatile var rejectActiveWrite: Boolean = false
         @Volatile var blockPcWritesForever: Boolean = false
+        @Volatile var activeEnumValues: List<Int>? = null
+        @Volatile var failActiveDesc: Boolean = false
+        @Volatile var failDataList: Boolean = false
+        @Volatile var failCapabilityList: Boolean = false
+        @Volatile var failData: Boolean = false
+        @Volatile var failCapability: Boolean = false
+        @Volatile var hideFromDataList: Set<Int> = emptySet()
+        @Volatile var blockAtOpcode: Int? = null
+        @Volatile var blockGate: CompletableDeferred<Unit>? = null
 
         private val lock = Any()
         private val values = LinkedHashMap<Int, Long>()
@@ -114,7 +124,12 @@ class CameraParamsPictureControlTest {
                 0x0003, 0x0004 -> 2
                 else -> 4
             }
-            val buffer = ByteBuffer.allocate(2 + 2 + 1 + dts * 2 + 1 + 2)
+            val enumValues: List<Long> = if (spec.code == PictureControlSpecs.ACTIVE_ITEM.code) {
+                activeEnumValues?.map { it.toLong() } ?: emptyList()
+            } else {
+                emptyList()
+            }
+            val buffer = ByteBuffer.allocate(2 + 2 + 1 + dts * 2 + 1 + 2 + dts * enumValues.size)
                 .order(ByteOrder.LITTLE_ENDIAN)
             buffer.putShort(spec.code.toShort())
             buffer.putShort(type.toShort())
@@ -129,7 +144,8 @@ class CameraParamsPictureControlTest {
             putValue(current)
             putValue(current)
             buffer.put(2) // FormFlag = Enumeration
-            buffer.putShort(0)
+            buffer.putShort(enumValues.size.toShort())
+            enumValues.forEach { putValue(it) }
             return buffer.array()
         }
 
@@ -176,7 +192,7 @@ class CameraParamsPictureControlTest {
         }
 
         private fun buildDataList(): ByteArray = synchronized(lock) {
-            val elements = defaultDataByItem.keys.map { item ->
+            val elements = defaultDataByItem.keys.filter { it !in hideFromDataList }.map { item ->
                 dataListElement(
                     item,
                     defaultDataByItem.getValue(item),
@@ -195,12 +211,13 @@ class CameraParamsPictureControlTest {
 
         override suspend fun sendCommand(opcode: Int, params: List<Int>): CommandResponse {
             commands += opcode to params
+            if (opcode == blockAtOpcode) blockGate?.await()
             return when (opcode) {
                 NkOps.GetDevicePropDesc -> {
                     val code = params.firstOrNull()
                         ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
                     if (code == PictureControlSpecs.ACTIVE_ITEM.code) {
-                        if (!pcSupported) {
+                        if (!pcSupported || failActiveDesc) {
                             return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
                         }
                         return CommandResponse(
@@ -254,11 +271,15 @@ class CameraParamsPictureControlTest {
                     )
                 }
                 PictureControlController.OP_GET_DATA_LIST -> {
-                    if (!pcSupported) return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    if (!pcSupported || failDataList) {
+                        return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    }
                     CommandResponse(NkOps.OK, 0, 0, buildDataList())
                 }
                 PictureControlController.OP_GET_DATA -> {
-                    if (!pcSupported) return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    if (!pcSupported || failData) {
+                        return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    }
                     val item = params.getOrNull(0)
                         ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
                     val wantDefault = (params.getOrNull(1) ?: 0) != 0
@@ -268,7 +289,9 @@ class CameraParamsPictureControlTest {
                     CommandResponse(NkOps.OK, 0, 0, PictureControlCodec.encodeData(data))
                 }
                 PictureControlController.OP_GET_CAPABILITY -> {
-                    if (!pcSupported) return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    if (!pcSupported || failCapability) {
+                        return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    }
                     val item = params.getOrNull(0)
                         ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
                     val cap = synchronized(lock) { capabilityByItem[item] }
@@ -276,7 +299,9 @@ class CameraParamsPictureControlTest {
                     CommandResponse(NkOps.OK, 0, 0, encodeCapability(cap))
                 }
                 PictureControlController.OP_GET_CAPABILITY_LIST -> {
-                    if (!pcSupported) return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    if (!pcSupported || failCapabilityList) {
+                        return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    }
                     CommandResponse(NkOps.OK, 0, 0, buildCapabilityList())
                 }
                 else -> CommandResponse(NkOps.OK, 0, 0)
@@ -363,9 +388,10 @@ class CameraParamsPictureControlTest {
         contrast: Int = 0,
         brightness: Int = 2,
         saturation: Int = 6,
+        registrationName: String = "STD",
     ) = PictureControlData(
         base = base,
-        registrationName = "STD",
+        registrationName = registrationName,
         applyLevel = 0,
         quickSharpFlag = 1,
         quickSharp = -128,
@@ -599,4 +625,252 @@ class CameraParamsPictureControlTest {
         assertFalse(vm.state.value.busy)
         assertNull(vm.state.value.error)
     }
+
+    @Test
+    fun pollingUpdatesItemsAndNamesFromLiveDescValuesAndCurrentRegistrationName() =
+        runTest(dispatcher.scheduler) {
+            val fake = seededFake(activeItem = 1)
+            val vm = CameraParamsViewModel { fake }
+            vm.refreshNow()
+            assertEquals(listOf(1, 2, 201), vm.state.value.pictureControl.items)
+
+            fake.activeEnumValues = listOf(1, 3, 201)
+            fake.seedItem(3, sampleData(base = 3))
+            fake.seedItem(
+                1,
+                sampleData(base = 1),
+                sampleData(base = 1, registrationName = "Renamed"),
+            )
+            vm.refreshNow()
+            val pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 3, 201), pc.items)
+            assertFalse(pc.items.contains(2))
+            assertEquals("Renamed", pc.names[1])
+        }
+
+    @Test
+    fun refreshPictureControlCatalogForcesCameraQueryUsesDescValuesAndNames() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 3, 201, 209)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(
+                    201,
+                    sampleData(base = 201, registrationName = "MyLook"),
+                    sampleData(base = 201, registrationName = "MyLook"),
+                )
+                seedItem(209, sampleData(base = 209, registrationName = "MyCustom"))
+            }
+            val vm = CameraParamsViewModel { fake }
+            vm.refreshNow()
+            assertEquals(1, fake.countOpcode(PictureControlController.OP_GET_DATA_LIST))
+            assertEquals(1, fake.countOpcode(PictureControlController.OP_GET_CAPABILITY_LIST))
+
+            vm.refreshPictureControlCatalog()
+            assertTrue(vm.state.value.pictureControl.querying)
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertFalse(pc.querying)
+            assertTrue(pc.loaded)
+            assertFalse(pc.unsupported)
+            // 即使目录已缓存，也必须实时重新请求 0x9443/0x9444。
+            assertEquals(2, fake.countOpcode(PictureControlController.OP_GET_DATA_LIST))
+            assertEquals(2, fake.countOpcode(PictureControlController.OP_GET_CAPABILITY_LIST))
+            assertEquals(listOf(1, 3, 201, 209), pc.items)
+            assertFalse(pc.items.contains(2))
+            assertFalse(pc.items.contains(101))
+            assertEquals("MyLook", pc.names[201])
+            assertEquals("MyCustom", pc.names[209])
+            assertEquals("MyLook", PictureControlFormat.itemName(201, customName = pc.names[201]))
+        }
+
+    @Test
+    fun refreshPictureControlCatalogQueryingStaysTrueWhileBlockedAndResetsAfterFailure() =
+        runTest(dispatcher.scheduler) {
+            val fake = seededFake(activeItem = 1)
+            val vm = CameraParamsViewModel { fake }
+            vm.refreshNow()
+            val before = vm.state.value.pictureControl
+
+            val gate = CompletableDeferred<Unit>()
+            fake.blockAtOpcode = PictureControlController.OP_GET_DATA_LIST
+            fake.blockGate = gate
+            vm.refreshPictureControlCatalog()
+            assertTrue(vm.state.value.pictureControl.querying)
+            runCurrent()
+            assertTrue(vm.state.value.pictureControl.querying)
+            gate.complete(Unit)
+            fake.blockAtOpcode = null
+            advanceUntilIdle()
+            assertFalse(vm.state.value.pictureControl.querying)
+
+            // 查询失败：保留上次数据，不误报 unsupported，querying 复位。
+            fake.pcSupported = false
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+            val after = vm.state.value.pictureControl
+            assertFalse(after.querying)
+            assertFalse(after.unsupported)
+            assertTrue(after.loaded)
+            assertEquals(before.item, after.item)
+            assertEquals(before.data, after.data)
+            assertEquals(before.items, after.items)
+            assertEquals(before.names, after.names)
+        }
+
+    @Test
+    fun refreshPictureControlCatalogItemsFallbackToDataListWhenDescValuesEmpty() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = emptyList()
+                seedItem(1, sampleData(base = 1))
+                seedItem(4, sampleData(base = 4))
+                seedItem(201, sampleData(base = 201))
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertFalse(pc.querying)
+            assertEquals(listOf(1, 4, 201), pc.items)
+            assertEquals(1, pc.item)
+        }
+
+    @Test
+    fun refreshPictureControlCatalogUsesOnlyCurrentItemWhenDescAndDataListFail() =
+        runTest(dispatcher.scheduler) {
+            val fake = seededFake(activeItem = 1)
+            fake.failActiveDesc = true
+            fake.failDataList = true
+            fake.activeEnumValues = null
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertFalse(pc.querying)
+            assertEquals(1, pc.item)
+            assertEquals(listOf(1), pc.items)
+            assertFalse(pc.unsupported)
+        }
+
+    @Test
+    fun refreshPictureControlCatalogAppendsCurrentItemWhenNotInList() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 201
+                activeEnumValues = listOf(1, 3)
+                seedItem(1, sampleData(base = 1))
+                seedItem(3, sampleData(base = 3))
+                seedItem(
+                    201,
+                    sampleData(base = 201, registrationName = "MyLook"),
+                    sampleData(base = 201, registrationName = "MyLook"),
+                )
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(201, pc.item)
+            assertTrue(pc.items.containsAll(listOf(1, 3, 201)))
+            assertEquals("MyLook", pc.names[201])
+        }
+
+    @Test
+    fun refreshPictureControlCatalogFetchesRegistrationNameForDescItemsMissingFromDataList() =
+        runTest(dispatcher.scheduler) {
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                activeEnumValues = listOf(1, 201)
+                hideFromDataList = setOf(201)
+                seedItem(1, sampleData(base = 1))
+                seedItem(
+                    201,
+                    sampleData(base = 201, registrationName = "MyLook"),
+                    sampleData(base = 201, registrationName = "MyLook"),
+                )
+            }
+            val vm = CameraParamsViewModel { fake }
+
+            vm.refreshPictureControlCatalog()
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(listOf(1, 201), pc.items)
+            assertEquals("MyLook", pc.names[201])
+        }
+
+    @Test
+    fun selectPictureControlForcesRequeryOfNewItemDataDefaultAndCapability() =
+        runTest(dispatcher.scheduler) {
+            val oldCap2 = FakePcSession.capability(0x81)
+            val newCap2 = PictureControlCapability(
+                flags = PictureControlField.entries
+                    .filter { it != PictureControlField.QUICK_SHARP_FLAG }
+                    .associateWith { 0 }
+                    .toMutableMap()
+                    .apply {
+                        put(PictureControlField.APPLY_LEVEL, 0x80)
+                        put(PictureControlField.SHARPENING, 0x01)
+                    },
+                defaultQuickSharpLevel = 2,
+            )
+            val fake = FakePcSession().apply {
+                seed()
+                activeItem = 1
+                seedItem(1, sampleData(base = 1), sampleData(base = 1, contrast = 2))
+                seedItem(
+                    2,
+                    sampleData(base = 2, contrast = 0),
+                    sampleData(base = 2, contrast = 4),
+                    oldCap2,
+                )
+            }
+            val vm = CameraParamsViewModel { fake }
+            vm.refreshNow()
+            assertEquals(oldCap2, vm.state.value.pictureControl.capability)
+
+            // 初始目录缓存后相机端数据/能力发生变化，切换时不得继续显示旧缓存。
+            val newDefault2 = sampleData(base = 2, contrast = 8, brightness = 4)
+            val newCurrent2 = sampleData(base = 2, contrast = 12, brightness = 6)
+            fake.seedItem(2, newDefault2, newCurrent2, newCap2)
+
+            vm.selectPictureControl(2)
+            advanceUntilIdle()
+
+            val pc = vm.state.value.pictureControl
+            assertEquals(2, pc.item)
+            assertEquals(newCurrent2, pc.data)
+            assertEquals(newDefault2, pc.defaultData)
+            assertEquals(newCap2, pc.capability)
+            assertTrue(
+                fake.commands.count {
+                    it.first == PictureControlController.OP_GET_CAPABILITY && it.second.firstOrNull() == 2
+                } >= 1,
+            )
+            assertTrue(
+                fake.commands.count {
+                    it.first == PictureControlController.OP_GET_DATA &&
+                        it.second.getOrNull(0) == 2 &&
+                        it.second.getOrNull(1) == 1
+                } >= 1,
+            )
+            assertFalse(pc.querying)
+            assertFalse(vm.state.value.busy)
+            assertNull(vm.state.value.error)
+        }
 }

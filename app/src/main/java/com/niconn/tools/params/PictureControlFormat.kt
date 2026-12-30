@@ -2,8 +2,17 @@ package com.niconn.tools.params
 
 /** 优化校准项名称、字段标签与取值的中英文显示文本。 */
 object PictureControlFormat {
-    /** ActivePicCtrlItem / BasePictureControl → 显示名称（规范 9.9.1）。 */
-    fun itemName(item: Int, english: Boolean = false): String = when (item) {
+    /**
+     * ActivePicCtrlItem / BasePictureControl → 显示名称（规范 9.9.1）。
+     * 相机返回的注册名非空时优先使用（如自定义优化校准的实际名称）。
+     */
+    fun itemName(item: Int, english: Boolean = false, customName: String? = null): String {
+        val registered = customName?.trim()
+        if (!registered.isNullOrEmpty()) return registered
+        return builtinItemName(item, english)
+    }
+
+    private fun builtinItemName(item: Int, english: Boolean): String = when (item) {
         1 -> pick(english, "标准", "Standard")
         2 -> pick(english, "自然", "Neutral")
         3 -> pick(english, "鲜艳", "Vivid")

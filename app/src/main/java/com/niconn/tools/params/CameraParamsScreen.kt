@@ -195,6 +195,7 @@ fun CameraParamsScreen(
                         onOpen = {
                             sheetKey = null
                             pcSheetOpen = true
+                            viewModel.refreshPictureControlCatalog()
                         },
                     )
                 }
@@ -303,6 +304,7 @@ fun CameraParamsScreen(
                 onSelectStyle = viewModel::selectPictureControl,
                 onUpdateField = viewModel::updatePictureControlField,
                 onReset = viewModel::resetPictureControl,
+                onQueryCatalog = viewModel::refreshPictureControlCatalog,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -627,10 +629,15 @@ private fun PictureControlSection(
     val pc = state.pictureControl
     val lock = PictureControlRules.lockReason(state)
     val ready = pc.loaded && pc.data != null && pc.item != null
-    val name = if (ready) pc.item?.let { PictureControlFormat.itemName(it, english) } else null
+    val name = if (ready) {
+        pc.item?.let { PictureControlFormat.itemName(it, english, pc.names[it]) }
+    } else {
+        null
+    }
     val trailing = when {
         lock != null -> pcLockReason(lock)
         name != null -> name
+        pc.querying -> stringResource(R.string.params_pc_querying)
         else -> stringResource(R.string.params_pc_loading)
     }
     Column(Modifier.fillMaxWidth()) {
@@ -684,7 +691,7 @@ private fun PictureControlTile(
     val loading = !locked && !ready
     val canOpen = !locked && ready
     val name = if (ready) {
-        pc.item?.let { PictureControlFormat.itemName(it, english) } ?: "--"
+        pc.item?.let { PictureControlFormat.itemName(it, english, pc.names[it]) } ?: "--"
     } else {
         "--"
     }
@@ -695,7 +702,11 @@ private fun PictureControlTile(
     }
     val helper = when {
         locked -> pcLockReason(lock)
-        loading -> stringResource(R.string.params_pc_loading)
+        loading -> if (pc.querying) {
+            stringResource(R.string.params_pc_querying)
+        } else {
+            stringResource(R.string.params_pc_loading)
+        }
         else -> {
             val hasApplyLevel = PictureControlRules.fieldSpecs(state)
                 .any { it.field == PictureControlField.APPLY_LEVEL }
