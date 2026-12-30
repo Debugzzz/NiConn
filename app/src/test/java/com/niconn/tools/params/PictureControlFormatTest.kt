@@ -77,18 +77,135 @@ class PictureControlFormatTest {
     }
 
     @Test
-    fun customRegistrationNameTakesPriorityAndBlankFallsBack() {
-        assertEquals("MyLook", PictureControlFormat.itemName(201, english = false, customName = "MyLook"))
+    fun builtinAndCreativeAlwaysUseLocalizedNameIgnoringCustomName() {
+        val builtIn = listOf(
+            1 to ("标准" to "Standard"),
+            2 to ("自然" to "Neutral"),
+            3 to ("鲜艳" to "Vivid"),
+            4 to ("单色" to "Monochrome"),
+            5 to ("人像" to "Portrait"),
+            6 to ("风景" to "Landscape"),
+            7 to ("平面" to "Flat"),
+            8 to ("自动" to "Auto"),
+            9 to ("平面单色" to "Flat Monochrome"),
+            10 to ("深色调单色" to "Deep Tone Monochrome"),
+            11 to ("丰盈人像" to "Rich Tone Portrait"),
+            101 to ("梦幻" to "Dream"),
+            102 to ("清晨" to "Morning"),
+            103 to ("流行" to "Pop"),
+            104 to ("星期日" to "Sunday"),
+            105 to ("忧郁" to "Somber"),
+            106 to ("戏剧" to "Drama"),
+            107 to ("寂静" to "Silence"),
+            108 to ("漂白" to "Bleach"),
+            109 to ("怀旧" to "Melancholic"),
+            110 to ("纯净" to "Pure"),
+            111 to ("牛仔" to "Denim"),
+            112 to ("玩具" to "Toy"),
+            113 to ("棕褐" to "Sepia"),
+            114 to ("蓝调" to "Blue"),
+            115 to ("红调" to "Red"),
+            116 to ("粉调" to "Pink"),
+            117 to ("炭笔" to "Charcoal"),
+            118 to ("石墨" to "Graphite"),
+            119 to ("黑白" to "Binary"),
+            120 to ("碳素" to "Carbon"),
+        )
+        for ((item, labels) in builtIn) {
+            // 相机返回英文注册名时，中文模式仍必须显示中文，英文模式显示英文。
+            assertEquals(
+                "item $item zh with English customName",
+                labels.first,
+                PictureControlFormat.itemName(item, english = false, customName = labels.second),
+            )
+            assertEquals(
+                "item $item zh with padded English customName",
+                labels.first,
+                PictureControlFormat.itemName(item, english = false, customName = "  ${labels.second}  "),
+            )
+            assertEquals(
+                "item $item en with Chinese customName",
+                labels.second,
+                PictureControlFormat.itemName(item, english = true, customName = labels.first),
+            )
+            assertEquals(
+                "item $item zh with Chinese customName",
+                labels.first,
+                PictureControlFormat.itemName(item, english = false, customName = labels.first),
+            )
+            assertEquals(
+                "item $item en with English customName",
+                labels.second,
+                PictureControlFormat.itemName(item, english = true, customName = labels.second),
+            )
+        }
+    }
+
+    @Test
+    fun customItemNameUsesLanguageMatchingRegistrationName() {
         assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = "MyLook"))
-        assertEquals("MyLook", PictureControlFormat.itemName(1, english = true, customName = "  MyLook  "))
-        assertEquals("自定义 1", PictureControlFormat.itemName(201, customName = "   "))
+        assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = "  MyLook  "))
+        assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = "MyLook"))
+        assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = "  MyLook  "))
+
+        assertEquals("人像柔和", PictureControlFormat.itemName(201, english = false, customName = "人像柔和"))
+        assertEquals("人像柔和", PictureControlFormat.itemName(201, english = false, customName = "  人像柔和  "))
+        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "人像柔和"))
+        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "  人像柔和  "))
+
+        // 中英混排：中文模式可用，英文模式回退。
+        assertEquals("MyLook 人像", PictureControlFormat.itemName(201, english = false, customName = "MyLook 人像"))
+        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "MyLook 人像"))
+
+        // 空白/缺失时回退本地化，全部自定义项均覆盖。
+        assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = "   "))
+        assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = "   "))
         assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = ""))
         assertEquals("Custom 1", PictureControlFormat.itemName(201, english = true, customName = null))
-        // 未提供/空白注册名时内置、创意、自定义、未知名称均不受影响。
-        assertEquals("标准", PictureControlFormat.itemName(1, customName = " "))
-        assertEquals("Vivid", PictureControlFormat.itemName(3, english = true, customName = null))
-        assertEquals("Pop", PictureControlFormat.itemName(103, english = true, customName = ""))
-        assertEquals("Picture Control 999", PictureControlFormat.itemName(999, english = true, customName = "  "))
+        assertEquals("自定义 1", PictureControlFormat.itemName(201, english = false, customName = null))
+        for (item in 201..209) {
+            val n = item - 200
+            assertEquals("自定义 $n", PictureControlFormat.itemName(item, english = false, customName = "English Name"))
+            assertEquals("Custom $n", PictureControlFormat.itemName(item, english = true, customName = "中文名称"))
+            assertEquals("自定义 $n", PictureControlFormat.itemName(item, english = false, customName = "   "))
+            assertEquals("Custom $n", PictureControlFormat.itemName(item, english = true, customName = "   "))
+        }
+    }
+
+    @Test
+    fun unknownItemIgnoresCustomNameAndFallsBackLocalized() {
+        for (item in listOf(0, 12, 100, 121, 200, 210, 999)) {
+            assertEquals(
+                "item $item zh with English name",
+                "优化校准 $item",
+                PictureControlFormat.itemName(item, english = false, customName = "MyLook"),
+            )
+            assertEquals(
+                "item $item zh with Chinese name",
+                "优化校准 $item",
+                PictureControlFormat.itemName(item, english = false, customName = "中文名称"),
+            )
+            assertEquals(
+                "item $item en with English name",
+                "Picture Control $item",
+                PictureControlFormat.itemName(item, english = true, customName = "MyLook"),
+            )
+            assertEquals(
+                "item $item en with Chinese name",
+                "Picture Control $item",
+                PictureControlFormat.itemName(item, english = true, customName = "中文名称"),
+            )
+            assertEquals(
+                "item $item zh blank",
+                "优化校准 $item",
+                PictureControlFormat.itemName(item, english = false, customName = "  "),
+            )
+            assertEquals(
+                "item $item en null",
+                "Picture Control $item",
+                PictureControlFormat.itemName(item, english = true, customName = null),
+            )
+        }
     }
 
     @Test

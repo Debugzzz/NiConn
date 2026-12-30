@@ -815,7 +815,7 @@ private fun BracketTypeSection(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(28.dp)
+                .heightIn(min = 28.dp)
                 .padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -823,7 +823,10 @@ private fun BracketTypeSection(
                 text = stringResource(R.string.bracket_section_type),
                 color = Graphite.text,
                 fontSize = 13.5.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
@@ -831,6 +834,7 @@ private fun BracketTypeSection(
                 text = meta,
                 color = Graphite.accentText,
                 fontSize = 10.sp,
+                lineHeight = 13.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.1.sp,
                 fontFamily = FontFamily.Monospace,
@@ -1445,7 +1449,7 @@ private fun BracketParamsSection(
         Row(
             Modifier
                 .fillMaxWidth()
-                .height(28.dp)
+                .heightIn(min = 28.dp)
                 .padding(horizontal = 2.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
@@ -1453,7 +1457,10 @@ private fun BracketParamsSection(
                 text = stringResource(R.string.bracket_params_title),
                 color = Graphite.text,
                 fontSize = 13.5.sp,
+                lineHeight = 18.sp,
                 fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f),
             )
             Spacer(Modifier.width(8.dp))
@@ -1461,6 +1468,7 @@ private fun BracketParamsSection(
                 text = meta,
                 color = Graphite.muted,
                 fontSize = 10.sp,
+                lineHeight = 13.sp,
                 fontWeight = FontWeight.Medium,
                 letterSpacing = 0.1.sp,
                 fontFamily = FontFamily.Monospace,

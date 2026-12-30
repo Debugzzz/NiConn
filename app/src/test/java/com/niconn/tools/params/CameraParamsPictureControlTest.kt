@@ -685,7 +685,9 @@ class CameraParamsPictureControlTest {
             assertFalse(pc.items.contains(101))
             assertEquals("MyLook", pc.names[201])
             assertEquals("MyCustom", pc.names[209])
-            assertEquals("MyLook", PictureControlFormat.itemName(201, customName = pc.names[201]))
+            // 默认中文模式下英文注册名语言不匹配，回退本地化名称；英文模式才使用注册名。
+            assertEquals("自定义 1", PictureControlFormat.itemName(201, customName = pc.names[201]))
+            assertEquals("MyLook", PictureControlFormat.itemName(201, english = true, customName = pc.names[201]))
         }
 
     @Test
