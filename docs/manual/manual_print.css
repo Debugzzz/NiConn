@@ -140,8 +140,8 @@ figcaption {
   justify-content: space-between;
   align-items: baseline;
   border-bottom: 1.6pt solid #e0a030;
-  padding-bottom: 2.6mm;
-  margin-bottom: 3.4mm;
+  padding-bottom: 2.2mm;
+  margin-bottom: 2.8mm;
 }
 .toc-top h1 {
   break-before: auto;
@@ -158,10 +158,10 @@ figcaption {
   color: #a8690b;
 }
 .toc-lead {
-  font-size: 8.8pt;
+  font-size: 8.5pt;
   color: #555a61;
-  line-height: 1.6;
-  margin: 0 0 2.6mm;
+  line-height: 1.55;
+  margin: 0 0 2mm;
 }
 .toc-cols {
   column-count: 2;
@@ -169,7 +169,7 @@ figcaption {
 }
 .toc-group {
   break-inside: avoid;
-  margin-bottom: 1.7mm;
+  margin-bottom: 1.15mm;
 }
 .toc-row {
   display: flex;
@@ -193,34 +193,34 @@ figcaption {
   text-align: right;
 }
 .toc-row.l1 {
-  font-size: 9.4pt;
+  font-size: 9.1pt;
   font-weight: 750;
-  padding-bottom: .5mm;
-  margin-bottom: .35mm;
+  padding-bottom: .35mm;
+  margin-bottom: .25mm;
   border-bottom: .5pt solid #e7e2d7;
 }
 .toc-row.l1 .tt { color: #1a1b1d; }
 .toc-row.l2 {
-  font-size: 8pt;
+  font-size: 7.7pt;
   color: #3b3e43;
-  padding-left: 2.2mm;
-  line-height: 1.5;
+  padding-left: 2mm;
+  line-height: 1.38;
 }
 .toc-note {
-  margin-top: 3.6mm;
-  padding: 2.4mm 3.2mm;
+  margin-top: 2.8mm;
+  padding: 2.1mm 3mm;
   background: #f8f4ea;
   border: .5pt solid #eadfc6;
   border-radius: 2.4mm;
-  font-size: 7.8pt;
-  line-height: 1.58;
+  font-size: 7.6pt;
+  line-height: 1.52;
   color: #5f543f;
   break-inside: avoid;
 }
 .toc-note b { color: #7a4e08; }
 .toc-meta {
-  margin-top: 1.8mm;
-  padding-top: 1.8mm;
+  margin-top: 1.5mm;
+  padding-top: 1.5mm;
   border-top: .5pt solid #e7e2d7;
   font-family: "SF Mono", "Menlo", monospace;
   font-size: 7.2pt;

@@ -5,7 +5,7 @@ Pipeline:
   1. USER_MANUAL.md -> HTML (python-markdown)
   2. headless Chrome (CDP Page.printToPDF) renders body + cover
   3. two-pass TOC page numbers via pdftotext
-  4. pdfunite merges cover + body -> docs/NiConn_User_Manual_v1.0.0.pdf
+  4. pdfunite merges cover + body -> docs/NiConn_User_Manual_v2.0.1.pdf
 """
 from __future__ import annotations
 
@@ -29,12 +29,12 @@ HERE = Path(__file__).resolve().parent
 DOCS = HERE.parent
 MD_PATH = DOCS / "USER_MANUAL.md"
 BUILD = HERE / "build"
-OUT_PDF = DOCS / "NiConn_User_Manual_v1.0.0.pdf"
+OUT_PDF = DOCS / "NiConn_User_Manual_v2.0.1.pdf"
 CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
 
 HEADER_TEMPLATE = """
 <div style="width:100%; font-family:'PingFang SC','Hiragino Sans GB',sans-serif; font-size:7.5px; color:#8a8e95; padding:0 0.62in; display:flex; justify-content:space-between; align-items:center;">
-  <span style="letter-spacing:.08em;">NiConn 使用手册 · v1.0.0</span>
+  <span style="letter-spacing:.08em;">NiConn 使用手册 · v2.0.1</span>
   <span>尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印</span>
 </div>"""
 
@@ -211,14 +211,14 @@ def build_toc_html(headings: list[tuple[int, str, str]], pages: dict[str, int | 
     <h1>目录</h1>
     <span class="sub">CONTENTS</span>
   </div>
-  <p class="toc-lead">NiConn v1.0.0 完整操作指南：11 章正文 + 4 个附录，覆盖 5 个功能 Tab、4 个离线计算工具与 20 余项排错指引。</p>
+  <p class="toc-lead">NiConn v2.0.1 完整操作指南：11 章正文 + 4 个附录，覆盖 5 个功能 Tab、9 个工具与 15 张模拟流程图。</p>
   <div class="toc-cols">{groups_html}</div>
   <div class="toc-note">
     <b>阅读提示</b>　本手册插图均为浅色主题的<b>模拟示意图</b>，图中数值为演示数据；实际界面与可用项会因相机型号、固件版本、拍摄模式、语言与主题设置不同而略有差异。带「提示 / 注意」的引用块给出了建议、限制与风险说明；手势操作可快速查阅附录 A。
   </div>
   <div class="toc-meta">
-    <span>NiConn v1.0.0（versionCode 13） · Android 8.0+</span>
-    <span>尼康 Z50II（固件 V1.04 实测） · 更新 2026-12-29</span>
+    <span>NiConn v2.0.1（versionCode 22） · Android 8.0+</span>
+    <span>尼康 Z50II（固件 V1.04 实测） · 更新 2026-12-30</span>
   </div>
 </section>"""
 
@@ -348,32 +348,32 @@ h1 .hl {{ color: #a8690b; }}
 <div class="cover">
   <div class="topbar">
     <div class="brand"><img src="{icon_img}" alt=""><span><b>Ni</b>Conn&nbsp;&nbsp;·&nbsp;&nbsp;用户使用手册&nbsp;&nbsp;·&nbsp;&nbsp;USER MANUAL</span></div>
-    <div class="vpill">VERSION 1.0.0&nbsp;&nbsp;·&nbsp;&nbsp;2026-12</div>
+    <div class="vpill">VERSION 2.0.1&nbsp;&nbsp;·&nbsp;&nbsp;2026-12</div>
   </div>
   <div class="hero"><img src="{cover_img}" alt=""></div>
   <div class="hero-line"></div>
   <div class="content">
     <div class="eyebrow">NIKON Z50II · WIRELESS CONTROL APP</div>
     <h1>连接 · 取景 · 工具 · 相册 · <span class="hl">水印</span></h1>
-    <div class="lead">一本写给尼康 Z50II 用户与摄影爱好者的完整使用指南：从手机热点与相机 STA 配对开始，到实时取景与点按对焦、双模式间隔拍摄、四个离线计算工具、相册筛选下载，以及经典 / 艺术两种照片水印版式。</div>
+    <div class="lead">一本写给尼康 Z50II 用户与摄影爱好者的完整使用指南：从手机热点与相机 STA 配对开始，到实时取景与点按对焦、参数设置与自动包围、双模式间隔拍摄与 B 门计时、四个离线计算工具、相册筛选下载，以及经典 / 艺术两种照片水印版式。</div>
     <div class="pills">
-      <span class="pill2 hot">v1.0.0</span>
+      <span class="pill2 hot">v2.0.1</span>
       <span class="pill2">Android 8.0+</span>
       <span class="pill2">浅色主题模拟界面图</span>
-      <span class="pill2">12 张流程插图</span>
+      <span class="pill2">15 张流程插图</span>
       <span class="pill2">常见问题与手势速查</span>
     </div>
     <div class="features">
-      <div class="feat"><span class="num">01</span><div><div class="ft">连接与相机信息</div><div class="fd">三步连接引导、自动配对码确认、快速重连；型号、固件、镜头、快门次数、电量与 SD 卡信息</div></div></div>
-      <div class="feat"><span class="num">02</span><div><div class="ft">实时取景</div><div class="fd">点按对焦与相机回传 AF 框、五参数内联滚轮、0.8s 实时同步、电子快门、横屏取景</div></div></div>
-      <div class="feat"><span class="num">03</span><div><div class="ft">间隔拍摄</div><div class="fd">App 控制与相机内置双模式：拍摄策划、倒计时圆环、实时进度、暂停 / 重试与断连保护</div></div></div>
-      <div class="feat"><span class="num">04</span><div><div class="ft">实用工具</div><div class="fd">ND 长曝光、景深 / 超焦距、等效焦距 / 视角、存储 / 续航估算，四个工具均可离线使用</div></div></div>
-      <div class="feat"><span class="num">05</span><div><div class="ft">相册</div><div class="fd">JPG / NEF 筛选、1080p 快速预览与 EXIF 信息、滑动多选、批量下载与删除</div></div></div>
-      <div class="feat"><span class="num">06</span><div><div class="ft">照片水印</div><div class="fd">经典四角水印条与艺术模糊背景双版式，本地渲染，支持 NEF 内嵌预览与逐项显示开关</div></div></div>
+      <div class="feat"><span class="num">01</span><div><div class="ft">连接与相机信息</div><div class="fd">热点 / STA 三步配对、快速重连；型号、固件、镜头、快门次数、电量、SD 卡与后台保活</div></div></div>
+      <div class="feat"><span class="num">02</span><div><div class="ft">实时取景与对焦</div><div class="fd">点按对焦、对焦模式胶囊、五参数内联滚轮、0.8s 实时同步、电子快门与横屏网格线</div></div></div>
+      <div class="feat"><span class="num">03</span><div><div class="ft">参数设置与自动包围</div><div class="fd">只读模式 + 8 项参数集中调整；相机原生曝光 / 白平衡 / ADL 包围，支持 U1–U3 与快照恢复</div></div></div>
+      <div class="feat"><span class="num">04</span><div><div class="ft">间隔拍摄与 B 门</div><div class="fd">间隔拍摄双模式；B 门 / 长曝光计时、远程 B 门与曝光记录；相机水平仪</div></div></div>
+      <div class="feat"><span class="num">05</span><div><div class="ft">实用计算工具</div><div class="fd">ND 长曝光、景深 / 超焦距、等效焦距 / 视角、存储 / 续航估算，四个工具均可离线使用</div></div></div>
+      <div class="feat"><span class="num">06</span><div><div class="ft">相册与照片水印</div><div class="fd">JPG / NEF 筛选、大图与 EXIF、滑动多选、批量下载删除；经典 / 艺术水印本地渲染</div></div></div>
     </div>
     <div class="meta-grid">
-      <div class="meta-cell"><div class="k">VERSION</div><div class="v">v1.0.0 <small>versionCode 13</small></div></div>
-      <div class="meta-cell"><div class="k">UPDATED</div><div class="v">2026-12-29</div></div>
+      <div class="meta-cell"><div class="k">VERSION</div><div class="v">v2.0.1 <small>versionCode 22</small></div></div>
+      <div class="meta-cell"><div class="k">UPDATED</div><div class="v">2026-12-30</div></div>
       <div class="meta-cell"><div class="k">TESTED WITH</div><div class="v">Nikon Z50II <small>固件 V1.04 · 小米 15</small></div></div>
     </div>
     <div class="legal"><b>声明</b>　本手册对应独立第三方兼容工具 NiConn（与 Nikon Corporation 无隶属、合作或授权关系）。手册中的界面图片均为浅色主题模拟示意图，图中数值为演示数据，请以真机实际显示为准。项目采用 PolyForm Noncommercial License 1.0.0（非商用）并附加相关排除条款，详见项目 LICENSE。</div>

@@ -200,10 +200,10 @@ svg { flex-shrink: 0; display: block; }
 .drawer-head { display: flex; align-items: flex-start; justify-content: space-between; padding: 2px 2px 0 2px; }
 .drawer-head .wordmark { font-size: 28px; }
 .drawer-sub { font-size: 11px; color: #70747b; margin-top: 4px; letter-spacing: .08em; }
-.dsec { font-size: 11px; font-weight: 700; color: #5f636a; letter-spacing: .08em; margin: 12px 4px 6px; }
+.dsec { font-size: 11px; font-weight: 700; color: #5f636a; letter-spacing: .08em; margin: 9px 4px 5px; }
 .dcard { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 16px; padding: 7px 9px; box-shadow: 0 8px 18px -16px rgba(27,28,30,.3); }
 .dcard.flush { padding: 2px 0; }
-.drow { display: flex; align-items: center; gap: 8px; padding: 7px 8px; }
+.drow { display: flex; align-items: center; gap: 8px; padding: 6px 8px; }
 .drow .txt { flex: 1; min-width: 0; }
 .drow .t { font-size: 11.5px; font-weight: 600; color: #1a1b1d; }
 .drow .s { font-size: 9px; color: #70747b; line-height: 1.35; margin-top: 1px; }
@@ -248,15 +248,13 @@ svg { flex-shrink: 0; display: block; }
 .ptile.active { background: #e0a030; box-shadow: 0 8px 16px -8px rgba(200,134,20,.55); }
 .ptile.active .pl { color: rgba(26,19,5,.62); }
 .ptile.active .pv { color: #1a1305; }
-.shutter-row { height: 62px; display: flex; align-items: center; justify-content: space-between; padding: 0 2px; position: relative; }
-.shutter-btn { width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid #1a1b1d; padding: 8px; margin: 0 auto; }
+.shutter-row { height: 62px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; padding: 0 2px; position: relative; gap: 4px; }
+.shutter-btn { width: 60px; height: 60px; border-radius: 50%; border: 2.5px solid #1a1b1d; padding: 8px; margin: 0; }
 .shutter-btn i { display: block; width: 100%; height: 100%; border-radius: 50%; background: #e0a030; box-shadow: inset 0 -2px 4px rgba(0,0,0,.15); }
-.eshut { width: 104px; display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
-.eshut .lbl { font-size: 8px; line-height: 1.25; color: #5f636a; text-align: right; }
-.eshut .switch { width: 30px; height: 18px; }
-.eshut .switch i { width: 12px; height: 12px; }
-.eshut .switch.on i { right: 3px; left: auto; }
-.spacer100 { width: 104px; }
+.capbtn { height: 30px; border-radius: 99px; background: #eae8e2; border: 1px solid rgba(0,0,0,.14); color: #3b3e43; display: inline-flex; align-items: center; gap: 3px; padding: 0 8px; font-size: 9px; font-weight: 650; white-space: nowrap; overflow: hidden; max-width: 100%; }
+.capbtn:first-child { justify-self: start; }
+.capbtn:last-child { justify-self: end; }
+.capbtn.on { background: #e0a030; border-color: #e0a030; color: #1a1305; box-shadow: 0 6px 12px -7px rgba(200,134,20,.6); }
 /* landscape controls block */
 .land-left { width: 660px; height: 430px; position: relative; overflow: hidden; flex-shrink: 0; }
 .land-left .vf-photo { object-position: 52% 55%; }
@@ -564,7 +562,259 @@ svg { flex-shrink: 0; display: block; }
 .wm-iconbtn { width: 46px; height: 46px; border-radius: 15px; background: #eae8e2; display: flex; align-items: center; justify-content: center; color: #1a1b1d; flex-shrink: 0; }
 .wm-open { height: 38px; border-radius: 14px; background: #ffffff; border: 1px solid rgba(0,0,0,.08); color: #9a630b; font-size: 10.5px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 5px; margin-bottom: 8px; }
 
-/* ============ side annotations ============ */
+/* ============ tools hub cards (v2.0.1) ============ */
+.tools-body .tools-head { padding: 4px 2px 0; }
+.hubcard { position: relative; overflow: hidden; background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 24px; padding: 10px 12px 10px; box-shadow: 0 10px 24px -20px rgba(27,28,30,.36); flex-shrink: 0; }
+.hubcard + .hubcard { margin-top: 8px; }
+.hubcard::before { content: ""; position: absolute; right: -56px; top: -74px; width: 196px; height: 196px; border-radius: 50%; background: radial-gradient(circle, rgba(224,160,48,.22), transparent 68%); pointer-events: none; }
+.hubcard.interval { background: linear-gradient(135deg, #fffdf8 0%, #fbf3e3 100%); }
+.hubcard.interval::after { content: ""; position: absolute; right: 8px; top: 22px; width: 132px; height: 132px; background-image: radial-gradient(rgba(200,134,20,.3) 1.2px, transparent 1.3px); background-size: 8px 8px; -webkit-mask-image: radial-gradient(circle, #000 18%, transparent 72%); mask-image: radial-gradient(circle, #000 18%, transparent 72%); opacity: .9; pointer-events: none; }
+.hubcard > * { position: relative; z-index: 1; }
+.hub-head { display: flex; align-items: center; gap: 10px; }
+.hub-icon { width: 40px; height: 40px; border-radius: 13px; background: #e0a030; color: #1a1305; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-family: "SF Mono","Menlo",monospace; font-weight: 800; font-size: 19px; box-shadow: 0 6px 14px -8px rgba(200,134,20,.65); }
+.hub-icon.sm { font-size: 13px; letter-spacing: .02em; }
+.hub-meta { flex: 1; min-width: 0; }
+.hub-eyebrow { font-family: "SF Mono","Menlo",monospace; font-size: 7.6px; letter-spacing: .14em; color: #70747b; font-weight: 600; }
+.hub-title { font-size: 14.5px; font-weight: 800; color: #1a1b1d; line-height: 1.22; margin-top: 1px; }
+.hub-sub { font-size: 8.6px; color: #70747b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hub-go { width: 28px; height: 28px; border-radius: 50%; background: rgba(224,160,48,.18); border: 1px solid rgba(200,134,20,.42); color: #9a630b; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.hub-div { height: 1px; background: rgba(0,0,0,.07); margin: 6px 0 6px; }
+.hub-readouts { display: flex; align-items: flex-start; }
+.hub-ro { flex: 1; min-width: 0; padding-left: 8px; }
+.hub-ro:first-child { padding-left: 0; }
+.hub-ro .l { font-size: 8px; color: #70747b; white-space: nowrap; }
+.hub-ro .v { font-family: "SF Mono","Menlo",monospace; font-size: 12px; font-weight: 800; color: #1a1b1d; margin-top: 1px; white-space: nowrap; line-height: 1.15; }
+.hub-ro .v.dim { color: #70747b; }
+.hub-ro .v.amber { color: #9a630b; }
+.hub-ro .v.danger { color: #c63b30; }
+.hub-sep { width: 1px; height: 25px; background: rgba(0,0,0,.07); margin-top: 3px; }
+.hub-pills { display: flex; gap: 5px; margin-top: 6px; }
+.hub-pill { flex: 1; min-width: 0; height: 21px; border-radius: 99px; background: rgba(234,232,226,.86); color: #3b3e43; font-size: 8.2px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 3px; white-space: nowrap; overflow: hidden; padding: 0 3px; }
+.hub-pill span { color: #70747b; font-family: "SF Mono","Menlo",monospace; font-size: 7.2px; font-weight: 700; }
+.hub-summary { height: 22px; display: flex; align-items: center; gap: 5px; font-family: "SF Mono","Menlo",monospace; font-size: 8px; color: #3b3e43; white-space: nowrap; overflow: hidden; }
+.tools-body .tsection { margin: 10px 3px 6px; }
+.tools-body .tcard { height: 60px; flex-direction: row; align-items: center; justify-content: flex-start; gap: 8px; padding: 8px 10px; border-radius: 16px; box-shadow: 0 8px 18px -18px rgba(27,28,30,.35); }
+.tools-body .tcard .badge { width: 28px; height: 28px; border-radius: 9px; flex-shrink: 0; }
+.tools-body .tcard .tt { font-size: 11.5px; }
+.tools-body .tcard .ts { font-size: 8.2px; }
+.tools-body .tgrid { gap: 7px; }
+.trow { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 16px; padding: 8px 10px; display: flex; align-items: center; gap: 9px; box-shadow: 0 8px 18px -18px rgba(27,28,30,.35); height: 46px; }
+.trow .badge { width: 28px; height: 28px; border-radius: 9px; background: rgba(224,160,48,.2); color: #9a630b; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.trow .tt { font-size: 11.5px; font-weight: 700; color: #1a1b1d; line-height: 1.2; }
+.trow .ts { font-size: 8.2px; color: #70747b; margin-top: 1px; }
+.trow .arr { margin-left: auto; color: #9a630b; display: flex; align-items: center; }
+
+/* ============ parameter settings ============ */
+.params-body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 7px; padding: 8px 0 0; }
+.pmode-card { margin: 0 16px; background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 22px; padding: 12px 13px; display: flex; align-items: flex-start; gap: 11px; box-shadow: 0 12px 26px -22px rgba(27,28,30,.38); }
+.pmode-glyph { width: 52px; height: 52px; border-radius: 15px; background: #e0a030; color: #1a1305; font-family: "SF Mono","Menlo",monospace; font-size: 26px; font-weight: 800; display: flex; align-items: center; justify-content: center; flex-shrink: 0; box-shadow: 0 8px 16px -10px rgba(200,134,20,.65); }
+.pmode-info { flex: 1; min-width: 0; }
+.pmode-eyebrow { font-family: "SF Mono","Menlo",monospace; font-size: 8.2px; letter-spacing: .12em; color: #70747b; font-weight: 600; }
+.pmode-title { font-size: 17px; font-weight: 800; margin-top: 1px; line-height: 1.2; color: #1a1b1d; }
+.pmode-desc { font-size: 9.4px; color: #70747b; margin-top: 1px; }
+.sync-capsule { display: inline-flex; align-items: center; gap: 4px; background: #eae8e2; border: 1px solid rgba(0,0,0,.07); border-radius: 11px; padding: 5px 8px; font-size: 8.8px; font-weight: 600; white-space: nowrap; color: #1a1b1d; }
+.sync-capsule .dot { width: 5px; height: 5px; }
+.pgroup-head { display: flex; align-items: center; justify-content: space-between; padding: 0 18px; margin-top: 2px; }
+.pgroup-head .t { font-size: 12.5px; font-weight: 800; color: #1a1b1d; }
+.pgroup-head .c { font-family: "SF Mono","Menlo",monospace; font-size: 8.2px; color: #70747b; }
+.pgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 0 16px; }
+.ptile2 { height: 84px; background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 17px; padding: 8px 11px 7px; display: flex; flex-direction: column; position: relative; box-shadow: 0 8px 18px -18px rgba(27,28,30,.36); }
+.ptile2.locked { background: #f1efe9; box-shadow: none; }
+.ptile2 .top { display: flex; align-items: center; justify-content: space-between; }
+.ptile2 .lbl { font-size: 9.4px; color: #70747b; font-weight: 600; }
+.ptile2 .mark { width: 13px; height: 13px; border-radius: 50%; background: rgba(224,160,48,.22); display: flex; align-items: center; justify-content: center; }
+.ptile2 .mark i { width: 5px; height: 5px; border-radius: 50%; background: #e0a030; display: block; }
+.ptile2 .val { font-family: "SF Mono","Menlo",monospace; font-size: 21px; font-weight: 800; letter-spacing: -.4px; line-height: 1.25; margin-top: 1px; color: #1a1b1d; white-space: nowrap; }
+.ptile2 .val.sm { font-size: 16px; }
+.ptile2.locked .val { color: #70747b; }
+.ptile2 .hint { font-size: 8.2px; color: #70747b; margin-top: auto; white-space: nowrap; }
+.ptile2 .lock { color: #8c9097; }
+.pfoot { display: flex; align-items: center; justify-content: center; gap: 5px; font-size: 8.4px; color: #70747b; padding-top: 2px; }
+.sheet-scrim { position: absolute; inset: 0; background: rgba(20,22,26,.5); z-index: 6; }
+.picker-sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 7; background: #ffffff; border-radius: 24px 24px 0 0; border-top: 1px solid rgba(0,0,0,.08); padding: 9px 16px 20px; box-shadow: 0 -18px 36px -20px rgba(27,28,30,.5); }
+.picker-sheet .grab { width: 34px; height: 4px; border-radius: 99px; background: #d8d5cd; margin: 0 auto 10px; }
+.ps-head { display: flex; align-items: flex-start; gap: 8px; }
+.ps-head .txt { flex: 1; min-width: 0; }
+.ps-eyebrow { font-family: "SF Mono","Menlo",monospace; font-size: 9px; font-weight: 600; letter-spacing: .1em; color: #70747b; }
+.ps-value-row { display: flex; align-items: baseline; gap: 6px; margin-top: 1px; }
+.ps-value { font-family: "SF Mono","Menlo",monospace; font-size: 25px; font-weight: 800; line-height: 1.15; color: #1a1b1d; }
+.ps-cur { font-size: 9px; color: #70747b; }
+.ps-close { width: 28px; height: 28px; border-radius: 50%; background: #eae8e2; border: 1px solid rgba(0,0,0,.06); display: flex; align-items: center; justify-content: center; color: #70747b; flex-shrink: 0; }
+.ps-wheel { position: relative; height: 62px; margin-top: 10px; display: flex; align-items: center; justify-content: space-between; overflow: hidden; }
+.ps-slot { position: absolute; left: 50%; top: 0; width: 118px; height: 62px; border-radius: 14px; background: #f6f1e6; border: 1px solid rgba(200,134,20,.55); transform: translateX(-50%); }
+.ps-vals { position: relative; z-index: 1; width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 3px; font-family: "SF Mono","Menlo",monospace; font-size: 13px; font-weight: 600; color: #8c9097; padding: 0 1px; }
+.ps-vals .sel { color: #9a630b; font-size: 18px; font-weight: 800; padding: 0 14px; }
+.ps-hint { text-align: center; font-size: 8.8px; color: #70747b; margin-top: 8px; }
+.ps-done { height: 44px; border-radius: 15px; background: #e0a030; color: #1a1305; font-size: 13.5px; font-weight: 800; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 11px; box-shadow: 0 10px 18px -12px rgba(200,134,20,.6); }
+
+/* ============ auto bracketing ============ */
+.b-body { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; gap: 8px; padding: 8px 16px 0; }
+.b-mode-card { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 22px; padding: 11px 12px 10px; box-shadow: 0 12px 26px -22px rgba(27,28,30,.38); }
+.b-mode-top { display: flex; align-items: center; gap: 10px; }
+.b-glyph { width: 46px; height: 46px; border-radius: 14px; background: #e0a030; color: #1a1305; font-family: "SF Mono","Menlo",monospace; font-weight: 800; font-size: 23px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.b-glyph.dark { background: #22252a; color: #ececea; font-size: 11px; letter-spacing: .02em; }
+.b-mode-info { flex: 1; min-width: 0; }
+.b-sync { border-radius: 11px; background: #eae8e2; border: 1px solid rgba(0,0,0,.07); padding: 4px 7px; text-align: left; flex-shrink: 0; }
+.b-sync .l1 { display: flex; align-items: center; gap: 4px; font-size: 8.8px; font-weight: 700; color: #1a1b1d; white-space: nowrap; }
+.b-sync .l2 { font-family: "SF Mono","Menlo",monospace; font-size: 7.8px; color: #70747b; margin-top: 1px; padding-left: 9px; white-space: nowrap; }
+.b-meta-row { display: flex; gap: 6px; margin-top: 8px; padding-top: 8px; border-top: 1px solid rgba(0,0,0,.07); }
+.meta-chip { flex: 1; background: #f6f4ef; border: 1px solid rgba(0,0,0,.055); border-radius: 10px; padding: 4px 7px; min-width: 0; }
+.meta-chip .k { font-size: 7.6px; color: #70747b; }
+.meta-chip .v { font-family: "SF Mono","Menlo",monospace; font-size: 10px; font-weight: 800; margin-top: 1px; color: #1a1b1d; white-space: nowrap; }
+.meta-chip .v.amber { color: #9a630b; }
+.bsection-head { display: flex; align-items: center; justify-content: space-between; padding: 0 2px; }
+.bsection-head .t { font-size: 12px; font-weight: 800; color: #1a1b1d; }
+.bsection-head .r { font-family: "SF Mono","Menlo",monospace; font-size: 8px; color: #70747b; }
+.type-seg { display: flex; background: #eae8e2; border: 1px solid rgba(0,0,0,.06); border-radius: 13px; padding: 3px; gap: 2px; }
+.type-seg .s { flex: 1; text-align: center; font-size: 9.2px; font-weight: 600; color: #70747b; padding: 7px 2px; border-radius: 10px; white-space: nowrap; }
+.type-seg .s.on { background: #ffffff; color: #1a1b1d; font-weight: 750; box-shadow: 0 2px 7px rgba(27,28,30,.12), inset 0 0 0 1px rgba(0,0,0,.08); }
+.b-preview { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 18px; padding: 9px 11px 8px; position: relative; overflow: hidden; }
+.b-preview::before { content: ""; position: absolute; right: -40px; top: -56px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(224,160,48,.16), transparent 68%); }
+.b-preview > * { position: relative; z-index: 1; }
+.b-preview-head { display: flex; align-items: baseline; justify-content: space-between; }
+.b-preview-head .t { font-size: 11px; font-weight: 800; color: #1a1b1d; }
+.b-preview-head .s { font-size: 8.4px; color: #9a630b; font-weight: 650; font-family: "SF Mono","Menlo",monospace; }
+.b-frames { display: flex; gap: 5px; margin-top: 7px; }
+.bframe { flex: 1; height: 50px; border-radius: 9px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; background: #ddd; }
+.bframe i { position: absolute; inset: 0; background: url(../assets/photo.jpg) 52% 55% / cover; }
+.bframe span { position: relative; z-index: 1; font-family: "SF Mono","Menlo",monospace; font-size: 7px; font-weight: 700; color: #fff; background: rgba(9,10,12,.6); padding: 1px 4px; border-radius: 4px; white-space: nowrap; }
+.bframe.base { outline: 2px solid #e0a030; outline-offset: -2px; }
+.b-preview-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; font-size: 7.8px; color: #70747b; }
+.b-preview-foot .mid { font-family: "SF Mono","Menlo",monospace; color: #5f636a; font-size: 7.8px; }
+.b-params { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 18px; padding: 9px 10px 2px; }
+.b-params-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 6px; }
+.b-params-head .t { font-size: 11.5px; font-weight: 800; color: #1a1b1d; }
+.b-params-head .r { font-family: "SF Mono","Menlo",monospace; font-size: 8px; color: #70747b; }
+.b-param-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
+.bptile { background: #f8f6f1; border: 1px solid rgba(0,0,0,.055); border-radius: 13px; padding: 7px 9px; height: 62px; display: flex; flex-direction: column; }
+.bptile.locked { background: #f1efe9; }
+.bptile .l { font-size: 8.4px; color: #70747b; font-weight: 600; }
+.bptile .v { font-family: "SF Mono","Menlo",monospace; font-size: 15px; font-weight: 800; color: #1a1b1d; line-height: 1.25; margin-top: 1px; white-space: nowrap; }
+.bptile.locked .v { color: #70747b; font-size: 11px; }
+.bptile .h { font-size: 7.6px; color: #70747b; margin-top: auto; white-space: nowrap; }
+.b-foot { font-size: 8.4px; color: #70747b; text-align: center; line-height: 1.45; }
+.b-cta-meta { font-size: 8.4px; color: #70747b; text-align: center; margin-top: -2px; }
+/* bracket running */
+.brun-scroll { flex: 1; min-height: 0; overflow: hidden; display: flex; flex-direction: column; }
+.brun-hero { height: 186px; flex-shrink: 0; border-radius: 0 0 26px 26px; background: linear-gradient(135deg, #0a1529 0%, #0e1f3e 50%, #162a45 100%); position: relative; overflow: hidden; padding: 12px 16px 16px; display: flex; flex-direction: column; justify-content: space-between; }
+.brun-hero::before { content: ""; position: absolute; right: -40px; top: -70px; width: 220px; height: 220px; border-radius: 50%; border: 1px solid rgba(224,160,48,.22); box-shadow: 0 0 0 26px rgba(224,160,48,.04), 0 0 0 60px rgba(224,160,48,.028); }
+.brun-hero::after { content: ""; position: absolute; right: 44px; top: 34px; width: 96px; height: 96px; border-radius: 50%; background: radial-gradient(circle at 38% 34%, rgba(255,210,130,.9), rgba(224,160,48,.32) 46%, rgba(224,160,48,0) 72%); }
+.brun-hero > * { position: relative; z-index: 1; }
+.brun-top { display: flex; align-items: center; justify-content: space-between; }
+.brun-back { width: 34px; height: 34px; border-radius: 50%; background: rgba(8,13,21,.64); border: 1px solid rgba(255,255,255,.18); color: #fff; display: flex; align-items: center; justify-content: center; }
+.brun-pill { display: inline-flex; align-items: center; gap: 5px; background: rgba(8,13,21,.64); border: 1px solid rgba(255,255,255,.18); border-radius: 99px; padding: 5px 10px; font-size: 9px; font-weight: 700; color: #fff; }
+.brun-pill .dot { width: 5px; height: 5px; background: #e0a030; }
+.brun-title { font-size: 22px; font-weight: 800; color: #fff; letter-spacing: .01em; }
+.brun-sub { font-family: "SF Mono","Menlo",monospace; font-size: 7.8px; color: rgba(255,255,255,.68); letter-spacing: .06em; margin-top: 3px; }
+.brun-body { padding: 9px 16px 0; display: flex; flex-direction: column; gap: 8px; flex: 1; min-height: 0; }
+.brun-progress { background: #fff; border: 1px solid rgba(0,0,0,.07); border-radius: 20px; padding: 10px 12px 9px; display: flex; gap: 11px; align-items: center; }
+.brun-ring { width: 80px; height: 80px; border-radius: 50%; position: relative; flex-shrink: 0; display: flex; align-items: center; justify-content: center; background: conic-gradient(#e0a030 0deg 216deg, #e6e4de 216deg 360deg); }
+.brun-ring::before { content: ""; position: absolute; inset: 6px; border-radius: 50%; background: #fff; }
+.brun-ring .ri { position: relative; z-index: 1; text-align: center; }
+.brun-ring .rn { font-family: "SF Mono","Menlo",monospace; font-size: 18px; font-weight: 800; line-height: 1; color: #1a1b1d; }
+.brun-ring .rl { font-size: 7.2px; color: #70747b; margin-top: 2px; }
+.brun-pmain { flex: 1; min-width: 0; }
+.brun-ptitle { font-size: 12.5px; font-weight: 800; color: #1a1b1d; }
+.brun-psub { font-size: 8.8px; color: #9a630b; font-weight: 600; margin-top: 1px; }
+.brun-pbar { height: 5px; border-radius: 99px; background: #e6e4de; margin-top: 6px; overflow: hidden; }
+.brun-pbar i { display: block; height: 100%; width: 60%; background: linear-gradient(90deg,#d59728,#f0b64f); border-radius: 99px; }
+.brun-times { display: flex; justify-content: space-between; font-size: 7.8px; color: #70747b; margin-top: 4px; }
+.brun-metrics { display: flex; border-top: 1px solid rgba(0,0,0,.06); margin-top: 8px; padding-top: 7px; }
+.brun-metric { flex: 1; text-align: center; }
+.brun-metric .l { font-size: 7.6px; color: #70747b; }
+.brun-metric .v { font-family: "SF Mono","Menlo",monospace; font-size: 11px; font-weight: 800; margin-top: 1px; color: #1a1b1d; }
+.brun-metric .v.amber { color: #9a630b; }
+.brun-seq { background: #fff; border: 1px solid rgba(0,0,0,.07); border-radius: 18px; padding: 9px 11px 8px; }
+.brun-seq-head { display: flex; align-items: baseline; justify-content: space-between; }
+.brun-seq-head .t { font-size: 11px; font-weight: 800; color: #1a1b1d; }
+.brun-seq-head .s { font-family: "SF Mono","Menlo",monospace; font-size: 7.8px; color: #70747b; }
+.brun-film { display: flex; gap: 5px; margin-top: 7px; }
+.bfilm { flex: 1; height: 52px; border-radius: 9px; position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 4px; }
+.bfilm i { position: absolute; inset: 0; background: url(../assets/photo.jpg) 52% 55% / cover; }
+.bfilm span { position: relative; z-index: 1; font-family: "SF Mono","Menlo",monospace; font-size: 7px; font-weight: 700; color: #fff; background: rgba(9,10,12,.6); padding: 1px 4px; border-radius: 4px; }
+.bfilm.active { outline: 2.5px solid #e0a030; outline-offset: -2.5px; }
+.bfilm.done::after { content: ""; position: absolute; right: 4px; top: 4px; width: 13px; height: 13px; border-radius: 50%; background: #e0a030; box-shadow: inset 0 0 0 3px #e0a030; background-image: radial-gradient(#1a1305 1.2px, transparent 1.6px); background-size: 3px 3px; }
+.bfilm.pending i { filter: grayscale(.5) brightness(.8); opacity: .62; }
+.brun-seq-hint { font-size: 8.2px; color: #70747b; margin-top: 6px; line-height: 1.45; }
+.brun-restore { background: #fff; border: 1px solid rgba(0,0,0,.07); border-radius: 16px; padding: 8px 11px; display: flex; align-items: center; gap: 8px; }
+.brun-restore .ico { width: 30px; height: 30px; border-radius: 10px; background: rgba(224,160,48,.18); color: #9a630b; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.brun-restore .txt { flex: 1; min-width: 0; }
+.brun-restore .t { font-size: 10px; font-weight: 750; color: #1a1b1d; }
+.brun-restore .s { font-size: 7.8px; color: #70747b; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.brun-restore .pill { font-size: 7.8px; font-weight: 700; border-radius: 99px; padding: 3px 7px; background: rgba(224,160,48,.18); color: #8a5a0a; white-space: nowrap; }
+.brun-foot { font-size: 8.2px; color: #70747b; text-align: center; }
+.brun-actions { padding-bottom: 8px; display: flex; gap: 8px; }
+.brun-actions .btn-danger { flex: 1; height: 44px; }
+
+/* ============ bulb timer & level ============ */
+.bulb-body { padding: 6px 16px 0; display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; overflow: hidden; }
+.bcard { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 18px; padding: 9px 11px; }
+.bcard-head { display: flex; align-items: center; gap: 6px; margin-bottom: 6px; }
+.bnum { width: 21px; height: 21px; border-radius: 7px; background: rgba(224,160,48,.2); color: #9a630b; font-family: "SF Mono","Menlo",monospace; font-weight: 700; font-size: 7.6px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.bcard-head .bt { font-size: 11px; font-weight: 750; color: #1a1b1d; }
+.bcard-head .bs { font-size: 8px; color: #70747b; }
+.bcard-head .br { margin-left: auto; font-size: 8.2px; font-weight: 700; color: #9a630b; background: rgba(224,160,48,.17); border-radius: 99px; padding: 3px 8px; white-space: nowrap; }
+.cam-tiles { display: flex; gap: 6px; }
+.cam-tile { flex: 1; background: #f6f4ef; border: 1px solid rgba(0,0,0,.055); border-radius: 11px; padding: 6px 8px; }
+.cam-tile .l { font-size: 7.6px; color: #70747b; }
+.cam-tile .v { font-family: "SF Mono","Menlo",monospace; font-size: 14px; font-weight: 800; color: #1a1b1d; margin-top: 1px; line-height: 1.2; }
+.cam-remain { font-size: 8.2px; color: #9a630b; font-weight: 650; margin-top: 5px; }
+.timer-card { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 20px; padding: 8px 11px 8px; display: flex; flex-direction: column; align-items: center; box-shadow: 0 10px 24px -20px rgba(27,28,30,.35); }
+.tring { width: 142px; height: 142px; border-radius: 50%; position: relative; display: flex; align-items: center; justify-content: center; background: conic-gradient(#e0a030 0deg 144deg, #e6e4de 144deg 360deg); margin-top: 3px; }
+.tring::before { content: ""; position: absolute; inset: 9px; border-radius: 50%; background: #fff; box-shadow: inset 0 0 0 1px rgba(0,0,0,.05); }
+.tring .ti { position: relative; z-index: 1; text-align: center; }
+.tring .tn { font-family: "SF Mono","Menlo",monospace; font-size: 33px; font-weight: 800; letter-spacing: -1px; line-height: 1; color: #1a1b1d; }
+.tring .tl { font-size: 8.2px; color: #70747b; margin-top: 3px; letter-spacing: .06em; }
+.timer-sub { font-size: 8.4px; color: #9a630b; font-weight: 650; margin-top: 5px; }
+.timer-btns { display: flex; gap: 6px; width: 100%; margin-top: 7px; }
+.timer-btns .tbtn { flex: 1; height: 32px; border-radius: 11px; background: #eae8e2; border: 1px solid rgba(0,0,0,.07); display: flex; align-items: center; justify-content: center; font-size: 9.2px; font-weight: 700; color: #3b3e43; white-space: nowrap; }
+.timer-btns .tbtn.danger { background: rgba(210,59,48,.1); border-color: rgba(210,59,48,.28); color: #c63b30; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+.preset-row .chip { font-size: 8.2px; padding: 4px 7px; }
+.stepper-row { display: flex; align-items: center; justify-content: space-between; margin-top: 7px; gap: 5px; }
+.stepbtn { width: 40px; height: 27px; border-radius: 9px; background: #eae8e2; border: 1px solid rgba(0,0,0,.06); font-family: "SF Mono","Menlo",monospace; font-size: 8.4px; font-weight: 700; display: flex; align-items: center; justify-content: center; color: #3b3e43; }
+.target-val { font-family: "SF Mono","Menlo",monospace; font-size: 19px; font-weight: 800; color: #9a630b; flex: 1; text-align: center; }
+.remote-row { display: flex; align-items: flex-start; gap: 8px; }
+.remote-row .txt { flex: 1; font-size: 8.2px; line-height: 1.5; color: #70747b; }
+.rec-list { margin-top: 3px; }
+.rec-row { display: flex; align-items: center; gap: 6px; padding: 4px 0; border-top: 1px solid rgba(0,0,0,.055); font-size: 7.8px; color: #70747b; }
+.rec-row b { color: #1a1b1d; font-family: "SF Mono","Menlo",monospace; font-size: 8.2px; }
+.rec-badge { font-size: 7px; font-weight: 700; border-radius: 99px; padding: 2px 6px; background: rgba(224,160,48,.18); color: #8a5a0a; white-space: nowrap; }
+.rec-badge.local { background: #eae8e2; color: #5b6068; }
+.rec-badge.remote { background: rgba(31,157,85,.13); color: #1f7a46; }
+/* level */
+.level-body { padding: 6px 16px 0; display: flex; flex-direction: column; gap: 7px; flex: 1; min-height: 0; overflow: hidden; }
+.lvcard { background: #ffffff; border: 1px solid rgba(0,0,0,.07); border-radius: 20px; padding: 9px 11px 8px; box-shadow: 0 10px 24px -20px rgba(27,28,30,.35); }
+.lvcard-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+.lvcard-head .t { font-size: 11.5px; font-weight: 800; color: #1a1b1d; }
+.lvcard-head .s { font-size: 8px; color: #70747b; margin-top: 1px; }
+.lv-status { font-size: 8.2px; font-weight: 700; border-radius: 99px; padding: 3px 8px; background: rgba(31,157,85,.13); color: #1f7d48; border: 1px solid rgba(31,157,85,.24); white-space: nowrap; }
+.roll-wrap { display: flex; flex-direction: column; align-items: center; padding-top: 2px; }
+.roll-gauge { width: 142px; height: 142px; border-radius: 50%; position: relative; background: radial-gradient(circle at 50% 50%, #ffffff 0 57%, #f3f1ec 58% 100%); border: 1.5px solid rgba(0,0,0,.08); box-shadow: inset 0 0 0 7px #f6f4ef, inset 0 0 0 8px rgba(0,0,0,.06); }
+.roll-gauge .horizon { position: absolute; left: 16px; right: 16px; top: 50%; height: 2px; border-radius: 2px; background: #1f9d55; transform: translateY(-50%); }
+.roll-gauge .sub-line { position: absolute; left: 26px; right: 26px; top: 50%; height: 1px; background: rgba(31,157,85,.45); transform: translateY(9px); }
+.roll-gauge .center-ring { position: absolute; left: 50%; top: 50%; width: 22px; height: 22px; border-radius: 50%; border: 2px solid #1f9d55; transform: translate(-50%,-50%); }
+.roll-gauge .center-ring::after { content: ""; position: absolute; left: 50%; top: 50%; width: 4px; height: 4px; border-radius: 50%; background: #1f9d55; transform: translate(-50%,-50%); }
+.roll-gauge .tick { position: absolute; left: 50%; width: 2px; height: 8px; background: rgba(0,0,0,.24); border-radius: 2px; transform: translateX(-50%); }
+.roll-gauge .tick.top { top: 7px; } .roll-gauge .tick.bottom { bottom: 7px; }
+.roll-gauge .tick.left { left: 7px; top: 50%; width: 8px; height: 2px; transform: translateY(-50%); } .roll-gauge .tick.right { left: auto; right: 7px; top: 50%; width: 8px; height: 2px; transform: translateY(-50%); }
+.roll-read { font-family: "SF Mono","Menlo",monospace; font-size: 30px; font-weight: 800; letter-spacing: -1px; color: #1f9d55; line-height: 1.1; margin-top: 3px; }
+.roll-hint { font-size: 8px; color: #70747b; margin-top: 1px; }
+.tilt-track { position: relative; height: 34px; margin-top: 6px; }
+.tilt-track .line { position: absolute; left: 0; right: 0; top: 12px; height: 4px; border-radius: 99px; background: #e6e4de; }
+.tilt-track .ticks { position: absolute; left: 0; right: 0; top: 5px; display: flex; justify-content: space-between; align-items: center; padding: 0 1px; }
+.tilt-track .ticks i { width: 1px; height: 7px; background: #c9c5bc; display: block; }
+.tilt-track .ticks i.mid { width: 2px; height: 15px; background: #1f9d55; }
+.tilt-track .dot { position: absolute; left: 50%; top: 7px; width: 14px; height: 14px; border-radius: 50%; background: #1f9d55; border: 2.5px solid #fff; transform: translateX(-50%); box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+.tilt-labels { display: flex; justify-content: space-between; font-size: 7.8px; color: #70747b; margin-top: -4px; }
+.lv-sum-line { display: flex; align-items: center; gap: 8px; padding: 5px 0; font-size: 8.8px; }
+.lv-sum-line + .lv-sum-line { border-top: 1px solid rgba(0,0,0,.055); }
+.lv-sum-line .k { width: 72px; color: #70747b; font-weight: 600; }
+.lv-sum-line .v { width: 58px; font-family: "SF Mono","Menlo",monospace; font-weight: 800; color: #1a1b1d; }
+.lv-sum-line .st { margin-left: auto; color: #1f7d48; font-weight: 700; font-size: 8px; }
+.lv-foot { text-align: center; font-size: 7.8px; color: #70747b; }
+
+/* ============ watermarks (unchanged palette, keep) ============ */
 .side { flex: 1; min-width: 0; padding-top: 6px; display: flex; flex-direction: column; gap: 22px; }
 .side-item { display: flex; gap: 14px; }
 .side-item .bar { width: 4px; border-radius: 4px; background: #e0a030; flex-shrink: 0; margin-top: 3px; }
@@ -616,10 +866,10 @@ svg { flex-shrink: 0; display: block; }
   <div class="bhead">
     <div>
       <div class="brandline"><img src="../assets/icon.png" alt=""><b>Ni</b>Conn&nbsp;&nbsp;·&nbsp;&nbsp;用户手册 &nbsp;·&nbsp; 模拟界面图</div>
-      <h1>相册：<span class="hl">大图查看</span>与照片信息</h1>
-      <div class="bsub">点开照片先显示缩略图 / 缓存与 GetFhdPicture 1080p 快速预览；自动按 EXIF 旋转，双指围绕手指中心缩放、边界内拖动、双击复位；放大到 1.5 倍以上按需读取全分辨率预览。</div>
+      <h1>相册：<span class="hl">JPG / NEF 角标</span>、筛选、多选与批量下载</h1>
+      <div class="bsub">进入相册只拉取对象句柄列表，网格立即出现，缩略图按需加载；顶部提供格式筛选、刷新、打开下载位置与全选；下载时显示文件数、百分比与当前文件进度，可随时取消。</div>
     </div>
-    <div class="fig-chip">FIG. 11 / 相册 · 大图与信息</div>
+    <div class="fig-chip">FIG. 13 / 相册 · 网格与多选</div>
   </div>
   <div class="stage">
     <div class="parrow tight">
@@ -638,21 +888,21 @@ svg { flex-shrink: 0; display: block; }
     </div>
         
     <div class="body">
-      <div class="viewer">
-        <img class="vphoto" src="../assets/photo.jpg" alt="">
-        <div class="viewer-top">
-          <div class="vbtn"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></div>
-          <div class="vbtn"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11a4 4 0 0 1 4 4v1"/><path d="M7 4L4 7l3 3"/><path d="M20 17H9a4 4 0 0 1-4-4v-1"/><path d="M17 20l3-3-3-3"/></svg></div>
-          <div class="vbtn"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
-        </div>
-        <div class="viewer-hint">双指缩放 · 拖动平移 · 双击复位 · 放大后按需加载全分辨率</div>
+      <div class="gal-head">
+        <h2>照片</h2><span class="gal-count">共 80 张</span>
+        <div class="seg"><span class="s on">ALL</span><span class="s">JPG</span><span class="s">NEF</span></div>
+        <div class="icbtn"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4"/><path d="M20 20v-4h-4"/></svg></div>
+        <div class="icbtn"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="icbtn"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></div>
       </div>
-      
+      <div class="gal-body">
+        <div class="gal-grid"><div class="gcell"><img src="../assets/photo.jpg" style="object-position:50% 42%; filter:saturate(1.08) contrast(1.02);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:22% 32%; filter:sepia(.22) saturate(1.22) brightness(1.03);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:78% 58%; filter:hue-rotate(-14deg) saturate(1.25) brightness(.97);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:34% 72%; filter:brightness(.92) saturate(1.28);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:68% 28%; filter:hue-rotate(16deg) saturate(1.08) brightness(1.02);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:16% 56%; filter:sepia(.28) contrast(1.05);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:84% 38%; filter:hue-rotate(28deg) saturate(1.05) brightness(.96);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:46% 80%; filter:saturate(1.25) contrast(1.04);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:28% 22%; filter:sepia(.16) saturate(1.15);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:74% 74%; filter:hue-rotate(-24deg) saturate(1.15) brightness(.95);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:58% 36%; filter:saturate(1.18) brightness(1.03);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:36% 52%; filter:sepia(.32) saturate(1.12);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:44% 28%; filter:hue-rotate(10deg) brightness(.97);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:64% 62%; filter:saturate(1.3) brightness(1.01);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:26% 66%; filter:sepia(.2) hue-rotate(-8deg);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:80% 22%; filter:hue-rotate(-18deg) saturate(1.1);" alt=""><span class="fmt">JPG</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:54% 56%; filter:brightness(.93) sepia(.15);" alt=""><span class="fmt nef">NEF</span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:48% 74%; filter:saturate(1.15) contrast(1.03);" alt=""><span class="fmt">JPG</span></div></div>
+      </div>
     </div>
         
         <div class="tabbar"><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M5.8 12.2a9.2 9.2 0 0 1 12.4 0"/><path d="M9.1 15.6a4.5 4.5 0 0 1 5.8 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg></span><span>连接</span></div><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.2-2h7.4l1.2 2h1.6A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.3" r="3.6"/></svg></span><span>取景</span></div><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span>工具</span></div><div class="tab on"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4 17l5-5 4 4 2.5-2.5L20 17"/></svg></span><span>相册</span></div><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/><path d="M5 19c1.5 1.5 4 1.2 4.5-.8"/></svg></span><span>水印</span></div><div class="homebar"></div></div>
       </div>
-    </div><div class="pcap"><b>1</b>大图查看<span class="sub">· 快速预览 1080p，放大后按需加载预览</span></div></div>
+    </div><div class="pcap"><b>1</b>照片网格<span class="sub">· 3 列缩略图 · ALL / JPG / NEF 筛选</span></div></div>
       <div class="pcol">
     <div class="phone">
       <div class="screen">
@@ -668,28 +918,34 @@ svg { flex-shrink: 0; display: block; }
     </div>
         
     <div class="body">
-      <div class="viewer">
-        <img class="vphoto" src="../assets/photo.jpg" alt="">
-        <div class="viewer-top">
-          <div class="vbtn"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><circle cx="12" cy="8" r="1" fill="currentColor" stroke="none"/></svg></div>
-          <div class="vbtn"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h11a4 4 0 0 1 4 4v1"/><path d="M7 4L4 7l3 3"/><path d="M20 17H9a4 4 0 0 1-4-4v-1"/><path d="M17 20l3-3-3-3"/></svg></div>
-          <div class="vbtn"><svg class="" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6L6 18"/></svg></div>
-        </div>
-        <div class="viewer-hint">双指缩放 · 拖动平移 · 双击复位 · 放大后按需加载全分辨率</div>
+      <div class="gal-head">
+        <h2>照片</h2><span class="gal-count">共 80 张</span>
+        <div class="seg"><span class="s on">ALL</span><span class="s">JPG</span><span class="s">NEF</span></div>
+        <div class="icbtn"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 0 0-14.5-4"/><path d="M4 4v4h4"/><path d="M4 13a8 8 0 0 0 14.5 4"/><path d="M20 20v-4h-4"/></svg></div>
+        <div class="icbtn"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg></div>
+        <div class="icbtn" style="color:#9a630b;"><svg class="" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 12l3 3 5-6"/></svg></div>
       </div>
-      
-        <div class="modal-scrim"></div>
-        <div class="modal">
-          <h3>照片信息</h3>
-          <div class="info-row"><span class="il">文件名</span><span class="iv">DSC_1284.JPG</span></div><div class="info-row"><span class="il">格式</span><span class="iv">JPEG</span></div><div class="info-row"><span class="il">大小</span><span class="iv">9.18 MB</span></div><div class="info-row"><span class="il">分辨率</span><span class="iv">5568 × 3712</span></div><div class="info-row"><span class="il">ISO</span><span class="iv">200</span></div><div class="info-row"><span class="il">快门</span><span class="iv">1/250s</span></div><div class="info-row"><span class="il">光圈</span><span class="iv">f/5.6</span></div><div class="info-row"><span class="il">焦距</span><span class="iv">100mm</span></div><div class="info-row"><span class="il">镜头</span><span class="iv">NIKKOR Z DX 50-250mm f/4.5-6.3 VR</span></div><div class="info-row"><span class="il">机型</span><span class="iv">NIKON Z50_2</span></div><div class="info-row"><span class="il">拍摄日期</span><span class="iv">2026-12-26 16:03:50</span></div>
-          <div class="modal-close">关闭</div>
+      <div class="gal-body">
+        <div class="dl-banner">
+          <div class="dl-top">
+            <span>正在下载 3/6</span>
+            <span style="display:flex;align-items:center;"><b>48%</b><span class="dl-cancel">取消</span></span>
+          </div>
+          <div class="dl-bar"><i></i></div>
         </div>
+        <div class="gal-grid" style="margin-bottom:46px;"><div class="gcell"><img src="../assets/photo.jpg" style="object-position:50% 42%; filter:saturate(1.08) contrast(1.02);" alt=""><span class="fmt">JPG</span><span class="sel-badge"></span></div><div class="gcell selected"><img src="../assets/photo.jpg" style="object-position:22% 32%; filter:sepia(.22) saturate(1.22) brightness(1.03);" alt=""><span class="fmt nef">NEF</span><span class="sel-badge"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gcell selected"><img src="../assets/photo.jpg" style="object-position:78% 58%; filter:hue-rotate(-14deg) saturate(1.25) brightness(.97);" alt=""><span class="fmt">JPG</span><span class="sel-badge"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:34% 72%; filter:brightness(.92) saturate(1.28);" alt=""><span class="fmt">JPG</span><span class="sel-badge"></span></div><div class="gcell selected"><img src="../assets/photo.jpg" style="object-position:68% 28%; filter:hue-rotate(16deg) saturate(1.08) brightness(1.02);" alt=""><span class="fmt nef">NEF</span><span class="sel-badge"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gcell selected"><img src="../assets/photo.jpg" style="object-position:16% 56%; filter:sepia(.28) contrast(1.05);" alt=""><span class="fmt">JPG</span><span class="sel-badge"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:84% 38%; filter:hue-rotate(28deg) saturate(1.05) brightness(.96);" alt=""><span class="fmt nef">NEF</span><span class="sel-badge"></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:46% 80%; filter:saturate(1.25) contrast(1.04);" alt=""><span class="fmt">JPG</span><span class="sel-badge"></span></div><div class="gcell selected"><img src="../assets/photo.jpg" style="object-position:28% 22%; filter:sepia(.16) saturate(1.15);" alt=""><span class="fmt">JPG</span><span class="sel-badge"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:74% 74%; filter:hue-rotate(-24deg) saturate(1.15) brightness(.95);" alt=""><span class="fmt nef">NEF</span><span class="sel-badge"></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:58% 36%; filter:saturate(1.18) brightness(1.03);" alt=""><span class="fmt">JPG</span><span class="sel-badge"></span></div><div class="gcell selected"><img src="../assets/photo.jpg" style="object-position:36% 52%; filter:sepia(.32) saturate(1.12);" alt=""><span class="fmt nef">NEF</span><span class="sel-badge"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:44% 28%; filter:hue-rotate(10deg) brightness(.97);" alt=""><span class="fmt">JPG</span><span class="sel-badge"></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:64% 62%; filter:saturate(1.3) brightness(1.01);" alt=""><span class="fmt">JPG</span><span class="sel-badge"></span></div><div class="gcell"><img src="../assets/photo.jpg" style="object-position:26% 66%; filter:sepia(.2) hue-rotate(-8deg);" alt=""><span class="fmt nef">NEF</span><span class="sel-badge"></span></div></div>
+        <div class="selbar">
+          <span class="sc">已选 6 张</span>
+          <span class="dlbtn"><span class="spinner"></span> 下载中…</span>
+          <span class="delbtn"><svg class="" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9 7V4h6v3"/><path d="M6 7l1 13h10l1-13"/></svg> 删除</span>
+        </div>
+      </div>
     </div>
         
         <div class="tabbar"><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.8a14 14 0 0 1 19 0"/><path d="M5.8 12.2a9.2 9.2 0 0 1 12.4 0"/><path d="M9.1 15.6a4.5 4.5 0 0 1 5.8 0"/><circle cx="12" cy="19" r="1" fill="currentColor" stroke="none"/></svg></span><span>连接</span></div><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.6l1.2-2h7.4l1.2 2h1.6A2.5 2.5 0 0 1 21 8.5v8A2.5 2.5 0 0 1 18.5 19h-13A2.5 2.5 0 0 1 3 16.5z"/><circle cx="12" cy="12.3" r="3.6"/></svg></span><span>取景</span></div><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></span><span>工具</span></div><div class="tab on"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.7"/><path d="M4 17l5-5 4 4 2.5-2.5L20 17"/></svg></span><span>相册</span></div><div class="tab"><span class="tic"><svg class="" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><path d="M14.5 4.5l5 5L10 19H5v-5z"/><path d="M12.5 6.5l5 5"/><path d="M5 19c1.5 1.5 4 1.2 4.5-.8"/></svg></span><span>水印</span></div><div class="homebar"></div></div>
       </div>
-    </div><div class="pcap"><b>2</b>照片信息<span class="sub">· 文件名 / 格式 / 大小 / 分辨率 / EXIF</span></div></div>
+    </div><div class="pcap"><b>2</b>多选与下载<span class="sub">· 长按进入选择，底部悬浮操作条</span></div></div>
     </div></div>
-  <div class="fn"><span>右上角依次为 <b>照片信息</b>（i）、<b>旋转</b>（90°）、<b>关闭</b>；照片信息弹窗可滚动，关闭后回到大图。</span></div>
+  <div class="fn"><span><b>手势</b>：长按照片进入选择模式；选择模式下单指滑动批量刷选 / 擦除，<b>双指滑动</b>照常滚动，拖到上下边缘自动滚动。</span></div>
 </div>
 </body></html>

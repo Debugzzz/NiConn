@@ -17,7 +17,7 @@
 <p align="center"><strong>中文</strong> | <a href="README.en.md">English</a></p>
 
 <p align="center">
-  📖 <strong><a href="docs/USER_MANUAL.md">NiConn 使用手册（图文版）</a></strong> · <a href="docs/NiConn_User_Manual_v1.0.0.pdf">下载 PDF</a> · 浅色模拟界面图 / 手势速查 / 常见问题排查
+  📖 <strong><a href="docs/USER_MANUAL.md">NiConn 使用手册（图文版）</a></strong> · <a href="docs/NiConn_User_Manual_v2.0.1.pdf">下载 PDF</a> · 浅色模拟界面图 / 手势速查 / 常见问题排查
 </p>
 
 ---

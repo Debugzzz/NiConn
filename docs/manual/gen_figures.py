@@ -54,6 +54,12 @@ ICON_PATHS = {
     "stack": '<rect x="4" y="4" width="16" height="12" rx="2"/><path d="M6 20h12"/>',
     "grid": '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
     "preview": '<path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="2.8"/>',
+    "focus": '<circle cx="12" cy="12" r="6.2"/><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4"/><circle cx="12" cy="12" r="1.4" fill="currentColor" stroke="none"/>',
+    "bolt": '<path d="M13 2L5 13.5h5.4L9.5 22 19 10.2h-5.6z" fill="currentColor" stroke="none"/>',
+    "bracket": '<path d="M5 18V10"/><path d="M12 18V5"/><path d="M19 18v-6"/><path d="M3 20h18"/>',
+    "lock": '<rect x="5" y="10" width="14" height="10" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    "level": '<rect x="3" y="8" width="18" height="8" rx="3"/><path d="M7 12h10"/><circle cx="12" cy="12" r="1.8" fill="currentColor" stroke="none"/>',
+    "slider": '<path d="M4 7h16M4 17h16"/><circle cx="9" cy="7" r="2.2" fill="#fff"/><circle cx="15" cy="17" r="2.2" fill="#fff"/>',
 }
 TAB_ICONS = ["wifi", "camera", "tools", "gallery", "brush"]
 TAB_LABELS = ["连接", "取景", "工具", "相册", "水印"]
@@ -233,12 +239,16 @@ def settings_screen() -> str:
         <div style="padding: 3px 4px 0;">
           <div class="drow" style="padding:2px 4px 4px;"><div class="txt"><div class="t">帧率</div></div></div>
           {seg(["省电", "均衡", "流畅"], 2)}
-          <div class="s" style="font-size:8.6px;padding:6px 4px 2px;color:#70747b;">省电约 5fps · 均衡约 10fps · 流畅按最高速率轮询</div>
+          <div class="s" style="font-size:8.4px;padding:6px 4px 2px;color:#70747b;">省电约 5fps · 均衡约 12fps · 流畅最高约 60fps</div>
         </div>
         <div class="divider" style="margin:4px 0 0;"></div>
         {switch_row("默认横屏", "进入取景页时自动旋转为横屏", False)}
         <div class="divider"></div>
         {switch_row("屏幕常亮", "取景页保持屏幕不锁定", True)}
+      </div>
+      <div class="dsec">连接</div>
+      <div class="dcard">
+        {switch_row("后台保活", "连接相机后保持 Wi‑Fi 与相机会话（显示常驻通知；锁屏或切到后台不轻易断开）", True)}
       </div>
       <div class="dsec">相册</div>
       <div class="dcard">
@@ -253,7 +263,7 @@ def settings_screen() -> str:
       </div>
       <div class="dsec">关于</div>
       <div class="dcard flush">
-        <div class="drow"><div class="txt"><div class="t" style="font-weight:500;color:#3b3e43;">版本</div></div><span class="val">1.0.0</span></div>
+        <div class="drow"><div class="txt"><div class="t" style="font-weight:500;color:#3b3e43;">版本</div></div><span class="val">2.0.1</span></div>
         <div class="divider" style="margin:0 8px;"></div>
         <div class="drow"><div class="txt"><div class="t" style="font-weight:500;color:#3b3e43;">检查更新</div></div><span class="chev">{ic('chevR', 14)}</span></div>
         <div class="divider" style="margin:0 8px;"></div>
@@ -272,7 +282,7 @@ def settings_screen() -> str:
 # --------------------------------------------------------------------------- #
 # Screen: live view
 # --------------------------------------------------------------------------- #
-def liveview_screen(wheel: bool = True, eshutter_on: bool = False, wheel_key: str = "ISO") -> str:
+def liveview_screen(wheel: bool = True, eshutter_on: bool = False, wheel_key: str = "ISO", focus: str = "AF-S") -> str:
     tiles = [
         ("曝光", "+0.0", False),
         ("白平衡", "日光", False),
@@ -296,11 +306,10 @@ def liveview_screen(wheel: bool = True, eshutter_on: bool = False, wheel_key: st
           </div>
           <div class="wclose">{ic('close', 15)}</div>
         </div>"""
+    focus_html = f"""
+      <div class="capbtn">{ic('focus', 11, 2)} 对焦 {focus}</div>"""
     eshut_html = f"""
-      <div class="eshut">
-        <div class="lbl">使用<br>电子快门</div>
-        <div class="switch{" on" if eshutter_on else ""}"><i></i></div>
-      </div>"""
+      <div class="capbtn{" on" if eshutter_on else ""}">{ic('bolt', 11)} 使用电子快门</div>"""
     return f"""
     <div class="lv-body">
       <div class="viewfinder">
@@ -317,7 +326,7 @@ def liveview_screen(wheel: bool = True, eshutter_on: bool = False, wheel_key: st
         {wheel_html}
         <div class="ptiles">{tiles_html}</div>
         <div class="shutter-row">
-          <div class="spacer100"></div>
+          {focus_html}
           <div class="shutter-btn"><i></i></div>
           {eshut_html}
         </div>
@@ -343,9 +352,9 @@ def liveview_landscape() -> str:
           <div class="ptile"><span class="pl">曝光</span><span class="pv">+0.0</span></div>
         </div>
         <div class="shutter-row">
-          <div class="spacer100"></div>
+          <div class="capbtn">{ic('focus', 11, 2)} 对焦 AF-S</div>
           <div class="shutter-btn"><i></i></div>
-          <div class="eshut"><div class="lbl">使用<br>电子快门</div><div class="switch"><i></i></div></div>
+          <div class="capbtn">{ic('bolt', 11)} 使用电子快门</div>
         </div>
       </div>"""
     return f"""
@@ -382,24 +391,87 @@ def tools_home_body() -> str:
         </div>
         <div class="tools-sub">把参数算清楚，把时间拍下来</div>
       </div>
-      <div class="interval-hero">
-        <span class="hero-badge">推荐</span>
-        <div class="title">间隔拍摄</div>
-        <div class="st">App 控制 / 相机内置 · 双模式</div>
-        <div class="sm">{ic('timer', 12, 2)} App 设置或读取相机设置 · 一键间隔拍摄</div>
-        <div class="go">{ic('chevR', 19, 2.2)}</div>
+      <div style="height:9px;"></div>
+      <div class="hubcard">
+        <div class="hub-head">
+          <div class="hub-icon">A</div>
+          <div class="hub-meta">
+            <div class="hub-eyebrow">当前模式</div>
+            <div class="hub-title">光圈优先 <small style="font-size:8.6px;color:#70747b;font-weight:500;margin-left:5px;">快门由相机匹配</small></div>
+          </div>
+          <div class="hub-go">{ic('chevR', 15, 2.1)}</div>
+        </div>
+        <div class="hub-div"></div>
+        <div class="hub-readouts">
+          <div class="hub-ro"><div class="l">光圈</div><div class="v">f/2.8</div></div>
+          <div class="hub-sep"></div>
+          <div class="hub-ro"><div class="l">快门</div><div class="v">1/250s</div></div>
+          <div class="hub-sep"></div>
+          <div class="hub-ro"><div class="l">ISO</div><div class="v">400</div></div>
+          <div class="hub-sep"></div>
+          <div class="hub-ro"><div class="l">曝光</div><div class="v">+0.0</div></div>
+        </div>
+        <div class="hub-pills">
+          <div class="hub-pill"><span>WB</span>日光</div>
+          <div class="hub-pill"><span>AF</span>AF-S</div>
+          <div class="hub-pill"><span>测光</span>矩阵</div>
+        </div>
+      </div>
+      <div class="hubcard interval">
+        <div class="hub-head">
+          <div class="hub-icon">{ic('timer', 22, 2)}</div>
+          <div class="hub-meta">
+            <div class="hub-eyebrow">双模式</div>
+            <div class="hub-title">间隔拍摄</div>
+            <div class="hub-sub">App 控制 / 相机内置</div>
+          </div>
+          <div class="hub-go">{ic('chevR', 15, 2.1)}</div>
+        </div>
+        <div class="hub-div"></div>
+        <div class="hub-summary">{ic('timer', 12, 2)} App 设置或读取相机设置 · 一键间隔拍摄</div>
+        <div class="hub-pills">
+          <div class="hub-pill">App 控制</div>
+          <div class="hub-pill">相机内置</div>
+          <div class="hub-pill">双模式</div>
+        </div>
+      </div>
+      <div class="hubcard">
+        <div class="hub-head">
+          <div class="hub-icon">{ic('bracket', 22, 2.1)}</div>
+          <div class="hub-meta">
+            <div class="hub-eyebrow">相机当前包围</div>
+            <div class="hub-title">自动包围</div>
+            <div class="hub-sub">相机原生包围 · 曝光 / 白平衡 / ADL</div>
+          </div>
+          <div class="hub-go">{ic('chevR', 15, 2.1)}</div>
+        </div>
+        <div class="hub-div"></div>
+        <div class="hub-readouts">
+          <div class="hub-ro"><div class="l">当前模式</div><div class="v">A</div></div>
+          <div class="hub-sep"></div>
+          <div class="hub-ro"><div class="l">原包围</div><div class="v">OFF</div></div>
+          <div class="hub-sep"></div>
+          <div class="hub-ro"><div class="l">HDR</div><div class="v">OFF</div></div>
+          <div class="hub-sep"></div>
+          <div class="hub-ro"><div class="l">曝光步长</div><div class="v">1/3 档</div></div>
+        </div>
+        <div class="hub-pills">
+          <div class="hub-pill"><span>AE</span>曝光</div>
+          <div class="hub-pill"><span>WB</span>白平衡</div>
+          <div class="hub-pill"><span>ADL</span>动态 D-Lighting</div>
+        </div>
       </div>
       <div class="tsection"><span class="t">计算与参考</span></div>
       <div class="tgrid">
         <div class="tcard"><span class="badge">ND</span><div><div class="tt">ND 长曝光</div><div class="ts">减光镜下的快门换算</div></div></div>
         <div class="tcard"><span class="badge">DOF</span><div><div class="tt">景深 / 超焦距</div><div class="ts">对焦范围与超焦距</div></div></div>
-        <div class="tcard"><span class="badge">FOV</span><div><div class="tt">等效焦距 / 视角</div><div class="ts">DX ↔ FX 与视场角</div></div></div>
-        <div class="tcard"><span class="badge">GB</span><div><div class="tt">存储 / 续航估算</div><div class="ts">按格式预估可拍张数</div></div></div>
+        <div class="tcard"><span class="badge">1.5×</span><div><div class="tt">等效焦距 / 视角</div><div class="ts">DX ↔ FX 与视场角</div></div></div>
+        <div class="tcard"><span class="badge">{ic('sd', 16, 1.9)}</span><div><div class="tt">存储 / 续航估算</div><div class="ts">按格式预估可拍张数</div></div></div>
       </div>
-      <div class="tsection"><span class="t">拍摄辅助</span><span class="r">规划中</span></div>
-      <div class="tgrid">
-        <div class="tcard planned"><span class="badge">{ic('timer', 14)}</span><div><div class="tt">B 门 / 长曝光计时</div><div class="ts">倒计时提醒</div></div></div>
-        <div class="tcard planned"><span class="badge">{ic('grid', 14)}</span><div><div class="tt">水平仪</div><div class="ts">俯仰与水平参考</div></div></div>
+      <div class="tsection"><span class="t">拍摄辅助</span></div>
+      <div style="display:flex;flex-direction:column;gap:6px;">
+        <div class="trow"><span class="badge">{ic('timer', 16, 1.9)}</span><div><div class="tt">B 门 / 长曝光计时</div><div class="ts">读取相机快门，倒计时与 B 门控制</div></div><span class="arr">{ic('chevR', 15, 2)}</span></div>
+        <div class="trow"><span class="badge">{ic('level', 16, 1.9)}</span><div><div class="tt">水平仪</div><div class="ts">相机水平、俯仰与竖拍参考</div></div><span class="arr">{ic('chevR', 15, 2)}</span></div>
       </div>
     </div>"""
 
@@ -1087,6 +1159,329 @@ def watermark_art_screen() -> str:
     </div>"""
 
 
+
+# --------------------------------------------------------------------------- #
+# Screens: parameter settings (v2.0.0+)
+# --------------------------------------------------------------------------- #
+def params_screen(sheet: bool = False) -> str:
+    def tile(label, value, hint, locked=False, small=False, mark=True):
+        cls = "ptile2 locked" if locked else "ptile2"
+        right = f'<span class="lock">{ic("lock", 11)}</span>' if locked else (f'<span class="mark"><i></i></span>' if mark else "")
+        val_cls = "val sm" if small else "val"
+        return (
+            f'<div class="{cls}"><div class="top"><span class="lbl">{label}</span>{right}</div>'
+            f'<div class="{val_cls}">{value}</div><div class="hint">{hint}</div></div>'
+        )
+
+    exposure = (
+        tile("光圈", "f/2.8", "点击调整")
+        + tile("快门", "1/250s", "A 模式自动匹配", locked=True)
+        + tile("ISO", "400", "点击调整")
+        + tile("曝光补偿", "+0.0", "点击调整")
+    )
+    color = tile("白平衡", "日光", "点击调整") + tile("测光", "矩阵测光", "点击调整", small=True)
+    focus = tile("对焦模式", "AF-S", "点击调整") + tile("对焦区域", "单点 AF", "点击调整", small=True)
+
+    sheet_html = ""
+    if sheet:
+        sheet_html = f"""
+        <div class="sheet-scrim"></div>
+        <div class="picker-sheet">
+          <div class="grab"></div>
+          <div class="ps-head">
+            <div class="txt">
+              <div class="ps-eyebrow">调整 · 光圈</div>
+              <div class="ps-value-row"><span class="ps-value">f/2.8</span><span class="ps-cur">当前值</span></div>
+            </div>
+            <div class="ps-close">{ic('close', 14)}</div>
+          </div>
+          <div class="ps-wheel">
+            <div class="ps-slot"></div>
+            <div class="ps-vals">
+              <span>f/2.2</span><span>f/2.5</span><span class="sel">f/2.8</span><span>f/3.2</span><span>f/3.5</span>
+            </div>
+          </div>
+          <div class="ps-hint">左右拖动或点选 · 写入后立即同步到相机</div>
+          <div class="ps-done">{ic('check', 16, 2.8)} 完成</div>
+        </div>"""
+
+    body = f"""
+    <div class="subpage" style="position: relative;">
+      <div class="topbar">
+        <div class="back">{ic('chevL', 19)}</div>
+        <div class="tb-text">
+          <div class="crumb">TOOLBOX&nbsp;&nbsp;/&nbsp;&nbsp;CAMERA</div>
+          <div class="ttl">参数设置</div>
+        </div>
+      </div>
+      <div class="params-body">
+        <div class="pmode-card">
+          <div class="pmode-glyph">A</div>
+          <div class="pmode-info">
+            <div class="pmode-eyebrow">相机当前模式</div>
+            <div class="pmode-title">光圈优先 A</div>
+            <div class="pmode-desc">你决定光圈，相机会匹配快门</div>
+          </div>
+          <div class="sync-capsule"><span class="dot"></span>自动同步</div>
+        </div>
+        <div class="pgroup-head" style="margin-top:4px;"><span class="t">曝光</span><span class="c">3 项可调 · 1 项不可调</span></div>
+        <div class="pgrid">{exposure}</div>
+        <div class="pgroup-head"><span class="t">色彩与测光</span><span class="c">2 项可调</span></div>
+        <div class="pgrid">{color}</div>
+        <div class="pgroup-head"><span class="t">对焦</span><span class="c">2 项可调</span></div>
+        <div class="pgrid">{focus}</div>
+        <div class="pfoot" style="margin-top:4px;"><span class="dot" style="width:5px;height:5px;"></span>相机参数实时回传 · 置灰项为当前模式不可调</div>
+      </div>
+      {sheet_html}
+    </div>"""
+    return body
+
+
+def phone_params(sheet: bool = False) -> str:
+    return f"""
+    <div class="phone"><div class="screen">
+      {statusbar()}
+      {params_screen(sheet)}
+      <div class="homebar"></div>
+    </div></div>"""
+
+
+# --------------------------------------------------------------------------- #
+# Screens: auto bracketing (v2.0.0+)
+# --------------------------------------------------------------------------- #
+def bracket_setup_screen() -> str:
+    return f"""
+    <div class="subpage">
+      <div class="topbar">
+        <div class="back">{ic('chevL', 19)}</div>
+        <div class="tb-text">
+          <div class="crumb">实用功能&nbsp;&nbsp;/&nbsp;&nbsp;自动包围</div>
+          <div class="ttl">自动包围</div>
+        </div>
+        <span class="pill-good"><span class="dot" style="width:5px;height:5px;"></span>Z50II 已连接</span>
+      </div>
+      <div class="b-body">
+        <div class="b-mode-card">
+          <div class="b-mode-top">
+            <div class="b-glyph">A</div>
+            <div class="b-mode-info">
+              <div class="pmode-eyebrow">相机当前模式</div>
+              <div class="pmode-title" style="font-size:16px;">光圈优先 A</div>
+              <div class="pmode-desc">你决定光圈，相机匹配快门</div>
+            </div>
+            <div class="b-sync"><div class="l1"><span class="dot" style="width:5px;height:5px;"></span>实时同步</div><div class="l2">刚刚同步</div></div>
+          </div>
+          <div class="b-meta-row">
+            <div class="meta-chip"><div class="k">原包围</div><div class="v">OFF</div></div>
+            <div class="meta-chip"><div class="k">HDR</div><div class="v">OFF</div></div>
+            <div class="meta-chip"><div class="k">曝光步长</div><div class="v">1/3 档</div></div>
+          </div>
+        </div>
+        <div class="bsection-head"><span class="t">包围类型</span><span class="r">相机原生 · AE ONLY</span></div>
+        <div class="type-seg"><span class="s on">曝光</span><span class="s">白平衡</span><span class="s">动态 D-Lighting</span></div>
+        <div class="b-preview">
+          <div class="b-preview-head"><span class="t">曝光序列</span><span class="s">5 张 · 步长 ±1.0 EV</span></div>
+          <div class="b-frames">
+            <div class="bframe"><i style="filter:brightness(.34) saturate(.8);"></i><span>-2.0</span></div>
+            <div class="bframe"><i style="filter:brightness(.62);"></i><span>-1.0</span></div>
+            <div class="bframe base"><i></i><span>0.0</span></div>
+            <div class="bframe"><i style="filter:brightness(1.28) saturate(1.05);"></i><span>+1.0</span></div>
+            <div class="bframe"><i style="filter:brightness(1.6) saturate(1.12);"></i><span>+2.0</span></div>
+          </div>
+          <div class="b-preview-foot"><span>欠曝 ←</span><span class="mid">基准 0.0 EV · 顺序 0 → - → +</span><span>→ 过曝</span></div>
+        </div>
+        <div class="b-params">
+          <div class="b-params-head"><span class="t">包围参数</span><span class="r">3 项可调 · 1 项不可调</span></div>
+          <div class="b-param-grid">
+            <div class="bptile"><div class="l">张数</div><div class="v">5 张</div><div class="h">点击调整</div></div>
+            <div class="bptile"><div class="l">步长</div><div class="v">±1.0 EV</div><div class="h">点击调整</div></div>
+            <div class="bptile"><div class="l">拍摄顺序</div><div class="v" style="font-size:13px;">0 → - → +</div><div class="h">点击调整</div></div>
+            <div class="bptile locked"><div class="l">M 模式变化量</div><div class="v">--</div><div class="h">仅 M 档生效</div></div>
+          </div>
+        </div>
+        <div class="b-foot">使用相机原生包围 · 结束或取消后恢复原设置</div>
+        <div class="btn-primary sm">{ic('play', 15)} 开始包围拍摄</div>
+        <div class="b-cta-meta">共 5 张 · 约 5 秒</div>
+      </div>
+    </div>"""
+
+
+def bracket_running_screen() -> str:
+    seq = [
+        ("0.0", "done", "filter:brightness(.56);"),
+        ("-1.0", "done", "filter:brightness(.72);"),
+        ("+1.0", "active", "filter:brightness(1.26) saturate(1.06);"),
+        ("-2.0", "pending", "filter:brightness(.36) saturate(.85);"),
+        ("+2.0", "pending", "filter:brightness(1.55) saturate(1.12);"),
+    ]
+    film = "".join(
+        f'<div class="bfilm {cls}"><i style="{filt}"></i><span>{label}</span></div>'
+        for label, cls, filt in seq
+    )
+    return f"""
+    <div class="subpage">
+      <div class="brun-scroll">
+        <div class="brun-hero">
+          <div class="brun-top">
+            <div class="brun-back">{ic('chevL', 18)}</div>
+            <div class="brun-pill"><span class="dot"></span>包围拍摄中</div>
+          </div>
+          <div>
+            <div class="brun-title">包围拍摄中</div>
+            <div class="brun-sub">NIKON Z50II · AE ONLY · 5 张 · 步长 ±1.0 EV</div>
+          </div>
+        </div>
+        <div class="brun-body">
+          <div class="brun-progress">
+            <div class="brun-ring"><div class="ri"><div class="rn">3/5</div><div class="rl">已拍摄</div></div></div>
+            <div class="brun-pmain">
+              <div class="brun-ptitle">第 3 张 / 共 5 张</div>
+              <div class="brun-psub">正在拍摄 +1.0 EV</div>
+              <div class="brun-pbar"><i></i></div>
+              <div class="brun-times"><span>17:42:10 开始</span><span>预计结束 17:42:20</span></div>
+              <div class="brun-metrics">
+                <div class="brun-metric"><div class="l">已用时间</div><div class="v">00:06</div></div>
+                <div class="brun-metric"><div class="l">预计剩余</div><div class="v">00:04</div></div>
+                <div class="brun-metric"><div class="l">已拍摄</div><div class="v amber">3/5</div></div>
+              </div>
+            </div>
+          </div>
+          <div class="brun-seq">
+            <div class="brun-seq-head"><span class="t">曝光序列</span><span class="s">顺序 0 → - → +</span></div>
+            <div class="brun-film">{film}</div>
+            <div class="brun-seq-hint">下一张 -2.0 EV · 相机就绪后自动继续</div>
+          </div>
+          <div class="brun-restore">
+            <div class="ico">{ic('refresh', 15)}</div>
+            <div class="txt"><div class="t">结束后自动恢复相机原设置</div><div class="s">原包围 OFF · HDR OFF · 曝光步长 1/3 档</div></div>
+            <span class="pill">已快照</span>
+          </div>
+          <div class="brun-foot" style="margin-top:6px;">相机原生包围 · 请保持 App 在前台与相机连接</div>
+          <div class="brun-actions"><div class="btn-danger">{ic('stop', 13)} 停止拍摄</div></div>
+        </div>
+      </div>
+    </div>"""
+
+
+# --------------------------------------------------------------------------- #
+# Screens: bulb timer & camera level (v1.1.1+)
+# --------------------------------------------------------------------------- #
+def bulb_screen() -> str:
+    return f"""
+    <div class="subpage">
+      <div class="topbar">
+        <div class="back">{ic('chevL', 19)}</div>
+        <div class="tb-text">
+          <div class="crumb">实用功能&nbsp;&nbsp;/&nbsp;&nbsp;B 门 · 长曝光</div>
+          <div class="ttl">长曝光计时</div>
+        </div>
+        <span class="pill-good"><span class="dot" style="width:5px;height:5px;"></span>已连接</span>
+      </div>
+      <div class="bulb-body">
+        <div class="bcard">
+          <div class="bcard-head"><span class="bnum">01</span><span class="bt">相机状态</span><span class="bs">当前曝光参数</span><span class="br">同步相机</span></div>
+          <div class="cam-tiles">
+            <div class="cam-tile"><div class="l">拍摄模式</div><div class="v">手动 M</div></div>
+            <div class="cam-tile"><div class="l">快门速度</div><div class="v">Bulb</div></div>
+          </div>
+          <div class="cam-remain">相机曝光中 · 剩余 18 s</div>
+        </div>
+        <div class="timer-card">
+          <div class="tring"><div class="ti"><div class="tn">00:12</div><div class="tl">已曝光 · 目标 30 秒</div></div></div>
+          <div class="timer-sub">B 门曝光中 · 计时结束后自动松开快门</div>
+          <div class="timer-btns">
+            <div class="tbtn danger">{ic('stop', 12)} 停止</div>
+            <div class="tbtn" style="opacity:.55;">{ic('refresh', 12)} 重置</div>
+          </div>
+        </div>
+        <div class="bcard">
+          <div class="bcard-head"><span class="bnum">02</span><span class="bt">时长设置</span><span class="bs">倒计时或 B 门曝光时长</span></div>
+          <div class="preset-row">
+            <span class="chip">5s</span><span class="chip">10s</span><span class="chip">15s</span><span class="chip on">30s</span><span class="chip">60s</span><span class="chip">120s</span><span class="chip">300s</span>
+          </div>
+          <div class="stepper-row">
+            <span class="stepbtn">-5s</span><span class="stepbtn">-1s</span><span class="target-val">30 s</span><span class="stepbtn">+1s</span><span class="stepbtn">+5s</span>
+          </div>
+        </div>
+        <div class="bcard">
+          <div class="bcard-head"><span class="bnum">03</span><span class="bt">由相机 B 门控制</span><span class="bs">自动按下与松开快门</span><span style="margin-left:auto;"><span class="switch sm on"><i></i></span></span></div>
+          <div class="remote-row">
+            <div class="txt">正在曝光 · 计时结束后自动松开快门；结束后自动恢复原拍摄模式与快门设置。</div>
+          </div>
+        </div>
+        <div class="bcard">
+          <div class="bcard-head"><span class="bnum">04</span><span class="bt">曝光记录</span><span class="bs">最近 30 条保存在本机</span><span class="br" style="background:#eae8e2;color:#5b6068;">清空</span></div>
+          <div class="rec-list">
+            <div class="rec-row"><b>17:41</b><span>30.0 s · M · Bulb</span><span class="rec-badge remote" style="margin-left:auto;">远程 B 门</span></div>
+            <div class="rec-row"><b>17:36</b><span>15.0 s · M · Bulb</span><span class="rec-badge local" style="margin-left:auto;">本地计时</span></div>
+          </div>
+        </div>
+      </div>
+    </div>"""
+
+
+def level_screen() -> str:
+    def tilt_ticks():
+        return "".join('<i class="mid"></i>' if i == 6 else "<i></i>" for i in range(13))
+
+    return f"""
+    <div class="subpage">
+      <div class="topbar">
+        <div class="back">{ic('chevL', 19)}</div>
+        <div class="tb-text">
+          <div class="crumb">实用功能&nbsp;&nbsp;/&nbsp;&nbsp;水平仪</div>
+          <div class="ttl">水平仪</div>
+        </div>
+        <span class="pill-good"><span class="dot" style="width:5px;height:5px;"></span>相机已连接</span>
+      </div>
+      <div class="level-body">
+        <div class="lvcard">
+          <div class="lvcard-head">
+            <div><div class="t">横滚 Roll</div><div class="s">相机绕镜头轴倾斜</div></div>
+            <span class="lv-status">水平</span>
+          </div>
+          <div class="roll-wrap">
+            <div class="roll-gauge">
+              <span class="tick top"></span><span class="tick bottom"></span><span class="tick left"></span><span class="tick right"></span>
+              <span class="horizon"></span><span class="sub-line"></span><span class="center-ring"></span>
+            </div>
+            <div class="roll-read">0.0°</div>
+            <div class="roll-hint">0° 水平 · 90° 竖拍</div>
+          </div>
+        </div>
+        <div class="lvcard">
+          <div class="lvcard-head">
+            <div><div class="t">俯仰 Pitch</div><div class="s">上仰 / 下俯角度</div></div>
+            <span class="lv-status">水平</span>
+          </div>
+          <div class="tilt-track">
+            <div class="line"></div><div class="ticks">{tilt_ticks()}</div><div class="dot"></div>
+          </div>
+          <div class="tilt-labels"><span>下俯</span><span>0°</span><span>上仰</span></div>
+        </div>
+        <div class="lvcard">
+          <div class="lvcard-head">
+            <div><div class="t">竖拍 Yaw</div><div class="s">竖拍握持侧朝上或朝下时的水平参考</div></div>
+            <span class="lv-status">水平</span>
+          </div>
+          <div class="tilt-track">
+            <div class="line"></div><div class="ticks">{tilt_ticks()}</div><div class="dot"></div>
+          </div>
+          <div class="tilt-labels"><span>-30°</span><span>0°</span><span>+30°</span></div>
+        </div>
+        <div class="lvcard">
+          <div class="lvcard-head"><div><div class="t">传感器读数</div><div class="s">来自相机水平传感器</div></div></div>
+          <div style="margin-top:3px;">
+            <div class="lv-sum-line"><span class="k">横滚 Roll</span><span class="v">0.0°</span><span class="st">水平</span></div>
+            <div class="lv-sum-line"><span class="k">俯仰 Pitch</span><span class="v">0.0°</span><span class="st">水平</span></div>
+            <div class="lv-sum-line"><span class="k">竖拍 Yaw</span><span class="v">0.0°</span><span class="st">水平</span></div>
+          </div>
+        </div>
+        <div class="lv-foot">数据来自相机水平传感器实时轮询（不会主动推送）</div>
+      </div>
+    </div>"""
+
+
 # --------------------------------------------------------------------------- #
 # Board builders
 # --------------------------------------------------------------------------- #
@@ -1121,9 +1516,9 @@ html, body {{ width: {width}px; height: {height}px; overflow: hidden; }}
 def fig_00_cover() -> str:
     cover_phones = f"""
       <div class="cover-phones">
-        <div class="p1">{phone(connect_idle_body(), tab=0)}</div>
-        <div class="p2">{phone(liveview_screen(wheel=True), tab=1)}</div>
-        <div class="p3">{phone(tools_home_body(), tab=2)}</div>
+        <div class="p1">{phone(params_screen(False), tab=None)}</div>
+        <div class="p2">{phone(tools_home_body(), tab=2)}</div>
+        <div class="p3">{phone(liveview_screen(wheel=True), tab=1)}</div>
       </div>"""
     return f"""<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><style>
 html, body {{ width: 1800px; height: 820px; overflow: hidden; }}
@@ -1136,15 +1531,15 @@ html, body {{ width: 1800px; height: 820px; overflow: hidden; }}
     <div class="cover-left">
       <div class="brandline"><img src="../assets/icon.png" alt=""><b>Ni</b>Conn&nbsp;&nbsp;·&nbsp;&nbsp;用户使用手册&nbsp;&nbsp;·&nbsp;&nbsp;USER MANUAL</div>
       <h1>NiConn<br><span class="hl">使用手册</span></h1>
-      <div class="csub">尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印<br>从连接相机到实时取景、间隔拍摄、相册下载与照片水印的完整操作指南。</div>
+      <div class="csub">尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印<br>参数设置、自动包围、间隔拍摄、相册与水印的完整指南。</div>
       <div class="cover-pills">
-        <span class="cp hot">v1.0.0</span>
+        <span class="cp hot">v2.0.1</span>
         <span class="cp">Android 8.0+</span>
-        <span class="cp">轻量浅色界面</span>
-        <span class="cp">模拟界面图</span>
+        <span class="cp">浅色模拟界面</span>
+        <span class="cp">15 张流程插图</span>
       </div>
       <div class="cover-meta">
-        <span>VERSION 1.0.0</span><span>2026-12</span><span>适用：Nikon Z50II（实测）</span>
+        <span>VERSION 2.0.1</span><span>2026-12-30</span><span>适用：Nikon Z50II（实测）</span>
       </div>
     </div>
     {cover_phones}
@@ -1169,34 +1564,35 @@ def fig_01_connect() -> str:
         "手机开热点 → 相机加入热点并停留在配对界面 → App 内发现、配对、重连。连接完成后自动读取型号、固件、快门次数、电量、SD 卡与镜头信息。",
         stage,
         "FIG. 01 / 连接流程",
-        foot="<span><b>模拟示意图</b>：界面与数值为演示数据，请以真机实际显示为准。</span><span>对应章节：<b>3 连接相机</b></span>",
+        foot="<span><b>模拟示意图</b>：界面与数值为演示数据，请以真机实际显示为准。</span><span>对应章节：<b>4 连接相机</b></span>",
     )
 
 
 def fig_02_settings() -> str:
     side_items = [
         ("01", "主题与语言", "跟随系统 / 浅色 / 深色即时切换；语言支持跟随系统、中文、English，无需重启手机。"),
-        ("02", "实时取景", "帧率<strong>省电约 5fps · 均衡约 10fps · 流畅</strong>；默认横屏让进入取景页时自动转为横屏；屏幕常亮避免取景时熄屏。"),
-        ("03", "相册", "缩略图列数 3 / 4 / 5 列，长图或小屏可自由调整网格密度。"),
-        ("04", "诊断", "导出日志（系统分享面板）或清空日志，遇到协议、连接问题时可随反馈一并提供。"),
-        ("05", "关于与更新", "查看版本、检查更新、打开 GitHub 仓库；更新检查基于 Releases 网页端点，不消耗 GitHub API 配额。"),
+        ("02", "实时取景", "帧率分档：<strong>省电约 5fps · 均衡约 12fps · 流畅最高约 60fps</strong>（受相机与无线链路限制）；另有默认横屏、屏幕常亮。"),
+        ("03", "连接（后台保活）", "默认开启。连接相机期间以前台服务 + 常驻通知 + 唤醒锁 / Wi‑Fi 锁与 PTP/IP 心跳保持会话；关闭后不启动保活服务。"),
+        ("04", "相册", "缩略图列数 3 / 4 / 5 列，长图或小屏可自由调整网格密度。"),
+        ("05", "诊断", "导出日志（系统分享面板）或清空日志，遇到协议、连接问题时可随反馈一并提供。"),
+        ("06", "关于与更新", "查看版本 2.0.1、检查更新、打开 GitHub 仓库；更新检查基于 Releases 网页端点，不消耗 GitHub API 配额。"),
     ]
     items_html = "".join(
-        f'<div class="side-item"><div class="bar" style="height:{86 if i in (0, 1, 4) else 70}px;"></div><div><h3>{t} <em>{n}</em></h3><p>{d}</p></div></div>'
+        f'<div class="side-item"><div class="bar" style="height:{78 if i in (0, 1, 3, 5) else 68}px;"></div><div><h3>{t} <em>{n}</em></h3><p>{d}</p></div></div>'
         for i, (n, t, d) in enumerate(side_items)
     )
     stage = f"""
     <div style="display:flex; gap:64px; align-items:flex-start; padding: 0 76px; width: 100%;">
       {phone(settings_screen(), tab=None)}
-      <div class="side" style="padding-top: 10px; max-width: 740px;">{items_html}</div>
+      <div class="side" style="padding-top: 6px; max-width: 760px; gap:18px;">{items_html}</div>
     </div>"""
     return board_html(
         1500, 1150,
-        '设置抽屉：<span class="hl">外观、取景与诊断</span>都在这里',
+        '设置抽屉：<span class="hl">外观、连接与诊断</span>都在这里',
         "在「连接」页点击左上角 NiConn 标题或右上角齿轮，设置抽屉从左侧滑出；点击遮罩或关闭按钮收起。",
         stage,
         "FIG. 02 / 设置",
-        foot="<span><b>提示</b>：设置项即时生效并持久保存；切换语言后界面立即刷新。</span><span>对应章节：<b>8 设置与更新</b></span>",
+        foot="<span><b>提示</b>：设置项即时生效并持久保存；切换语言后界面立即刷新。</span><span>对应章节：<b>5 设置与更新</b></span>",
         stage_top=180,
     )
 
@@ -1204,24 +1600,24 @@ def fig_02_settings() -> str:
 def fig_03_liveview() -> str:
     stage = f"""
     <div class="parrow tight">
-      {pcol(phone(liveview_screen(wheel=False, eshutter_on=True), tab=1), "1", "取景与对焦", "点按画面对焦，AF 框由相机回传")}
-      {pcol(phone(liveview_screen(wheel=True, eshutter_on=False), tab=1), "2", "参数滚轮", "点击参数块，在上方内联展开")}
+      {pcol(phone(liveview_screen(wheel=False, eshutter_on=True, focus="AF-S"), tab=1), "1", "取景与对焦", "对焦 AF-S 胶囊 · 电子快门 · 点按对焦")}
+      {pcol(phone(liveview_screen(wheel=True, eshutter_on=False, focus="AF-C"), tab=1), "2", "参数滚轮", "点击参数块，在上方内联展开")}
     </div>"""
     return board_html(
         1480, 1160,
-        '实时取景：<span class="hl">点按对焦</span>、滚轮调参、按快门',
-        "取景画面下方是五枚参数块（曝光 / 白平衡 / ISO / 快门 / 光圈）与快门按钮；点击任一参数块即可在其上方展开横向吸附滚轮，不遮挡取景画面。",
+        '实时取景：<span class="hl">对焦模式胶囊</span>、滚轮调参、按快门',
+        "快门左侧为「对焦」模式胶囊（点击循环切换 AF-S / AF-C / AF-A / MF），右侧为「使用电子快门」胶囊；五枚参数块点击后在上方内联展开横向吸附滚轮，不遮挡取景画面。",
         stage,
         "FIG. 03 / 实时取景",
-        foot="<span><b>使用电子快门</b>：开启后每次单张拍摄临时把相机静音模式写为 1，拍完（含失败/取消）恢复原值；相机拒绝时仅记日志、不阻断拍摄。</span>",
+        foot="<span><b>对焦模式</b>：读取并写入 StillFocusMode 0xD061，随 0.8 秒属性轮询与相机同步；未合焦、未连接等短暂提示约 3 秒后自动消失。</span>",
     )
 
 
 def fig_04_landscape() -> str:
     notes = [
-        ("01", "控件原地旋转", "横屏时控件仍停留在原区域、仅自身旋转 90°，取景画面自动放大铺满，不再有留白。"),
+        ("01", "控件原地旋转", "横屏时控件仍停留在原区域、仅自身旋转 90°；对焦与电子快门胶囊随控件旋转并自动撑开行高，不会越界。"),
         ("02", "滚轮同样可用", "参数滚轮展开在控件区内部，不遮挡取景画面；横屏拍摄时同样可以调 ISO、快门等参数。"),
-        ("03", "底部导航隐藏", "进入横屏取景后底部 Tab 栏自动收起，把完整的屏幕空间留给取景与操控。"),
+        ("03", "网格线贴合画面", "三分构图网格按实际显示画面计算并裁剪到可见图片区域，改为白色半透明分割线，竖屏 Fit 与横屏 Crop 下都准确。"),
     ]
     notes_html = "".join(f'<div class="note-card-b"><div class="n">{n}</div><h4>{t}</h4><p>{d}</p></div>' for n, t, d in notes)
     stage = f"""
@@ -1232,7 +1628,7 @@ def fig_04_landscape() -> str:
     return board_html(
         1440, 920,
         '横屏取景：<span class="hl">画面更大，控件原位旋转</span>',
-        "点击取景页右上角的旋转按钮，或在设置中开启「默认横屏」。横屏适合固定机位、手持低角度拍摄与边拍边调参数。",
+        "点击取景页右上角的旋转按钮，或在设置中开启「默认横屏」；横屏时底部 Tab 栏自动收起，把完整的屏幕空间留给取景与操控。",
         stage,
         "FIG. 04 / 横屏取景",
         stage_top=180,
@@ -1241,9 +1637,9 @@ def fig_04_landscape() -> str:
 
 def fig_05_tools_home() -> str:
     side_items = [
-        ("01", "间隔拍摄（推荐）", "支持 <b>App 控制</b> 与 <b>相机内置</b> 两种模式，在工具页最上方以独立大卡片进入。"),
+        ("01", "三张实时摘要卡", "<b>参数设置</b>（当前模式 + 8 项读数）、<b>间隔拍摄</b>（v2.0.1 浅色主视觉卡片）、<b>自动包围</b>（当前模式 / 原包围 / HDR / 曝光步长）统一设计语言与高度。"),
         ("02", "计算与参考", "ND 长曝光、景深 / 超焦距、等效焦距 / 视角、存储 / 续航估算，四个工具均可离线使用。"),
-        ("03", "拍摄辅助（规划中）", "B 门 / 长曝光计时、水平仪已在规划中，点击会提示将在后续版本上线。"),
+        ("03", "拍摄辅助", "B 门 / 长曝光计时与水平仪均已上线：读取相机当前快门与水平传感器，不再是「规划中」占位卡。"),
     ]
     items_html = "".join(
         f'<div class="side-item"><div class="bar" style="height:88px;"></div><div><h3>{t} <em>{n}</em></h3><p>{d}</p></div></div>'
@@ -1252,21 +1648,21 @@ def fig_05_tools_home() -> str:
     stage = f"""
     <div style="display:flex; gap:74px; align-items:flex-start; padding: 0 90px; width: 100%;">
       {phone(tools_home_body(), tab=2)}
-      <div class="side" style="padding-top: 12px; max-width: 700px;">{items_html}
-        <div class="note-card-b" style="margin-top:6px;">
+      <div class="side" style="padding-top: 8px; max-width: 700px; gap:20px;">{items_html}
+        <div class="note-card-b" style="margin-top:2px;">
           <div class="n">相机状态</div>
           <h4>连接状态一眼可见</h4>
-          <p>页面右上角显示相机连接胶囊；未连接时点击可跳转到「连接」页。间隔拍摄需要先连接相机，其余计算工具可离线直接使用。</p>
+          <p>页面右上角显示相机连接状态胶囊，未连接时点击可跳转到「连接」页。参数设置、间隔拍摄与自动包围需要先连接相机；计算工具与拍摄辅助中的本地功能可离线使用。</p>
         </div>
       </div>
     </div>"""
     return board_html(
-        1480, 1130,
-        '工具页：<span class="hl">间隔拍摄</span>与四个实用计算器',
-        "底部导航中间新增「工具」Tab，页面大标题为「实用功能」；最上方是间隔拍摄主卡片，下方分为「计算与参考」「拍摄辅助」两组。",
+        1480, 1150,
+        '工具页：<span class="hl">三张实时摘要卡</span>与六个可用工具',
+        "v2.0.1 起工具页顶部依次为参数设置、间隔拍摄、自动包围三张摘要卡（浅色模式下间隔拍摄卡片使用暖白主视觉），下方为「计算与参考」与「拍摄辅助」两组工具。",
         stage,
         "FIG. 05 / 工具页",
-        foot="<span>对应章节：<b>5 工具</b></span>",
+        foot="<span>对应章节：<b>7 工具</b></span>",
         stage_top=176,
     )
 
@@ -1305,7 +1701,58 @@ def fig_07_interval_builtin() -> str:
     )
 
 
-def fig_08_nd_dof() -> str:
+def fig_08_params() -> str:
+    stage = f"""
+    <div class="parrow tight">
+      {pcol(phone(params_screen(False), tab=None), "1", "参数设置 · 完整参数面板", "当前模式只读 · 三组 8 项参数 · 自动同步")}
+      {pcol(phone(params_screen(True), tab=None), "2", "参数设置 · 底部选择面板", "左右滑动 / 点选，松手或点选后提交")}
+    </div>"""
+    return board_html(
+        1480, 1160,
+        '参数设置：<span class="hl">当前模式只读，8 项参数集中调整</span>',
+        "工具页顶部摘要卡与参数设置页实时显示相机当前模式与拍摄参数；点击可调参数块弹出底部选择面板，置灰项保留实时读数并说明不可调原因。",
+        stage,
+        "FIG. 08 / 参数设置",
+        foot="<span><b>提示</b>：拍摄模式为只读展示（U1–U3 按 UserMode 解析实际模式），需在相机端切换；写入失败会提示并回读相机真实值。</span>",
+        stage_top=180,
+    )
+
+
+def fig_09_bracket() -> str:
+    stage = f"""
+    <div class="parrow tight">
+      {pcol(phone(bracket_setup_screen(), tab=None), "1", "自动包围 · 包围设置", "曝光 / 白平衡 / 动态 D-Lighting")}
+      {pcol(phone(bracket_running_screen(), tab=None), "2", "自动包围 · 运行中", "进度环、序列胶片条、原设置恢复")}
+    </div>"""
+    return board_html(
+        1480, 1160,
+        '自动包围：<span class="hl">相机原生曝光 / 白平衡 / ADL 包围</span>',
+        "支持 U1 / U2 / U3 用户模式解析；设置张数、步长、拍摄顺序等参数后一键逐张拍摄，完成、停止或异常后恢复相机原包围设置。",
+        stage,
+        "FIG. 09 / 自动包围",
+        foot="<span><b>限制</b>：白平衡包围需非 RAW 格式；动态 D-Lighting 包围需 SDR 色调；原生包围属性按 Z50II 规范接入，仍建议在真机确认读写与恢复行为。</span>",
+        stage_top=180,
+    )
+
+
+def fig_10_bulb_level() -> str:
+    stage = f"""
+    <div class="parrow tight">
+      {pcol(phone(bulb_screen(), tab=None), "1", "B 门 / 长曝光计时", "相机快门读取、预设时长、远程 B 门与曝光记录")}
+      {pcol(phone(level_screen(), tab=None), "2", "水平仪", "相机横滚 / 俯仰 / 竖拍角度实时显示")}
+    </div>"""
+    return board_html(
+        1480, 1160,
+        '拍摄辅助：<span class="hl">B 门 / 长曝光计时</span>与<span class="hl">相机水平仪</span>',
+        "B 门计时既可离线当纯倒计时使用，也可开启「由相机 B 门控制」自动按下与松开快门并恢复设置；水平仪直接读取相机角度属性，约 60Hz 刷新。",
+        stage,
+        "FIG. 10 / 拍摄辅助 · B 门与水平仪",
+        foot="<span><b>注意</b>：远程 B 门会短暂把相机切到 M 档 + Bulb，请保持连接并按需在结束后确认设置恢复；水平仪读数来自相机，不是手机传感器。</span>",
+        stage_top=180,
+    )
+
+
+def fig_11_nd_dof() -> str:
     stage = f"""
     <div class="parrow tight">
       {pcol(phone(nd_screen(), tab=None), "1", "ND 长曝光", "ND1000 + 1/125s → 8s")}
@@ -1316,13 +1763,13 @@ def fig_08_nd_dof() -> str:
         '计算工具：<span class="hl">ND 长曝光</span>与<span class="hl">景深 / 超焦距</span>',
         "「计算与参考」下的四个工具均可离线使用；输入参数后结果实时更新，右侧为按 Z50II / 全画幅常用参数生成的示例。",
         stage,
-        "FIG. 08 / 实用工具 · ND 与景深",
+        "FIG. 11 / 实用工具 · ND 与景深",
         foot="<span><b>结果仅供参考</b>：ND 结果超过 30 秒会提示改用 B 门；景深按薄透镜公式估算，未计入镜头呼吸与像差。</span>",
         stage_top=180,
     )
 
 
-def fig_09_fov_storage() -> str:
+def fig_12_fov_storage() -> str:
     stage = f"""
     <div class="parrow tight">
       {pcol(phone(fov_screen(), tab=None), "1", "等效焦距 / 视角", "DX 16mm ≈ FX 24mm")}
@@ -1333,13 +1780,13 @@ def fig_09_fov_storage() -> str:
         '计算工具：<span class="hl">等效焦距 / 视角</span>与<span class="hl">存储 / 续航估算</span>',
         "视角工具支持 DX / FX 画幅与水平 / 垂直 / 对角线视场角；存储工具在连接相机后自动读取 SD 可用容量与电量，未连接时也可手动输入估算。",
         stage,
-        "FIG. 09 / 实用工具 · 视角与存储",
-        foot="<span><b>规划中</b>：B 门 / 长曝光计时、水平仪尚未上线，工具页中会标注「规划中」并在点击时提示。</span>",
+        "FIG. 12 / 实用工具 · 视角与存储",
+        foot="<span>四个计算工具均为离线估算，结果仅供拍摄前参考，不代表相机的精确剩余张数或电量。</span>",
         stage_top=180,
     )
 
 
-def fig_10_gallery() -> str:
+def fig_13_gallery() -> str:
     stage = f"""
     <div class="parrow tight">
       {pcol(phone(gallery_grid_screen(), tab=3), "1", "照片网格", "3 列缩略图 · ALL / JPG / NEF 筛选")}
@@ -1350,13 +1797,13 @@ def fig_10_gallery() -> str:
         '相册：<span class="hl">JPG / NEF 角标</span>、筛选、多选与批量下载',
         "进入相册只拉取对象句柄列表，网格立即出现，缩略图按需加载；顶部提供格式筛选、刷新、打开下载位置与全选；下载时显示文件数、百分比与当前文件进度，可随时取消。",
         stage,
-        "FIG. 10 / 相册 · 网格与多选",
+        "FIG. 13 / 相册 · 网格与多选",
         foot="<span><b>手势</b>：长按照片进入选择模式；选择模式下单指滑动批量刷选 / 擦除，<b>双指滑动</b>照常滚动，拖到上下边缘自动滚动。</span>",
         stage_top=180,
     )
 
 
-def fig_11_viewer() -> str:
+def fig_14_viewer() -> str:
     stage = f"""
     <div class="parrow tight">
       {pcol(phone(gallery_viewer_screen(False), tab=3), "1", "大图查看", "快速预览 1080p，放大后按需加载预览")}
@@ -1367,13 +1814,13 @@ def fig_11_viewer() -> str:
         '相册：<span class="hl">大图查看</span>与照片信息',
         "点开照片先显示缩略图 / 缓存与 GetFhdPicture 1080p 快速预览；自动按 EXIF 旋转，双指围绕手指中心缩放、边界内拖动、双击复位；放大到 1.5 倍以上按需读取全分辨率预览。",
         stage,
-        "FIG. 11 / 相册 · 大图与信息",
-        foot="<span>右上角依次为 <b>照片信息</b>（i）、<b>旋转</b>（90°）、<b>关闭</b>；照片信息弹窗可滚动，关闭后回到大图。</span>",
+        "FIG. 14 / 相册 · 大图与信息",
+        foot="<span>右上角依次为 <b>照片信息</b>（i）、<b>旋转</b>（90°）、<b>关闭</b>；照片信息弹窗可滚动，关闭后回到大图。NEF 详情从文件头部读取 EXIF，无需下载整张 RAW。</span>",
         stage_top=180,
     )
 
 
-def fig_12_watermark() -> str:
+def fig_15_watermark() -> str:
     stage = f"""
     <div class="parrow tight">
       {pcol(phone(watermark_classic_screen(), tab=4), "1", "经典版式", "底部水印条四角排版 + 品牌 Logo")}
@@ -1384,7 +1831,7 @@ def fig_12_watermark() -> str:
         '照片水印：<span class="hl">经典版式</span>与<span class="hl">艺术版式</span>',
         "点击「从相册选择照片」通过系统文件选择器打开 JPG / NEF 原文件（保留完整 EXIF）；选图后立即渲染预览，显示项逐项开关，艺术版式可调主图边距与背景模糊。",
         stage,
-        "FIG. 12 / 照片水印",
+        "FIG. 15 / 照片水印",
         foot="<span><b>保存位置</b>：应用专属目录 <span class='mono'>Android/data/com.niconn.app/files/Watermark</span>；页内可一键打开保存文件夹。</span>",
         stage_top=180,
     )
@@ -1399,11 +1846,14 @@ FIGURES = {
     "fig-05-tools-home": fig_05_tools_home,
     "fig-06-interval-app": fig_06_interval_app,
     "fig-07-interval-builtin": fig_07_interval_builtin,
-    "fig-08-nd-dof": fig_08_nd_dof,
-    "fig-09-fov-storage": fig_09_fov_storage,
-    "fig-10-gallery": fig_10_gallery,
-    "fig-11-viewer": fig_11_viewer,
-    "fig-12-watermark": fig_12_watermark,
+    "fig-08-params": fig_08_params,
+    "fig-09-bracket": fig_09_bracket,
+    "fig-10-bulb-level": fig_10_bulb_level,
+    "fig-11-nd-dof": fig_11_nd_dof,
+    "fig-12-fov-storage": fig_12_fov_storage,
+    "fig-13-gallery": fig_13_gallery,
+    "fig-14-viewer": fig_14_viewer,
+    "fig-15-watermark": fig_15_watermark,
 }
 
 

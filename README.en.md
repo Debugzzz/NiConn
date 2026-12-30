@@ -17,7 +17,7 @@
 <p align="center"><a href="README.md">中文</a> | <strong>English</strong></p>
 
 <p align="center">
-  📖 <strong><a href="docs/USER_MANUAL.md">NiConn User Manual (Chinese, illustrated)</a></strong> · <a href="docs/NiConn_User_Manual_v1.0.0.pdf">Download PDF</a> · light-theme mockups / gestures / troubleshooting
+  📖 <strong><a href="docs/USER_MANUAL.md">NiConn User Manual (Chinese, illustrated)</a></strong> · <a href="docs/NiConn_User_Manual_v2.0.1.pdf">Download PDF</a> · light-theme mockups / gestures / troubleshooting
 </p>
 
 ---
