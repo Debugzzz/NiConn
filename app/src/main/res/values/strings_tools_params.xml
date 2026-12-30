@@ -27,6 +27,7 @@
     <string name="params_mode_desc_auto">相机自动完成全部曝光设置</string>
     <string name="params_mode_desc_scene">按所选场景自动匹配曝光参数</string>
     <string name="params_mode_desc_user">使用已保存的用户设置拍摄</string>
+    <string name="params_sync_auto">自动同步</string>
     <string name="params_sync_live">实时同步</string>
     <string name="params_sync_just_now">刚刚同步</string>
     <string name="params_sync_seconds_ago">%1$s 前</string>
@@ -74,6 +75,7 @@
 
     <!-- 工具页摘要卡 -->
     <string name="params_hub_title">参数设置</string>
+    <string name="params_hub_status_auto">自动同步</string>
     <string name="params_hub_status_live">实时同步 · 刚刚同步</string>
     <string name="params_hub_status_reading">正在读取…</string>
     <string name="params_hub_status_disconnected">相机未连接</string>

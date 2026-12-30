@@ -100,7 +100,7 @@ fun ParamsHubSummary(
                     )
                     Spacer(Modifier.width(5.dp))
                     Text(
-                        text = stringResource(R.string.params_hub_status_live),
+                        text = stringResource(R.string.params_hub_status_auto),
                         color = muted,
                         fontSize = 10.sp,
                         fontFamily = FontFamily.Monospace,

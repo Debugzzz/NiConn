@@ -27,6 +27,7 @@
     <string name="params_mode_desc_auto">Camera handles all exposure settings</string>
     <string name="params_mode_desc_scene">Exposure matched to the selected scene</string>
     <string name="params_mode_desc_user">Shoot with your saved user setting</string>
+    <string name="params_sync_auto">Auto sync</string>
     <string name="params_sync_live">Live sync</string>
     <string name="params_sync_just_now">Just synced</string>
     <string name="params_sync_seconds_ago">%1$s ago</string>
@@ -74,6 +75,7 @@
 
     <!-- Toolbox hub summary -->
     <string name="params_hub_title">Camera Settings</string>
+    <string name="params_hub_status_auto">Auto sync</string>
     <string name="params_hub_status_live">Live sync · Just synced</string>
     <string name="params_hub_status_reading">Reading…</string>
     <string name="params_hub_status_disconnected">Camera not connected</string>

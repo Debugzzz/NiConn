@@ -14,10 +14,12 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * 参数设置 ViewModel：
@@ -35,6 +37,9 @@ class CameraParamsViewModel(
     private var pollJob: Job? = null
     private var refreshJob: Job? = null
     private var errorClearJob: Job? = null
+
+    /** 排队中的写入数量（所有写入协程都在 Main 调度器上增减）。 */
+    private var pendingWrites = 0
 
     /** 幂等启动轮询；立即刷新一次，之后每 [POLL_MS] 刷新。 */
     fun start() {
@@ -61,13 +66,15 @@ class CameraParamsViewModel(
 
     /** 立即刷新一次（挂起，供测试与轮询循环直接调用）。 */
     suspend fun refreshNow() {
-        mutex.withLock {
-            try {
-                refreshLocked()
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                // 网络/IO 异常：保留已有数据，不崩溃。
+        withTimeoutOrNull(REFRESH_TIMEOUT_MS) {
+            mutex.withLock {
+                try {
+                    refreshLocked()
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    // 网络/IO 异常：保留已有数据，不崩溃。
+                }
             }
         }
     }
@@ -95,55 +102,69 @@ class CameraParamsViewModel(
         failureEn: String,
         write: suspend (DevicePropController) -> Boolean,
     ) {
-        if (_state.value.busy) return
         viewModelScope.launch {
-            if (_state.value.busy) return@launch
-            _state.value = _state.value.copy(busy = true)
+            pendingWrites += 1
+            _state.update { it.copy(busy = true) }
             try {
-                mutex.withLock {
-                    val session = currentSession()
-                    if (session == null) {
-                        _state.value = ParamsUiState(connected = false)
-                        return@withLock
-                    }
-                    val props = DevicePropController(session)
-                    val ok = try {
-                        write(props)
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        false
-                    }
-                    if (ok) {
-                        errorClearJob?.cancel()
-                        errorClearJob = null
-                        _state.value = _state.value.copy(error = null)
-                    }
-                    try {
-                        refreshLocked()
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        // 回读失败不影响写入结果处理。
-                    }
-                    if (!ok) {
-                        showError(AppLanguage.tr(failureZh, failureEn))
+                val finished = withTimeoutOrNull(WRITE_TIMEOUT_MS) {
+                    mutex.withLock {
+                        val session = currentSession()
+                        if (session == null) {
+                            _state.update { ParamsUiState(connected = false, busy = it.busy) }
+                            return@withLock
+                        }
+                        val props = DevicePropController(session)
+                        val writeResult = try {
+                            withTimeoutOrNull(COMMAND_TIMEOUT_MS) { write(props) }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            false
+                        }
+                        val ok = writeResult == true
+                        val timedOut = writeResult == null
+                        if (ok) {
+                            errorClearJob?.cancel()
+                            errorClearJob = null
+                            _state.update { it.copy(error = null) }
+                        }
+                        try {
+                            withTimeoutOrNull(REFRESH_TIMEOUT_MS) { refreshLocked() }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            // 回读失败不影响写入结果处理。
+                        }
+                        when {
+                            timedOut -> showError(
+                                AppLanguage.tr(
+                                    TIMEOUT_ZH,
+                                    TIMEOUT_EN,
+                                ),
+                            )
+                            !ok -> showError(AppLanguage.tr(failureZh, failureEn))
+                        }
                     }
                 }
+                if (finished == null) {
+                    showError(AppLanguage.tr(TIMEOUT_ZH, TIMEOUT_EN))
+                }
             } finally {
-                _state.value = _state.value.copy(busy = false)
+                pendingWrites = (pendingWrites - 1).coerceAtLeast(0)
+                if (pendingWrites == 0) {
+                    _state.update { it.copy(busy = false) }
+                }
             }
         }
     }
 
     private fun showError(message: String) {
-        _state.value = _state.value.copy(error = message)
+        _state.update { it.copy(error = message) }
         errorClearJob?.cancel()
         errorClearJob = viewModelScope.launch {
             delay(ERROR_CLEAR_MS)
-            val current = _state.value
-            if (current.error == message) {
-                _state.value = current.copy(error = null)
+            _state.update { current ->
+                if (current.error == message) current.copy(error = null) else current
             }
         }
     }
@@ -160,7 +181,7 @@ class CameraParamsViewModel(
     private suspend fun refreshLocked() {
         val session = currentSession()
         if (session == null) {
-            _state.value = ParamsUiState(connected = false)
+            _state.update { ParamsUiState(connected = false, busy = it.busy) }
             return
         }
         val props = DevicePropController(session)
@@ -231,17 +252,21 @@ class CameraParamsViewModel(
 
         if (!anySuccess) return
 
-        _state.value = ParamsUiState(
-            connected = true,
-            loaded = true,
-            modeRaw = modeRaw,
-            modeCode = modeCode,
-            effectiveMode = effectiveMode,
-            items = items,
-            busy = prev.busy,
-            lastSyncAtMs = System.currentTimeMillis(),
-            error = prev.error,
-        )
+        // 不拷贝刷新开始时的 busy/error 快照：轮询期间可能有写入开始/结束或错误自动清除，
+        // 用旧的 busy=true 覆盖会把 busy 永久卡住（UI 所有 tile 失活）。
+        _state.update { current ->
+            ParamsUiState(
+                connected = true,
+                loaded = true,
+                modeRaw = modeRaw,
+                modeCode = modeCode,
+                effectiveMode = effectiveMode,
+                items = items,
+                busy = current.busy,
+                lastSyncAtMs = System.currentTimeMillis(),
+                error = current.error,
+            )
+        }
     }
 
     private suspend fun readUserMode(props: DevicePropController): Long? {
@@ -256,7 +281,7 @@ class CameraParamsViewModel(
         props: DevicePropController,
         spec: PropSpecs.PropSpec,
     ): PtpDataCodec.PropDesc? = try {
-        props.desc(spec)
+        withTimeoutOrNull(COMMAND_TIMEOUT_MS) { props.desc(spec) }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
@@ -267,7 +292,7 @@ class CameraParamsViewModel(
         props: DevicePropController,
         spec: PropSpecs.PropSpec,
     ): Long? = try {
-        props.read(spec)
+        withTimeoutOrNull(COMMAND_TIMEOUT_MS) { props.read(spec) }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
@@ -287,6 +312,18 @@ class CameraParamsViewModel(
     companion object {
         const val POLL_MS = 800L
         private const val ERROR_CLEAR_MS = 3000L
+
+        /** 单条相机命令超时。 */
+        const val COMMAND_TIMEOUT_MS = 3000L
+
+        /** 单次完整刷新的总超时（含锁等待）。 */
+        const val REFRESH_TIMEOUT_MS = 5000L
+
+        /** 单次写入的总超时（含锁等待、写入与回读）。 */
+        const val WRITE_TIMEOUT_MS = 6000L
+
+        private const val TIMEOUT_ZH = "设置超时：相机未响应"
+        private const val TIMEOUT_EN = "Set timed out: the camera did not respond"
 
         private const val U1_RAW = 0x8050L
         private const val U2_RAW = 0x8051L

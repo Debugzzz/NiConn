@@ -95,7 +95,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 
 - **Live summary card**: shows current mode, aperture, shutter, ISO, exposure compensation, white balance, focus and metering, refreshed about every 0.8 s; tap to open the full panel
 - **Full parameter panel**:
-  - Switch between P / A / S / M / AUTO / SCN; when the camera is in U1 / U2 / U3, `UserMode` resolves the actual mode for availability
+  - Displays the current shooting mode read-only (P / A / S / M / AUTO / SCN; when the camera is in U1 / U2 / U3, `UserMode` resolves the actual mode); switching modes in the app is not supported, and the current mode determines parameter availability
   - Eight parameters in three groups synced about every 0.8 s: exposure (aperture / shutter / ISO / exposure compensation), colour & metering (white balance / metering), focus (focus mode / focus area)
   - Parameters locked by the current mode are greyed out with a reason: P locks aperture / shutter, A locks shutter, S locks aperture, AUTO / SCN lock aperture, shutter, ISO, white balance and metering; MF fixes focus area to single point; camera read-only (`GetSet=0`), disconnected, and Bulb / Time shutter in M / S are locked as well; locked tiles still show live camera readings
   - Focus-area options follow the focus mode (AF-S / AF-C / AF-A)
@@ -170,9 +170,9 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 - APK: [release/NiConn-v2.0.0.apk](release/NiConn-v2.0.0.apk)
 - Version: **v2.0.0** (versionCode 21, debug signed)
 - Build date: 2026-12-30
-- Unit tests: 415 passed
+- Unit tests: 419 passed
 - Release notes: [docs/releases/v2.0.0.md](docs/releases/v2.0.0.md)
-- SHA-256: `ad7caf7c1c93e8cb06ecb97a2fd6bf33d7ff879a8dc136359b91f89f778336e4`
+- SHA-256: `85938f483b2a1984ed22b549c09c62eab4e51ff4e5d06a1fc08616450378b736`
 - Install: allow "Install unknown apps", or run:
 
 ```bash

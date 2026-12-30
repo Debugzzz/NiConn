@@ -11,9 +11,15 @@ import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.CopyOnWriteArrayList
+import java.util.concurrent.atomic.AtomicInteger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.StandardTestDispatcher
+import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.resetMain
@@ -63,7 +69,13 @@ class CameraParamsViewModelTest {
         val readOnlyCodes = mutableSetOf<Int>()
         @Volatile var throwAll: Exception? = null
         @Volatile var rejectAllWrites = false
+        @Volatile var throwCancellationOnWrite = false
+        @Volatile var blockWritesForever = false
+        @Volatile var blockWriteGate: CompletableDeferred<Unit>? = null
+        @Volatile var blockCommandAt: Int? = null
+        @Volatile var blockCommandGate: CompletableDeferred<Unit>? = null
 
+        private val callCount = AtomicInteger(0)
         private val lock = Any()
         private val values = LinkedHashMap<Int, Long>()
         private val options = LinkedHashMap<Int, List<Long>>()
@@ -71,6 +83,13 @@ class CameraParamsViewModelTest {
         fun set(code: Int, value: Long) = synchronized(lock) { values[code] = value }
         fun value(code: Int): Long? = synchronized(lock) { values[code] }
         fun setOptions(code: Int, list: List<Long>) = synchronized(lock) { options[code] = list }
+        fun resetCallCount() = callCount.set(0)
+        fun callCount(): Int = callCount.get()
+
+        private suspend fun beforeCommand() {
+            val n = callCount.incrementAndGet()
+            if (n == blockCommandAt) blockCommandGate?.await()
+        }
 
         fun seed(mode: Long = ShootMode.M.raw) {
             set(PropSpecs.EXPOSURE_MODE.code, mode)
@@ -118,6 +137,7 @@ class CameraParamsViewModelTest {
 
         override suspend fun sendCommand(opcode: Int, params: List<Int>): CommandResponse {
             commands += opcode to params
+            beforeCommand()
             throwAll?.let { throw it }
             return when (opcode) {
                 NkOps.GetDevicePropDesc -> {
@@ -153,6 +173,10 @@ class CameraParamsViewModelTest {
             data: ByteArray,
         ): CommandResponse {
             commands += opcode to params
+            beforeCommand()
+            blockWriteGate?.await()
+            if (blockWritesForever) delay(Long.MAX_VALUE)
+            if (throwCancellationOnWrite) throw CancellationException("cancelled")
             throwAll?.let { throw it }
             if (opcode != NkOps.SetDevicePropValue) return CommandResponse(NkOps.OK, 0, 0)
             val code = params.firstOrNull() ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
@@ -482,5 +506,120 @@ class CameraParamsViewModelTest {
         assertTrue(vm.state.value.connected)
         assertTrue(vm.state.value.loaded)
         assertEquals(8, vm.state.value.items.size)
+    }
+
+    @Test
+    fun pollRefreshWaitingOnWriteDoesNotLeaveBusyStuck() = runTest(dispatcher.scheduler) {
+        // 模拟 Android Main.immediate：mutex 解锁时等待中的轮询内联恢复，
+        // 旧实现会让轮询携带刷新开始时的 busy=true 覆盖写入 finally 的 busy=false。
+        Dispatchers.setMain(UnconfinedTestDispatcher(testScheduler))
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+        assertFalse(vm.state.value.busy)
+        fake.resetCallCount()
+
+        val writeGate = CompletableDeferred<Unit>()
+        fake.blockWriteGate = writeGate
+        vm.setValue(ParamKey.ISO, 800L)
+        assertTrue(vm.state.value.busy)
+        assertEquals(1, fake.callCount()) // 写入命令已发出并挂起
+
+        val pollGate = CompletableDeferred<Unit>()
+        fake.blockCommandAt = 11 // 写入(1) + 写入内回读的 9 条 desc(2..10) 后，轮询首条 desc
+        fake.blockCommandGate = pollGate
+        val pollJob = launch(UnconfinedTestDispatcher(testScheduler)) { vm.refreshNow() }
+
+        writeGate.complete(Unit)
+        // 此时写入已结束并复位 busy=false；轮询在 unlock 时内联恢复并挂起在其首条命令
+        assertFalse(vm.state.value.busy)
+        fake.blockWriteGate = null
+
+        pollGate.complete(Unit)
+        pollJob.join()
+        // 轮询完成后的状态提交不得用旧 busy 快照覆盖
+        assertFalse(vm.state.value.busy)
+        assertTrue(vm.state.value.connected)
+
+        vm.setValue(ParamKey.ISO, 1600L)
+        runCurrent()
+        assertEquals(1600L, vm.state.value.items[ParamKey.ISO]?.rawValue)
+        assertFalse(vm.state.value.busy)
+    }
+
+    @Test
+    fun writeTimeoutResetsBusyAndAllowsNextWrite() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+
+        fake.blockWritesForever = true
+        vm.setValue(ParamKey.ISO, 800L)
+        runCurrent()
+        assertTrue(vm.state.value.busy)
+
+        advanceTimeBy(CameraParamsViewModel.COMMAND_TIMEOUT_MS + 1)
+        runCurrent()
+        assertFalse(vm.state.value.busy)
+        assertNotNull(vm.state.value.error)
+        assertTrue(vm.state.value.error!!.contains("超时"))
+
+        fake.blockWritesForever = false
+        vm.setValue(ParamKey.ISO, 1600L)
+        advanceUntilIdle()
+        assertEquals(1600L, vm.state.value.items[ParamKey.ISO]?.rawValue)
+        assertEquals(1600L, fake.value(PropSpecs.ISO.code))
+        assertFalse(vm.state.value.busy)
+    }
+
+    @Test
+    fun writeExceptionAndCancellationAlwaysResetBusy() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+
+        fake.throwCancellationOnWrite = true
+        vm.setValue(ParamKey.ISO, 800L)
+        runCurrent()
+        assertFalse(vm.state.value.busy)
+
+        fake.throwCancellationOnWrite = false
+        fake.throwAll = IOException("boom")
+        vm.setValue(ParamKey.ISO, 800L)
+        runCurrent()
+        assertFalse(vm.state.value.busy)
+        assertNotNull(vm.state.value.error)
+
+        fake.throwAll = null
+        vm.setValue(ParamKey.ISO, 800L)
+        runCurrent()
+        assertEquals(800L, vm.state.value.items[ParamKey.ISO]?.rawValue)
+        assertFalse(vm.state.value.busy)
+    }
+
+    @Test
+    fun setValueWhileBusyQueuesWritesInsteadOfDropping() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+
+        val gate = CompletableDeferred<Unit>()
+        fake.blockWriteGate = gate
+        vm.setValue(ParamKey.ISO, 800L)
+        runCurrent()
+        assertTrue(vm.state.value.busy)
+
+        vm.setValue(ParamKey.ISO, 1600L)
+        runCurrent()
+        assertTrue(vm.state.value.busy)
+
+        gate.complete(Unit)
+        advanceUntilIdle()
+        assertFalse(vm.state.value.busy)
+        assertEquals(1600L, vm.state.value.items[ParamKey.ISO]?.rawValue)
+        assertEquals(
+            listOf(800L, 1600L),
+            fake.writeCalls.filter { it.code == PropSpecs.ISO.code }.map { it.value },
+        )
     }
 }

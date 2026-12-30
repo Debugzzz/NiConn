@@ -4,10 +4,6 @@ import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -43,7 +39,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.ChevronLeft
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.outlined.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -55,7 +50,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -69,8 +63,6 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.selected
-import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -84,21 +76,9 @@ import com.niconn.app.GraphiteIconButton
 import com.niconn.app.Motion
 import com.niconn.app.R
 import com.niconn.app.rememberPressScale
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
-import java.util.Locale
 import kotlin.math.abs
-
-/** 模式条顺序：P / A / S / M / AUTO / SCN。 */
-private val MODE_BAR: List<ShootMode> = listOf(
-    ShootMode.P,
-    ShootMode.A,
-    ShootMode.S,
-    ShootMode.M,
-    ShootMode.AUTO,
-    ShootMode.SCENE,
-)
 
 @Composable
 fun CameraParamsScreen(
@@ -170,11 +150,6 @@ fun CameraParamsScreen(
                         maxLines = 1,
                     )
                 }
-                RefreshButton(
-                    enabled = state.connected && !state.busy,
-                    busy = state.busy,
-                    onClick = viewModel::refresh,
-                )
             }
 
             Spacer(Modifier.height(14.dp))
@@ -182,7 +157,6 @@ fun CameraParamsScreen(
             // ===== 当前模式卡 =====
             CurrentModeCard(
                 state = state,
-                onModeSelect = viewModel::setMode,
                 modifier = Modifier.padding(horizontal = 18.dp),
             )
 
@@ -263,67 +237,13 @@ fun CameraParamsScreen(
 }
 
 @Composable
-private fun RefreshButton(
-    enabled: Boolean,
-    busy: Boolean,
-    onClick: () -> Unit,
-) {
-    val interaction = remember { MutableInteractionSource() }
-    val scale = rememberPressScale(interaction, 0.9f)
-    val transition = rememberInfiniteTransition(label = "paramsRefresh")
-    val angle by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 360f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(900, easing = LinearEasing),
-        ),
-        label = "paramsRefreshAngle",
-    )
-    Box(
-        modifier = Modifier
-            .size(36.dp)
-            .graphicsLayer {
-                scaleX = scale
-                scaleY = scale
-                alpha = when {
-                    !enabled && !busy -> 0.42f
-                    busy -> 0.72f
-                    else -> 1f
-                }
-            }
-            .clip(CircleShape)
-            .background(Graphite.surface)
-            .border(1.dp, Graphite.line, CircleShape)
-            .clickable(
-                interactionSource = interaction,
-                indication = null,
-                enabled = enabled,
-                role = Role.Button,
-                onClick = onClick,
-            ),
-        contentAlignment = Alignment.Center,
-    ) {
-        Icon(
-            imageVector = Icons.Filled.Refresh,
-            contentDescription = stringResource(R.string.params_refresh),
-            tint = if (enabled) Graphite.text else Graphite.muted,
-            modifier = Modifier
-                .size(17.dp)
-                .graphicsLayer { rotationZ = if (busy) angle else 0f },
-        )
-    }
-}
-
-@Composable
 private fun CurrentModeCard(
     state: ParamsUiState,
-    onModeSelect: (ShootMode) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val shape = RoundedCornerShape(24.dp)
     val glyph = state.modeCode ?: "--"
     val glyphSize = if (glyph.length <= 1) 28.sp else 13.sp
-    val modeBarEnabled = state.connected && !state.busy
     Column(
         modifier = modifier
             .fillMaxWidth()
@@ -383,116 +303,41 @@ private fun CurrentModeCard(
             Spacer(Modifier.width(8.dp))
             SyncCapsule(state = state)
         }
-
-        Spacer(Modifier.height(12.dp))
-
-        // 模式条 P / A / S / M / AUTO / SCN
-        Box(
-            Modifier
-                .fillMaxWidth()
-                .height(44.dp)
-                .clip(RoundedCornerShape(12.dp))
-                .background(Graphite.track)
-                .border(1.dp, Graphite.line, RoundedCornerShape(12.dp))
-                .padding(3.dp),
-        ) {
-            Row(Modifier.fillMaxSize()) {
-                MODE_BAR.forEach { mode ->
-                    val isSelected = state.effectiveMode == mode
-                    val interaction = remember { MutableInteractionSource() }
-                    Box(
-                        modifier = Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .clip(RoundedCornerShape(9.dp))
-                            .background(if (isSelected) Graphite.accent else Color.Transparent)
-                            .semantics { selected = isSelected }
-                            .clickable(
-                                interactionSource = interaction,
-                                indication = null,
-                                enabled = modeBarEnabled,
-                                role = Role.Button,
-                            ) { onModeSelect(mode) },
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        Text(
-                            text = mode.code,
-                            color = when {
-                                isSelected -> Graphite.accentInk
-                                modeBarEnabled -> Graphite.muted
-                                else -> Graphite.muted.copy(alpha = 0.5f)
-                            },
-                            fontSize = 10.5.sp,
-                            fontWeight = if (isSelected) FontWeight.Bold else FontWeight.SemiBold,
-                            maxLines = 1,
-                        )
-                    }
-                }
-            }
-        }
     }
 }
 
 @Composable
 private fun SyncCapsule(state: ParamsUiState) {
     val shape = RoundedCornerShape(13.dp)
-    val nowMs by produceState(
-        initialValue = System.currentTimeMillis(),
-        key1 = state.lastSyncAtMs,
-        key2 = state.connected,
-        key3 = state.loaded,
-    ) {
-        while (true) {
-            value = System.currentTimeMillis()
-            delay(200)
-        }
-    }
-    Column(
-        modifier = Modifier
-            .clip(shape)
-            .background(Graphite.surfaceHigh)
-            .border(1.dp, Graphite.line, shape)
-            .padding(horizontal = 9.dp, vertical = 5.dp),
-    ) {
-        if (state.connected && state.loaded) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(6.dp)
-                        .clip(CircleShape)
-                        .background(Graphite.ok),
-                )
-                Spacer(Modifier.width(5.dp))
-                Text(
-                    text = stringResource(R.string.params_sync_live),
-                    color = Graphite.text,
-                    fontSize = 10.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    maxLines = 1,
-                )
-            }
-            Spacer(Modifier.height(2.dp))
-            val elapsed = ((nowMs - state.lastSyncAtMs).coerceAtLeast(0L)) / 1000.0
-            val timeText = if (elapsed < 1.0) {
-                stringResource(R.string.params_sync_just_now)
-            } else {
-                stringResource(
-                    R.string.params_sync_seconds_ago,
-                    String.format(Locale.US, "%.1f", elapsed),
-                )
-            }
+    val rowModifier = Modifier
+        .clip(shape)
+        .background(Graphite.surfaceHigh)
+        .border(1.dp, Graphite.line, shape)
+        .padding(horizontal = 9.dp, vertical = 6.dp)
+    if (state.connected) {
+        Row(
+            modifier = rowModifier,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(if (state.loaded) Graphite.ok else Graphite.muted),
+            )
+            Spacer(Modifier.width(5.dp))
             Text(
-                text = timeText,
-                color = Graphite.muted,
+                text = stringResource(R.string.params_sync_auto),
+                color = Graphite.text,
                 fontSize = 10.sp,
-                fontFamily = FontFamily.Monospace,
+                fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
             )
-        } else {
+        }
+    } else {
+        Box(modifier = rowModifier) {
             Text(
-                text = stringResource(
-                    if (state.connected) R.string.params_sync_reading else R.string.params_sync_disconnected,
-                ),
+                text = stringResource(R.string.params_sync_disconnected),
                 color = Graphite.muted,
                 fontSize = 10.sp,
                 fontFamily = FontFamily.Monospace,
@@ -574,7 +419,8 @@ private fun ParamTile(
     val item = state.items[key]
     val rawValue = item?.rawValue
     val lock = if (!state.connected) ParamLock.CAMERA_READ_ONLY else ParamsRules.lockReason(state, key)
-    val canEdit = state.connected && rawValue != null && lock == null && !state.busy
+    // busy 只影响相机写入，不应阻止打开选择面板；否则一次卡住的写入会让全部 tile 无法点击。
+    val canOpen = state.connected && rawValue != null && lock == null
     val lockedVisual = lock != null || (state.connected && rawValue == null)
     val valueText = ParamsFormat.valueLabel(key, rawValue, state, english)
     val valueSize = when {
@@ -599,7 +445,7 @@ private fun ParamTile(
             .clickable(
                 interactionSource = interaction,
                 indication = null,
-                enabled = canEdit,
+                enabled = canOpen,
                 role = Role.Button,
                 onClick = onOpen,
             )
