@@ -26,7 +26,7 @@
 
 ## 🎬 介绍视频
 
-https://github.com/user-attachments/assets/8110dad5-f92c-421a-b0f5-d8227ceef2a6
+https://github.com/user-attachments/assets/facc7bbb-7a0e-4577-9b14-6c60436f7905
 
 ## 功能
 
