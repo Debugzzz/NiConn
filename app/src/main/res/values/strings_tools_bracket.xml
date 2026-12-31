@@ -23,11 +23,10 @@
     <string name="bracket_mode_eyebrow">相机当前模式</string>
     <string name="bracket_mode_unknown">未知模式</string>
     <string name="bracket_mode_unknown_desc">正在读取相机当前模式</string>
-    <string name="bracket_sync_live">实时同步</string>
+    <string name="bracket_sync_live">自动同步</string>
     <string name="bracket_sync_blocked">模式不支持</string>
     <string name="bracket_sync_disconnected">未连接</string>
     <string name="bracket_sync_reading">读取中</string>
-    <string name="bracket_sync_just_now">刚刚同步</string>
     <string name="bracket_meta_original">原包围</string>
     <string name="bracket_meta_hdr">HDR</string>
     <string name="bracket_meta_ev_step">曝光步长</string>

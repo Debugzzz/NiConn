@@ -54,6 +54,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.niconn.app.BreathingDot
 import com.niconn.app.Graphite
 import com.niconn.app.GraphiteCard
 import com.niconn.app.GraphiteDivider
@@ -458,12 +459,16 @@ private fun SetupHeroCard(
             if (connected && !planLoading && plan != null) {
                 Spacer(Modifier.height(6.dp))
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(5.dp)
-                            .clip(CircleShape)
-                            .background(if (plan.active) Graphite.ok else Color(0xFFF2B64C)),
-                    )
+                    if (plan.active) {
+                        BreathingDot(Graphite.ok, 5.dp)
+                    } else {
+                        Box(
+                            Modifier
+                                .size(5.dp)
+                                .clip(CircleShape)
+                                .background(Color(0xFFF2B64C)),
+                        )
+                    }
                     Spacer(Modifier.width(6.dp))
                     Text(
                         text = if (plan.totalShots > 0) {
@@ -704,12 +709,7 @@ private fun PlanInfoBody(plan: IntervalPlanInfo) {
     Column {
         if (plan.active) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(
-                    Modifier
-                        .size(8.dp)
-                        .clip(CircleShape)
-                        .background(Graphite.ok),
-                )
+                BreathingDot(Graphite.ok, 8.dp)
                 Spacer(Modifier.width(8.dp))
                 Text(
                     text = activePlanText(plan),

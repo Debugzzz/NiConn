@@ -157,6 +157,68 @@ class PictureControlRulesTest {
     }
 
     @Test
+    fun flexibleColorBaseZeroHasNoAdjustableFields() {
+        val flexibleData = PictureControlData(
+            base = 0,
+            registrationName = "Anime_1CHEN",
+            sharpening = 5,
+            middleRangeSharpening = 4,
+            clarity = -9,
+        )
+        val allZeroCapability = PictureControlCapability(
+            flags = PictureControlField.entries.associateWith { 0 },
+        )
+
+        // base=0 + 相机返回全 0 capability：无可用微调字段
+        val withZeroCap = state(
+            data = flexibleData,
+            capability = allZeroCapability,
+            item = 201,
+        )
+        assertTrue(PictureControlRules.isFlexibleColor(flexibleData))
+        assertTrue(PictureControlRules.fieldSpecs(withZeroCap).isEmpty())
+        assertFalse(PictureControlRules.hasAdjustableFields(withZeroCap))
+
+        // base=0 + capability 缺失：也不回退静态字段
+        val withNullCap = state(data = flexibleData, capability = null, item = 202)
+        assertTrue(PictureControlRules.fieldSpecs(withNullCap).isEmpty())
+        assertFalse(PictureControlRules.hasAdjustableFields(withNullCap))
+
+        // base=0 但 capability 明确给出支持字段时仍按 capability 输出
+        val supportedCap = PictureControlCapability(
+            flags = mapOf(PictureControlField.SHARPENING to 0x80),
+        )
+        val supported = state(
+            data = flexibleData,
+            capability = supportedCap,
+            item = 203,
+        )
+        assertEquals(
+            listOf(PictureControlField.SHARPENING),
+            PictureControlRules.fieldSpecs(supported).map { it.field },
+        )
+        assertTrue(PictureControlRules.hasAdjustableFields(supported))
+
+        // 非 base=0：capability 全 0 时不可调；capability 缺失仍走静态回退
+        val normalZeroCap = state(
+            data = PictureControlData(base = 1),
+            capability = allZeroCapability,
+        )
+        assertFalse(PictureControlRules.isFlexibleColor(PictureControlData(base = 1)))
+        assertTrue(PictureControlRules.fieldSpecs(normalZeroCap).isEmpty())
+        assertFalse(PictureControlRules.hasAdjustableFields(normalZeroCap))
+
+        val normalFallback = state(data = PictureControlData(base = 1), capability = null)
+        assertTrue(PictureControlRules.fieldSpecs(normalFallback).isNotEmpty())
+        assertTrue(PictureControlRules.hasAdjustableFields(normalFallback))
+
+        // 非零 base（含创意/自定义编号）都不是灵活颜色
+        for (base in listOf(1, 4, 101, 120, 201)) {
+            assertFalse("base $base", PictureControlRules.isFlexibleColor(PictureControlData(base = base)))
+        }
+    }
+
+    @Test
     fun fieldSpecsFallbackColorStyleRangesAndOrder() {
         val specs = PictureControlRules.fieldSpecs(state(data = PictureControlData(base = 1)))
         assertEquals(
@@ -450,6 +512,46 @@ class PictureControlRulesTest {
         val capDensity = spec(capBw, PictureControlField.TONING_DENSITY)
         assertFalse(capDensity.enabled)
         assertTrue(capDensity.ignored)
+    }
+
+    @Test
+    fun cloudUnsupportedHintOnlyForZ50IIWithoutCloudBand() {
+        assertTrue(
+            PictureControlRules.shouldShowCloudUnsupportedHint(
+                listOf(1, 8, 101, 201, 202, 203),
+                "Nikon Z50II",
+            ),
+        )
+        assertTrue(
+            PictureControlRules.shouldShowCloudUnsupportedHint(
+                listOf(1, 201),
+                "Z50_2",
+            ),
+        )
+        assertFalse(
+            PictureControlRules.shouldShowCloudUnsupportedHint(
+                listOf(1, 8, 101, 201),
+                "Nikon Zf",
+            ),
+        )
+        assertFalse(
+            PictureControlRules.shouldShowCloudUnsupportedHint(
+                listOf(1, 8, 101, 301, 302),
+                "Nikon Z50II",
+            ),
+        )
+        assertFalse(
+            PictureControlRules.shouldShowCloudUnsupportedHint(
+                emptyList(),
+                "Nikon Z50II",
+            ),
+        )
+        assertFalse(
+            PictureControlRules.shouldShowCloudUnsupportedHint(
+                listOf(1, 8, 201),
+                null,
+            ),
+        )
     }
 
     @Test

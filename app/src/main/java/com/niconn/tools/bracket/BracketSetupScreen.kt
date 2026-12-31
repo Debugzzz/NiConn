@@ -65,6 +65,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import com.niconn.app.BreathingDot
 import com.niconn.app.Graphite
 import com.niconn.app.GraphiteIconButton
 import com.niconn.app.R
@@ -583,11 +584,6 @@ private fun CameraStatusCard(
             else -> R.string.bracket_sync_live
         },
     )
-    val syncTime = if (loaded) {
-        stringResource(R.string.bracket_sync_just_now)
-    } else {
-        unknown
-    }
 
     val originalValue = if (!loaded) unknown else BracketPlan.onOffLabel(state.originalEnabled)
     val originalColor = if (loaded && state.originalEnabled) Graphite.accentText else Graphite.muted
@@ -675,39 +671,45 @@ private fun CameraStatusCard(
                 )
             }
             val syncShape = RoundedCornerShape(13.dp)
-            Column(
-                modifier = Modifier
-                    .clip(syncShape)
-                    .background(Graphite.surfaceHigh.copy(alpha = 0.78f))
-                    .border(1.dp, Graphite.line, syncShape)
-                    .padding(start = 8.dp, end = 9.dp, top = 5.dp, bottom = 5.dp),
-            ) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Box(
-                        Modifier
-                            .size(6.dp)
-                            .clip(CircleShape)
-                            .background(if (syncOk) Graphite.ok else Graphite.muted),
-                    )
+            val syncModifier = Modifier
+                .clip(syncShape)
+                .background(Graphite.surfaceHigh)
+                .border(1.dp, Graphite.line, syncShape)
+                .padding(horizontal = 9.dp, vertical = 6.dp)
+            if (state.connected) {
+                Row(
+                    modifier = syncModifier,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    if (syncOk) {
+                        BreathingDot(Graphite.ok, 6.dp)
+                    } else {
+                        Box(
+                            Modifier
+                                .size(6.dp)
+                                .clip(CircleShape)
+                                .background(Graphite.muted),
+                        )
+                    }
                     Spacer(Modifier.width(5.dp))
                     Text(
                         text = syncLabel,
                         color = if (syncOk) Graphite.text else Graphite.muted,
                         fontSize = 10.sp,
-                        lineHeight = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         maxLines = 1,
                     )
                 }
-                Text(
-                    text = syncTime,
-                    color = Graphite.muted,
-                    fontSize = 10.sp,
-                    lineHeight = 13.sp,
-                    fontFamily = FontFamily.Monospace,
-                    maxLines = 1,
-                    modifier = Modifier.padding(start = 11.dp),
-                )
+            } else {
+                Box(modifier = syncModifier) {
+                    Text(
+                        text = stringResource(R.string.bracket_sync_disconnected),
+                        color = Graphite.muted,
+                        fontSize = 10.sp,
+                        fontFamily = FontFamily.Monospace,
+                        maxLines = 1,
+                    )
+                }
             }
         }
 
@@ -1906,18 +1908,22 @@ private fun Footnote(
             modifier = Modifier.size(10.dp),
             contentAlignment = Alignment.Center,
         ) {
-            Box(
-                Modifier
-                    .size(10.dp)
-                    .clip(CircleShape)
-                    .background(dotColor.copy(alpha = 0.16f)),
-            )
-            Box(
-                Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(dotColor),
-            )
+            if (warning) {
+                Box(
+                    Modifier
+                        .size(10.dp)
+                        .clip(CircleShape)
+                        .background(dotColor.copy(alpha = 0.16f)),
+                )
+                Box(
+                    Modifier
+                        .size(5.dp)
+                        .clip(CircleShape)
+                        .background(dotColor),
+                )
+            } else {
+                BreathingDot(Graphite.ok, 5.dp)
+            }
         }
         Spacer(Modifier.width(6.dp))
         Text(

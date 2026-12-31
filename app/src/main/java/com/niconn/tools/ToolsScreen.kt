@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.niconn.app.BreathingDot
 import com.niconn.app.ConnectionViewModel
 import com.niconn.app.Graphite
 import com.niconn.app.LocalGraphite
@@ -279,6 +280,7 @@ fun ToolsScreen(
                 ToolsRoute.PARAMS -> CameraParamsScreen(
                     viewModel = paramsViewModel,
                     onBack = { navigate(ToolsRoute.HUB) },
+                    cameraModel = details?.model,
                 )
                 ToolsRoute.INTERVAL_SETUP -> IntervalShootingSetupScreen(
                     viewModel = shootingViewModel,
@@ -360,12 +362,16 @@ internal fun CameraStatusPill(
             .padding(horizontal = 10.dp, vertical = 6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(
-            Modifier
-                .size(6.dp)
-                .clip(CircleShape)
-                .background(if (connected) Graphite.ok else Graphite.muted),
-        )
+        if (connected) {
+            BreathingDot(Graphite.ok, 6.dp)
+        } else {
+            Box(
+                Modifier
+                    .size(6.dp)
+                    .clip(CircleShape)
+                    .background(Graphite.muted),
+            )
+        }
         Spacer(Modifier.width(6.dp))
         Text(
             text = text,

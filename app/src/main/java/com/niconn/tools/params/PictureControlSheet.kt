@@ -66,6 +66,7 @@ import kotlin.math.roundToInt
 fun PictureControlSheet(
     state: ParamsUiState,
     english: Boolean,
+    cameraModel: String? = null,
     onDismiss: () -> Unit,
     onSelectStyle: (Int) -> Unit,
     onUpdateField: (PictureControlField, Int) -> Unit,
@@ -327,6 +328,26 @@ fun PictureControlSheet(
                 }
             }
         }
+        if (PictureControlRules.shouldShowCloudUnsupportedHint(styleItems, cameraModel)) {
+            Spacer(Modifier.height(8.dp))
+            val hintShape = RoundedCornerShape(12.dp)
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .clip(hintShape)
+                    .background(Graphite.surfaceHigh.copy(alpha = 0.55f))
+                    .border(1.dp, Graphite.line, hintShape)
+                    .padding(horizontal = 12.dp, vertical = 9.dp),
+            ) {
+                Text(
+                    text = stringResource(R.string.params_pc_cloud_not_exposed_hint),
+                    color = Graphite.muted,
+                    fontSize = 11.sp,
+                    lineHeight = 15.sp,
+                )
+            }
+        }
         Spacer(Modifier.height(10.dp))
         Box(
             Modifier
@@ -336,7 +357,52 @@ fun PictureControlSheet(
         )
         Spacer(Modifier.height(2.dp))
 
-        if (current != null) {
+        if (current != null && specs.isEmpty()) {
+            // ===== 无可微调字段（灵活颜色 / 云创自定义或能力 flags 全 0） =====
+            Column(
+                modifier = Modifier
+                    .weight(1f)
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .padding(top = 8.dp, bottom = 12.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.Center,
+            ) {
+                val cardShape = RoundedCornerShape(16.dp)
+                Column(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(cardShape)
+                        .background(Graphite.surfaceHigh.copy(alpha = 0.55f))
+                        .border(1.dp, Graphite.line, cardShape)
+                        .padding(horizontal = 16.dp, vertical = 18.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                ) {
+                    Text(
+                        text = stringResource(
+                            if (PictureControlRules.isFlexibleColor(current)) {
+                                R.string.params_pc_flexible_color_hint
+                            } else {
+                                R.string.params_pc_not_adjustable
+                            },
+                        ),
+                        color = Graphite.textDim,
+                        fontSize = 13.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        textAlign = TextAlign.Center,
+                    )
+                    Spacer(Modifier.height(6.dp))
+                    Text(
+                        text = stringResource(R.string.params_pc_switch_style_hint),
+                        color = Graphite.muted,
+                        fontSize = 11.sp,
+                        lineHeight = 15.sp,
+                        textAlign = TextAlign.Center,
+                    )
+                }
+            }
+        } else if (current != null) {
             // ===== 微调区（可滚动） =====
             Column(
                 modifier = Modifier

@@ -71,6 +71,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.niconn.app.AppLanguage
+import com.niconn.app.BreathingDot
 import com.niconn.app.Graphite
 import com.niconn.app.GraphiteIconButton
 import com.niconn.app.Motion
@@ -84,6 +85,7 @@ import kotlin.math.abs
 fun CameraParamsScreen(
     viewModel: CameraParamsViewModel,
     onBack: () -> Unit,
+    cameraModel: String? = null,
 ) {
     val state by viewModel.state.collectAsState()
     val english = AppLanguage.isEnglish.collectAsState().value
@@ -300,6 +302,7 @@ fun CameraParamsScreen(
             PictureControlSheet(
                 state = state,
                 english = english,
+                cameraModel = cameraModel,
                 onDismiss = { pcSheetOpen = false },
                 onSelectStyle = viewModel::selectPictureControl,
                 onUpdateField = viewModel::updatePictureControlField,
@@ -394,12 +397,16 @@ private fun SyncCapsule(state: ParamsUiState) {
             modifier = rowModifier,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Box(
-                Modifier
-                    .size(6.dp)
-                    .clip(CircleShape)
-                    .background(if (state.loaded) Graphite.ok else Graphite.muted),
-            )
+            if (state.loaded) {
+                BreathingDot(Graphite.ok, 6.dp)
+            } else {
+                Box(
+                    Modifier
+                        .size(6.dp)
+                        .clip(CircleShape)
+                        .background(Graphite.muted),
+                )
+            }
             Spacer(Modifier.width(5.dp))
             Text(
                 text = stringResource(R.string.params_sync_auto),
@@ -708,11 +715,11 @@ private fun PictureControlTile(
             stringResource(R.string.params_pc_loading)
         }
         else -> {
-            val hasApplyLevel = PictureControlRules.fieldSpecs(state)
-                .any { it.field == PictureControlField.APPLY_LEVEL }
+            val specs = PictureControlRules.fieldSpecs(state)
+            val hasApplyLevel = specs.any { it.field == PictureControlField.APPLY_LEVEL }
             val applyLevel = pc.data?.applyLevel
-            if (hasApplyLevel && applyLevel != null) {
-                stringResource(
+            when {
+                hasApplyLevel && applyLevel != null -> stringResource(
                     R.string.params_pc_apply_level_summary,
                     PictureControlFormat.valueLabel(
                         PictureControlField.APPLY_LEVEL,
@@ -720,8 +727,8 @@ private fun PictureControlTile(
                         english,
                     ),
                 )
-            } else {
-                stringResource(R.string.params_pc_tap_to_adjust)
+                specs.isEmpty() -> stringResource(R.string.params_pc_tap_to_switch_style)
+                else -> stringResource(R.string.params_pc_tap_to_adjust)
             }
         }
     }
@@ -838,12 +845,7 @@ private fun Footnote(connected: Boolean) {
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (connected) {
-            Box(
-                Modifier
-                    .size(5.dp)
-                    .clip(CircleShape)
-                    .background(Graphite.ok),
-            )
+            BreathingDot(Graphite.ok, 5.dp)
             Spacer(Modifier.width(6.dp))
             Text(
                 text = stringResource(R.string.params_foot_live),

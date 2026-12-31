@@ -26,7 +26,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v2.2.0**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v2.2.1**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -109,6 +109,8 @@ Configure interval shooting in the camera menu, then let the app start and stop 
   - Queries use a separate `querying` state that does not occupy write `busy` or block regular parameter refresh; failures keep existing data and can be retried from the style area's "Re-query" action
   - Tapping the card opens a bottom Picture Control sheet (~92% screen height): horizontal style chips switch the active Picture Control by writing `ActivePicCtrlItem (0xD200)` (field edits and Reset write through `SetPicCtrlData (0x90CD)`); while opening / querying, the style area shows "Querying camera…" with style switching disabled, and a loading placeholder is shown when no data is available yet; adjusts Effect level (0–100, step 10), Quick sharp switch / level (-2..+2), Sharpening / Middle-range sharpening / Clarity / Contrast / Brightness / Saturation / Hue (quarter-stop display such as `+1.0` / `+0.25`; auto toggle `-128` where supported), Monochrome filter effects (Off / Yellow / Orange / Red / Green), Toning (B&W / Sepia / Cyanotype / Red / Yellow / Green / Blue-green / Blue / Blue-purple / Red-purple) and Toning density
   - Fields are filtered by the camera's `PictureControlCapability` selectable / auto bits (static fallback ranges when capability data is missing); Quick sharp on greys out Sharpening / Middle-range sharpening / Clarity; B&W toning greys out Toning density; sliders preview locally and write on release, auto chips / switches / enum chips write immediately, failed writes re-read camera values with a ~3 s toast, "Reset" writes the current Picture Control defaults back, and "Done" closes the sheet
+  - Flexible Color / Cloud Creative custom Picture Controls (`base=0`) no longer show adjustment fields when the camera returns no capability / no capability bits: the sheet shows "This Picture Control was created via Flexible Color / Cloud Creative and can't be adjusted in the app" with "You can still switch styles above", and the card hint becomes "Tap to switch style"; other Picture Controls without adjustable fields show "This Picture Control can't be adjusted here" plus the style-switch hint; when `base=0` and the camera explicitly returns capability bits, available fields still follow those bits, and non-flexible Picture Controls keep their existing behaviour
+  - When Z50II firmware does not expose Cloud Picture Control slots (301–309) over PTP, the sheet suggests saving them as Custom Picture Controls in the camera's Manage Picture Control → Save/edit menu (e.g. C4–C9), then tapping Re-query to select them in the app
 
 ### Auto Bracketing (Tools → Auto Bracketing)
 
@@ -117,6 +119,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 - Adjust shots (3 / 5 / 7 / 9 for AE / WB; 2–5 for ADL), step, shooting order and M-mode change factor; incompatible choices (7 / 9 shots with ≥2.0 EV step, ADL strength beyond 2 shots, M-mode factor outside M including U modes mapped to M) are disabled in place
 - Snapshots the original camera bracketing settings, writes the native bracketing properties and triggers frames one by one; the running page shows a progress ring, exposure-sequence filmstrip, restore snapshot and the actual camera model (`Z50II` fallback when unavailable); original settings are restored on completion, stop, cancellation or error
 - The running page keeps the screen on and requires the app to stay in the foreground; white balance bracketing requires a non-RAW format and Active D-Lighting bracketing requires SDR tone
+- Sync status is a single-line "Auto sync" capsule (previously "Live sync"; the "Just synced" second line is removed), matching Parameter Settings, and shows only "Offline" when disconnected; active green dots use the shared breathing-dot animation (Tools connection capsule, Parameter Settings sync capsule and footer dot, Auto Bracketing sync capsule and non-warning footer dot, and the two plan-card green dots on the interval shooting setup page), while gray / amber / inactive / warning states stay static
 - Native bracketing properties follow the Z50II MTP spec; real-camera read/write, triggering and restore behaviour should still be verified on device
 
 ### Tools
@@ -176,17 +179,18 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v2.2.0.apk](release/NiConn-v2.2.0.apk)
-- Version: **v2.2.0** (versionCode 28, debug signed)
-- Build date: 2026-12-30
-- Unit tests: 481 passed
-- Release notes: [docs/releases/v2.2.0.md](docs/releases/v2.2.0.md)
-- File size: 21,889,968 bytes (~20.9 MiB)
-- SHA-256: `b2376fad73a56561b6aa7773748bd9ee0aa55af936447dea19cc38a9296dcbd5`
+- APK: [release/NiConn-v2.2.1.apk](release/NiConn-v2.2.1.apk)
+- Version: **v2.2.1** (versionCode 30, debug signed)
+- Upgrade: supports direct overwrite install from v2.2.0 (versionCode 28) and earlier versions
+- Build date: 2026-12-31
+- Unit tests: 483 passed (0 failures / 0 errors / 0 skipped)
+- Release notes: [docs/releases/v2.2.1.md](docs/releases/v2.2.1.md)
+- File size: 21,892,548 bytes (~20.88 MiB)
+- SHA-256: `39d2a23e42690fa13856943e4998751ead5b21401aba64442282d9a32da9b047`
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v2.2.0.apk
+adb install -r release/NiConn-v2.2.1.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).

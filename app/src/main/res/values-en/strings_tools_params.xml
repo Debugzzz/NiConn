@@ -105,6 +105,7 @@
     <string name="params_pc_querying">Querying camera…</string>
     <string name="params_pc_query_retry">Re-query</string>
     <string name="params_pc_tap_to_adjust">Tap to adjust</string>
+    <string name="params_pc_tap_to_switch_style">Tap to switch style</string>
     <string name="params_pc_apply_level_summary">Effect level %1$s · Tap to adjust</string>
     <string name="params_pc_lock_disconnected">Camera not connected</string>
     <string name="params_pc_lock_scene_mode">Scene mode locked</string>
@@ -120,4 +121,8 @@
     <string name="params_pc_ignored">Not available in current setting</string>
     <string name="params_pc_writing">Writing to camera…</string>
     <string name="params_pc_sheet_hint">Writes to the camera automatically · Auto sync</string>
+    <string name="params_pc_flexible_color_hint">This Picture Control was created via Flexible Color / Cloud Creative and can\'t be adjusted in the app</string>
+    <string name="params_pc_not_adjustable">This Picture Control can\'t be adjusted here</string>
+    <string name="params_pc_switch_style_hint">You can still switch styles above</string>
+    <string name="params_pc_cloud_not_exposed_hint">This Z50II firmware does not expose Cloud Picture Control slots over PTP. Save them as Custom Picture Controls (e.g. C4–C9) in the camera\'s Manage Picture Control → Save/edit menu, then tap Re-query to use them here.</string>
 </resources>

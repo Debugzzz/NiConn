@@ -105,6 +105,7 @@
     <string name="params_pc_querying">正在查询相机…</string>
     <string name="params_pc_query_retry">重新查询</string>
     <string name="params_pc_tap_to_adjust">点击调整</string>
+    <string name="params_pc_tap_to_switch_style">点击切换风格</string>
     <string name="params_pc_apply_level_summary">效果级别 %1$s · 点击调整</string>
     <string name="params_pc_lock_disconnected">相机未连接</string>
     <string name="params_pc_lock_scene_mode">场景模式不可调</string>
@@ -120,4 +121,8 @@
     <string name="params_pc_ignored">当前设置下无效</string>
     <string name="params_pc_writing">正在写入相机…</string>
     <string name="params_pc_sheet_hint">调整后自动写入相机 · 自动同步</string>
+    <string name="params_pc_flexible_color_hint">此优化校准由灵活颜色 / 云创创建，相机不支持在 App 内微调</string>
+    <string name="params_pc_not_adjustable">当前优化校准暂不支持微调</string>
+    <string name="params_pc_switch_style_hint">仍可在上方切换其他风格</string>
+    <string name="params_pc_cloud_not_exposed_hint">Z50II 当前固件不会通过无线协议返回云优化校准槽位；请在相机「管理优化校准 → 保存/编辑」把云创保存为自定义优化校准（如 C4–C9），保存后点「重新查询」即可在 App 中选择。</string>
 </resources>

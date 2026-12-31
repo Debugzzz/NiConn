@@ -23,11 +23,10 @@
     <string name="bracket_mode_eyebrow">CURRENT MODE</string>
     <string name="bracket_mode_unknown">Unknown mode</string>
     <string name="bracket_mode_unknown_desc">Reading the current camera mode</string>
-    <string name="bracket_sync_live">Live sync</string>
+    <string name="bracket_sync_live">Auto sync</string>
     <string name="bracket_sync_blocked">Mode unsupported</string>
     <string name="bracket_sync_disconnected">Offline</string>
     <string name="bracket_sync_reading">Reading</string>
-    <string name="bracket_sync_just_now">Just synced</string>
     <string name="bracket_meta_original">Orig. bracket</string>
     <string name="bracket_meta_hdr">HDR</string>
     <string name="bracket_meta_ev_step">EV step</string>

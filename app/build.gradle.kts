@@ -11,8 +11,8 @@ android {
         applicationId = "com.niconn.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 28
-        versionName = "2.2.0"
+        versionCode = 30
+        versionName = "2.2.1"
     }
     buildTypes {
         release {

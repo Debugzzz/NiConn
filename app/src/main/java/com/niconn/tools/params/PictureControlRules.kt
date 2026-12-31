@@ -52,6 +52,22 @@ object PictureControlRules {
     fun isMonochromeBase(base: Int): Boolean =
         base == 4 || base == 9 || base == 10
 
+    /** 灵活颜色 / 云创自定义优化校准（base=0，相机不支持在机上或 App 内微调）。 */
+    fun isFlexibleColor(data: PictureControlData): Boolean = data.base == 0
+
+    /** 当前优化校准是否存在可用微调字段（false 时面板仅可切换风格）。 */
+    fun hasAdjustableFields(state: ParamsUiState): Boolean = fieldSpecs(state).isNotEmpty()
+
+    /**
+     * Z50II（固件 V1.04 实测）的 PTP 只返回 Custom Picture Control 槽位 201..209，
+     * 不返回相机菜单中可选的 Cloud Picture Control 槽位；此时显示保存为自定义槽位的提示。
+     */
+    fun shouldShowCloudUnsupportedHint(items: List<Int>, cameraModel: String?): Boolean {
+        val normalized = cameraModel?.replace(" ", "")?.uppercase().orEmpty()
+        val isZ50II = normalized.contains("Z50II") || normalized.contains("Z50_2")
+        return isZ50II && items.isNotEmpty() && items.none { it in 301..309 }
+    }
+
     fun fieldValue(data: PictureControlData, field: PictureControlField): Int = when (field) {
         PictureControlField.APPLY_LEVEL -> data.applyLevel
         PictureControlField.QUICK_SHARP_FLAG -> data.quickSharpFlag
@@ -100,7 +116,8 @@ object PictureControlRules {
      *
      * capability 优先：capability != null 时，除 QUICK_SHARP_FLAG 固定输出外，
      * 仅输出 capability.supports(field) 为 true 的字段，autoAllowed 取 capability.supportsAuto(field)。
-     * capability == null 时使用规范 9.9 的静态兜底规则：
+     * capability == null 时使用规范 9.9 的静态兜底规则（base=0 的灵活颜色 / 云创
+     * 自定义项除外，始终返回空列表，避免把不可调项伪装成可调）：
      * - 滤镜效果 / 色调 / 色调浓度仅在单色系（base 4/9/10）下输出；
      * - 单色系的亮度/饱和度/色相固定为 0（min=max=0）；
      * - 快速锐化 Auto 仅在 QuickSharpFlag=1 时允许（规范 9.9.5：Flag=Invalid 时不能设 Auto）。
@@ -116,6 +133,8 @@ object PictureControlRules {
     fun fieldSpecs(state: ParamsUiState): List<PictureControlFieldSpec> {
         val data = state.pictureControl.data ?: return emptyList()
         val capability = state.pictureControl.capability
+        // 灵活颜色 / 云创自定义项（base=0）不可微调；capability 缺失时也不回退静态字段。
+        if (capability == null && isFlexibleColor(data)) return emptyList()
         val monochrome = isMonochromeBase(data.base)
         val specs = ArrayList<PictureControlFieldSpec>(FIELD_ORDER.size)
         for (field in FIELD_ORDER) {
