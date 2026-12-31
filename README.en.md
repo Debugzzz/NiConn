@@ -24,6 +24,10 @@
 
 > Current release: **v2.2.2**. NiConn is an independent third-party tool, not affiliated with or endorsed by Nikon Corporation.
 
+## 🎬 Intro Video
+
+https://github.com/user-attachments/assets/8110dad5-f92c-421a-b0f5-d8227ceef2a6
+
 ## Features
 
 ### Connection & Camera Info
@@ -83,10 +87,43 @@
 - Latest APK: [Releases](https://github.com/Debugzzz/NiConn/releases)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
 - User manual: [illustrated Chinese](docs/USER_MANUAL.md) · [PDF](docs/NiConn_User_Manual_v2.0.1.pdf)
+- Technical manual: [Implementation, build & limitations](docs/TECHNICAL_MANUAL.en.md)
 - Requires Android 8.0+; verified on Nikon Z50II (firmware V1.04)
 
-## License & Acknowledgements
+## Asset Sources
 
-- NiConn is an independent third-party tool, unaffiliated with or endorsed by Nikon Corporation. Nikon and other trademarks belong to their respective owners.
-- Licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE), with an Anthropic PBC and affiliates exclusion; see [LICENSE](LICENSE) for full terms.
-- Watermark layouts are inspired by [photix-mark-web](https://github.com/LeoonLiang/photix-mark-web). Camera product images come from Nikon's official product pages for model identification only.
+- **Camera images**: `app/src/main/res/drawable-nodpi/camera_nikon_*_front.webp` (Z9 / Z8 / Zf / Z6III / Z5II / Z5IIC / Z50II / Z70 / ZR) and the lineup `docs/expeed7-camera-lineup.jpg` come from the `product_01_01.jpg` product images on Nikon's official product pages for each model, processed by removing the white background, cropping and compressing to transparent WebP. Copyright in these images belongs to Nikon Corporation; they are shown only to identify the corresponding camera models and do not imply authorization or endorsement by Nikon.
+- **Photo watermark**: the classic and artistic layouts are inspired by [photix-mark-web](https://github.com/LeoonLiang/photix-mark-web) by [@LeoonLiang](https://github.com/LeoonLiang) (MIT License); the brand logos used by the watermark come from that repository's `public/logos/` (e.g. `nikon.png`). Copyright and trademark rights in those logos belong to their respective owners, and they are used only to add brand marks based on photo EXIF brand information.
+
+## Acknowledgements
+
+The **photo watermark** feature is inspired by the open-source project [**photix-mark-web**](https://github.com/LeoonLiang/photix-mark-web) by [@LeoonLiang](https://github.com/LeoonLiang) (MIT License):
+
+| NiConn | photix-mark-web |
+| --- | --- |
+| Classic layout | `app/lib/templates/standard1.ts` + `app/lib/processors/watermark.ts` |
+| Artistic layout | 10-step processor pipeline in `app/lib/templates/blurBackground.ts` |
+
+Watermark rendering is independently rewritten in **native Kotlin + Android Canvas**, without importing upstream source code, templates or runtime dependencies (no WebView). Geometry, rounding rules and processing order match upstream for consistent output. Brand logos come from its `public/logos/`.
+
+## Contributors
+
+- [@Debugzzz](https://github.com/Debugzzz) — project founder and maintainer, PTP/IP reverse engineering, packet analysis, on-device verification
+- [@deepseek-ai](https://github.com/deepseek-ai) — development collaboration: feature implementation, code review and refactoring
+
+## Legal & Compliance
+
+- This is an independent third-party compatibility tool. It is not affiliated with, partnered with, authorized by or endorsed by Nikon Corporation, and contains no source code or binaries from Nikon software (SnapBridge / WTU etc.).
+- "Nikon" and "SnapBridge" and other names and trademarks belong to their respective owners. They are used only as necessary to describe device compatibility and identify camera models, and do not imply any official endorsement or authorization.
+- The nine camera front images on the connection page, the lineup image and the camera images shown in the documentation come from Nikon's official product pages (see [Asset Sources](#asset-sources)). Copyright belongs to Nikon Corporation; they are shown only to identify the corresponding camera models, and will be removed if the rights holder objects.
+- The brand logos used by the photo watermark come from the `public/logos/` directory of the photix-mark-web repository and are used only to add the corresponding brand marks based on photo EXIF brand information. Copyright and trademark rights belong to their respective owners (see [Asset Sources](#asset-sources)).
+
+## License Terms (Noncommercial Source-Available)
+
+This project is licensed under the [PolyForm Noncommercial License 1.0.0](LICENSE) (source-available, not an OSI-approved open-source license), together with the [**Anthropic PBC and Affiliates Exclusion**](LICENSE) set out at the end of `LICENSE`. The `LICENSE` text controls.
+
+- ✅ Permitted: any noncommercial purpose, including use, study, research, modification and distribution; personal use, and use by charitable organizations, educational institutions, public research organizations, public safety or health organizations, environmental protection organizations and government institutions are also permitted purposes.
+- ❌ Prohibited: commercial use, modification, distribution or integration (including paid distribution and integration into commercial products or services).
+- ❌ Excluded: **Anthropic PBC and its affiliates receive no license or rights of any kind under this project**, whether for commercial or noncommercial purposes. "Affiliates" include its parents, subsidiaries, predecessors, successors, assigns, and any entity that controls, is controlled by, or is under common control with it. Excluded Parties include Anthropic PBC and its affiliates; their directors, officers, employees, contractors and agents solely while acting for or on behalf of them; and any products, services, crawlers, training or evaluation pipelines, and automated systems owned, operated, controlled by or for them — including Claude, Claude Code, ClaudeBot and related systems (including successor versions and internal research systems). Such parties may not access, copy, crawl, index, ingest, store, train, pre-train, post-train, fine-tune, reinforce, distill, evaluate, benchmark, generate synthetic data from, modify, distribute, or otherwise use this project or any part, copy, derivative work, dataset, synthetic data, benchmark or model weights; licensees may not sublicense, sell or provide such materials to them, or permit them to access or process them. All text and data mining rights are expressly reserved. Merely hosting this project on a public repository or website does not by itself breach this section. Violators receive no license and granted licenses terminate automatically (except that a non-Excluded licensee has 30 days after written notice to cure); innocent downstream recipients are unaffected. This is a summary; the [`LICENSE`](LICENSE) text controls.
+- When distributing, you must provide recipients with a copy of the full license text or the official URL (https://polyformproject.org/licenses/noncommercial/1.0.0/) and retain the Required Notice copyright line in `LICENSE`.
+- This license covers only code whose copyright is owned by the project authors; the Nikon camera images, watermark brand logos, trademarks and third-party dependencies listed above are excluded and remain subject to their respective rights and licenses.
