@@ -611,7 +611,7 @@ def interval_builtin_setup_screen() -> str:
         </div>
         <span class="pill-good"><span class="dot" style="width:5px;height:5px;"></span>Z50II 已连接</span>
       </div>
-      <div class="sub-body" style="gap:8px;">
+      <div class="sub-body" style="gap:7px;">
         <div class="mode-row">
           <div class="mode-card">
             <div class="mt">App 控制</div>
@@ -622,7 +622,7 @@ def interval_builtin_setup_screen() -> str:
             <div class="ms">在相机菜单设好间隔拍摄，App 读取配置并直接启停</div>
           </div>
         </div>
-        <div class="navy-hero builtin-hero" style="height:118px;">
+        <div class="navy-hero builtin-hero" style="height:112px;">
           <div class="chips">
             <span class="glasschip">相机内置</span>
             <span class="glasschip">一键启停</span>
@@ -647,6 +647,16 @@ def interval_builtin_setup_screen() -> str:
           </div>
           <div class="config-interval">约每 1 分钟 1 张（以相机菜单为准）</div>
           <div class="config-note">读取自相机菜单；App 无法修改，请到相机菜单调整。</div>
+        </div>
+        <div class="shotopt-card">
+          <div class="so-title">拍摄选项</div>
+          <div class="so-row">
+            <div class="txt">
+              <div class="ot">使用电子快门</div>
+              <div class="os">开始前开启相机静音模式（电子快门），结束或停止后恢复原设置</div>
+            </div>
+            <div class="switch sm"><i></i></div>
+          </div>
         </div>
         <div class="btn-primary sm" style="margin-top:2px;">{ic('play', 15)} 开始间隔拍摄</div>
         <div class="start-foot">App 直接调用相机内置间隔拍摄；照片保留在相机存储卡，可在相册查看</div>
@@ -1163,7 +1173,60 @@ def watermark_art_screen() -> str:
 # --------------------------------------------------------------------------- #
 # Screens: parameter settings (v2.0.0+)
 # --------------------------------------------------------------------------- #
-def params_screen(sheet: bool = False) -> str:
+def picture_control_sheet_html() -> str:
+    def slider_field(label, value, pos, auto=True):
+        auto_html = '<span class="pf-auto">自动</span>' if auto else ""
+        return (
+            f'<div class="pcs-field"><div class="pf-top"><span class="pf-label">{label}</span>'
+            f'<span class="pf-val">{value}</span>{auto_html}</div>'
+            f'<div class="pcs-slider" style="--pos:{pos}%;"><i style="width:{pos}%;"></i></div></div>'
+        )
+
+    def switch_field(label, value, on=False):
+        return (
+            f'<div class="pcs-field sw"><div class="pf-top"><span class="pf-label">{label}</span>'
+            f'<span class="pf-val">{value}</span>'
+            f'<div class="switch sm{" on" if on else ""}"><i></i></div></div></div>'
+        )
+
+    styles = ["标准", "自然", "鲜艳", "单色", "人像", "风景", "平面", "自动", "梦幻"]
+    chips = "".join(f'<span class="pc-chip{" on" if s == "标准" else ""}">{s}</span>' for s in styles)
+    fields = (
+        slider_field("效果级别", "50", 50)
+        + switch_field("快速锐化", "关闭", False)
+        + slider_field("快速锐化等级", "+1", 75)
+        + slider_field("锐化", "+1.0", 33.3)
+        + slider_field("中等范围锐化", "+0.25", 52.5)
+        + slider_field("清晰度", "0.0", 50)
+        + slider_field("对比度", "+0.5", 58.3)
+        + slider_field("亮度", "0.0", 50)
+        + slider_field("饱和度", "+0.5", 58.3)
+        + slider_field("色相", "0.0", 50)
+    )
+    return f"""
+        <div class="pc-sheet-scrim"></div>
+        <div class="pc-sheet">
+          <div class="grab"></div>
+          <div class="pcs-head">
+            <div class="pcs-head-txt">
+              <div class="pcs-eyebrow">优化校准</div>
+              <div class="pcs-title">标准</div>
+            </div>
+            <div class="pcs-reset">恢复默认</div>
+            <div class="pcs-close">{ic('close', 14)}</div>
+          </div>
+          <div class="pcs-sec"><span class="t">风格</span><span class="retry">{ic('refresh', 11)} 重新查询</span></div>
+          <div class="pcs-styles">{chips}</div>
+          <div class="pcs-divider"></div>
+          <div class="pcs-fields">{fields}</div>
+          <div class="pcs-foot">
+            <div class="pcs-hint">调整后自动写入相机 · 自动同步</div>
+            <div class="pcs-done">{ic('check', 16, 2.8)} 完成</div>
+          </div>
+        </div>"""
+
+
+def params_screen(sheet: bool = False, highlight_pc: bool = False, pc_sheet: bool = False) -> str:
     def tile(label, value, hint, locked=False, small=False, mark=True):
         cls = "ptile2 locked" if locked else "ptile2"
         right = f'<span class="lock">{ic("lock", 11)}</span>' if locked else (f'<span class="mark"><i></i></span>' if mark else "")
@@ -1181,6 +1244,15 @@ def params_screen(sheet: bool = False) -> str:
     )
     color = tile("白平衡", "日光", "点击调整") + tile("测光", "矩阵测光", "点击调整", small=True)
     focus = tile("对焦模式", "AF-S", "点击调整") + tile("对焦区域", "单点 AF", "点击调整", small=True)
+    pc_cls = "pc-wide hl" if highlight_pc else "pc-wide"
+    picture_control = f"""
+        <div class="pgroup-head" style="margin-top:4px;"><span class="t">优化校准</span><span class="c">标准</span></div>
+        <div class="{pc_cls}">
+          <div class="pc-label">优化校准</div>
+          <div class="pc-val">标准</div>
+          <div class="pc-sub">效果级别 +1.0 · 点击调整</div>
+          <span class="pc-mark"><i></i></span>
+        </div>"""
 
     sheet_html = ""
     if sheet:
@@ -1204,6 +1276,8 @@ def params_screen(sheet: bool = False) -> str:
           <div class="ps-hint">左右拖动或点选 · 写入后立即同步到相机</div>
           <div class="ps-done">{ic('check', 16, 2.8)} 完成</div>
         </div>"""
+    if pc_sheet:
+        sheet_html = picture_control_sheet_html()
 
     body = f"""
     <div class="subpage" style="position: relative;">
@@ -1228,6 +1302,7 @@ def params_screen(sheet: bool = False) -> str:
         <div class="pgrid">{exposure}</div>
         <div class="pgroup-head"><span class="t">色彩与测光</span><span class="c">2 项可调</span></div>
         <div class="pgrid">{color}</div>
+        {picture_control}
         <div class="pgroup-head"><span class="t">对焦</span><span class="c">2 项可调</span></div>
         <div class="pgrid">{focus}</div>
         <div class="pfoot" style="margin-top:4px;"><span class="dot" style="width:5px;height:5px;"></span>相机参数实时回传 · 置灰项为当前模式不可调</div>
@@ -1297,6 +1372,16 @@ def bracket_setup_screen() -> str:
             <div class="bptile"><div class="l">步长</div><div class="v">±1.0 EV</div><div class="h">点击调整</div></div>
             <div class="bptile"><div class="l">拍摄顺序</div><div class="v" style="font-size:13px;">0 → - → +</div><div class="h">点击调整</div></div>
             <div class="bptile locked"><div class="l">M 模式变化量</div><div class="v">--</div><div class="h">仅 M 档生效</div></div>
+          </div>
+        </div>
+        <div class="shotopt-card">
+          <div class="so-title">拍摄选项</div>
+          <div class="so-row">
+            <div class="txt">
+              <div class="ot">使用电子快门</div>
+              <div class="os">开始前开启相机静音模式（电子快门），结束后恢复原设置</div>
+            </div>
+            <div class="switch sm"><i></i></div>
           </div>
         </div>
         <div class="b-foot">使用相机原生包围 · 结束或取消后恢复原设置</div>
@@ -1531,15 +1616,15 @@ html, body {{ width: 1800px; height: 820px; overflow: hidden; }}
     <div class="cover-left">
       <div class="brandline"><img src="../assets/icon.png" alt=""><b>Ni</b>Conn&nbsp;&nbsp;·&nbsp;&nbsp;用户使用手册&nbsp;&nbsp;·&nbsp;&nbsp;USER MANUAL</div>
       <h1>NiConn<br><span class="hl">使用手册</span></h1>
-      <div class="csub">尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印<br>参数设置、自动包围、间隔拍摄、相册与水印的完整指南。</div>
+      <div class="csub">尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印<br>参数设置、优化校准、自动包围、间隔拍摄、相册与水印的完整指南。</div>
       <div class="cover-pills">
-        <span class="cp hot">v2.0.1</span>
+        <span class="cp hot">v2.2.2</span>
         <span class="cp">Android 8.0+</span>
         <span class="cp">浅色模拟界面</span>
-        <span class="cp">15 张流程插图</span>
+        <span class="cp">16 张流程插图</span>
       </div>
       <div class="cover-meta">
-        <span>VERSION 2.0.1</span><span>2026-12-30</span><span>适用：Nikon Z50II（实测）</span>
+        <span>VERSION 2.2.2</span><span>2026-12-31</span><span>适用：Nikon Z50II（实测）</span>
       </div>
     </div>
     {cover_phones}
@@ -1704,13 +1789,13 @@ def fig_07_interval_builtin() -> str:
 def fig_08_params() -> str:
     stage = f"""
     <div class="parrow tight">
-      {pcol(phone(params_screen(False), tab=None), "1", "参数设置 · 完整参数面板", "当前模式只读 · 三组 8 项参数 · 自动同步")}
+      {pcol(phone(params_screen(False), tab=None), "1", "参数设置 · 完整参数面板", "当前模式只读 · 四组参数含优化校准 · 自动同步")}
       {pcol(phone(params_screen(True), tab=None), "2", "参数设置 · 底部选择面板", "左右滑动 / 点选，松手或点选后提交")}
     </div>"""
     return board_html(
         1480, 1160,
-        '参数设置：<span class="hl">当前模式只读，8 项参数集中调整</span>',
-        "工具页顶部摘要卡与参数设置页实时显示相机当前模式与拍摄参数；点击可调参数块弹出底部选择面板，置灰项保留实时读数并说明不可调原因。",
+        '参数设置：<span class="hl">当前模式只读，参数与优化校准集中调整</span>',
+        "工具页顶部摘要卡与参数设置页实时显示相机当前模式与拍摄参数；曝光、色彩与测光之后为优化校准整宽卡片，点击可调参数块弹出底部选择面板，置灰项保留实时读数并说明不可调原因。",
         stage,
         "FIG. 08 / 参数设置",
         foot="<span><b>提示</b>：拍摄模式为只读展示（U1–U3 按 UserMode 解析实际模式），需在相机端切换；写入失败会提示并回读相机真实值。</span>",
@@ -1837,6 +1922,23 @@ def fig_15_watermark() -> str:
     )
 
 
+def fig_16_picture_control() -> str:
+    stage = f"""
+    <div class="parrow tight">
+      {pcol(phone(params_screen(False, highlight_pc=True), tab=None), "1", "参数设置 · 优化校准分组", "整宽卡片显示当前风格与效果级别")}
+      {pcol(phone(params_screen(False, pc_sheet=True), tab=None), "2", "优化校准 · 底部面板", "风格切换 + 字段微调 + 恢复默认")}
+    </div>"""
+    return board_html(
+        1480, 1160,
+        '优化校准：<span class="hl">内置 / 创意 / 自定义风格与完整微调</span>',
+        "打开面板即向相机实时查询可用风格，拖动滑块或点选后写入相机，失败回读；支持效果级别、快速锐化及锐度 / 清晰度 / 对比度 / 亮度 / 饱和度 / 色相微调，可一键恢复默认。",
+        stage,
+        "FIG. 16 / 参数设置 · 优化校准",
+        foot="<span><b>提示</b>：灵活颜色 / 云创创建的风格不可在 App 内微调；Z50II 固件不返回云优化校准槽位，可在相机「管理优化校准」保存为自定义优化校准（C4–C9）后重新查询。</span><span>对应章节：<b>7.5 参数设置</b></span>",
+        stage_top=180,
+    )
+
+
 FIGURES = {
     "fig-00-cover": fig_00_cover,
     "fig-01-connect": fig_01_connect,
@@ -1854,6 +1956,7 @@ FIGURES = {
     "fig-13-gallery": fig_13_gallery,
     "fig-14-viewer": fig_14_viewer,
     "fig-15-watermark": fig_15_watermark,
+    "fig-16-picture-control": fig_16_picture_control,
 }
 
 

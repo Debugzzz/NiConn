@@ -15,7 +15,7 @@
 <p align="center"><strong>中文</strong> | <a href="README.en.md">English</a></p>
 
 <p align="center">
-  使用手册：<a href="docs/USER_MANUAL.md">图文版</a> · <a href="docs/NiConn_User_Manual_v2.0.1.pdf">PDF</a>
+  使用手册：<a href="docs/USER_MANUAL.md">图文版</a> · <a href="docs/NiConn_User_Manual_v2.2.2.pdf">PDF</a>
 </p>
 
 ---
@@ -89,8 +89,8 @@ https://github.com/user-attachments/assets/8110dad5-f92c-421a-b0f5-d8227ceef2a6
 
 - 最新 APK：[Releases](https://github.com/Debugzzz/NiConn/releases)
 - 更新日志：[CHANGELOG.md](CHANGELOG.md)
-- 使用手册：[图文版](docs/USER_MANUAL.md) · [PDF](docs/NiConn_User_Manual_v2.0.1.pdf)
-- 技术手册：[实现、构建与限制](docs/TECHNICAL_MANUAL.md)
+- 使用手册：[图文版](docs/USER_MANUAL.md) · [PDF](docs/NiConn_User_Manual_v2.2.2.pdf)
+- 技术手册：[使用指南 + 实现与构建附录](docs/TECHNICAL_MANUAL.md)
 - 系统要求：Android 8.0+
 - 实测机型：尼康 Z50II（固件 V1.04）
 
