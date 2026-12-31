@@ -10,12 +10,14 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import java.util.Locale
 import kotlin.math.roundToLong
 
@@ -86,6 +88,8 @@ data class IntervalShootingProgress(
  *
  * - 只通过 InitiateOpenCaptureV / TerminateOpenCaptureV / GetOpenCaptureInfo / GetEventEx
  *   读取配置与进度并启停相机内置间隔拍摄，不修改相机菜单参数；
+ * - 可选电子快门（[electronicShutter]）：启动前临时将 SilentMode 切为 On(1) 并在结束/停止/
+ *   失败后恢复原值；相机菜单中的间隔拍摄参数仍不修改；
  * - 不扫描、不下载任何照片/视频；
  * - stop() 只标记并唤醒主循环，由主循环发送一次 TerminateOpenCaptureV，再等待
  *   OpenCaptureComplete 或超时；cancel()/abortForDisconnect() 不发送命令。
@@ -98,6 +102,7 @@ class IntervalShootingController(
     private val startRetryMs: Long = 800L,
     private val maxStartRetries: Int = 4,
     private val stopTimeoutMs: Long = 8_000L,
+    private val electronicShutter: Boolean = false,
     private val clock: () -> Long = { System.nanoTime() / 1_000_000L },
     private val wallClock: () -> Long = { System.currentTimeMillis() },
 ) {
@@ -294,11 +299,28 @@ class IntervalShootingController(
     }
 
     private suspend fun runSession() {
+        var silentModeOriginal: Int? = null
         try {
             if (isClosed()) return
             if (stopRequested) {
                 if (!isClosed()) finalizeStopped(null)
                 return
+            }
+            if (electronicShutter) {
+                val original = readSilentMode()
+                if (original == 1) {
+                    AppLog.d(TAG, "electronic shutter already on")
+                } else if (original != null && !isClosed() && !stopRequested) {
+                    silentModeOriginal = original
+                    if (writeSilentMode(1, "apply")) {
+                        AppLog.d(TAG, "electronic shutter applied SilentMode=1 (original=$original)")
+                    }
+                }
+                if (isClosed()) return
+                if (stopRequested) {
+                    finalizeStopped(null)
+                    return
+                }
             }
             try {
                 val drained = session.sendCommand(NkOps.GetEventEx, listOf(0))
@@ -361,6 +383,69 @@ class IntervalShootingController(
             throw e
         } catch (e: Exception) {
             if (!isClosed()) finalizeConnectionError()
+        } finally {
+            val original = silentModeOriginal
+            if (original != null && !aborted) {
+                withContext(NonCancellable) {
+                    restoreSilentMode(original)
+                }
+            }
+        }
+    }
+
+    /** 读取 SilentMode Ex 属性（0x0001D011）；失败/空数据/异常只记录日志并返回 null。 */
+    private suspend fun readSilentMode(): Int? {
+        val response = try {
+            session.sendCommand(NkOps.GetDevicePropValueEx, listOf(SILENT_MODE_PROPERTY))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.d(TAG, "electronic shutter read SilentMode failed: ${e.message}")
+            return null
+        }
+        if (response.code != NkOps.OK) {
+            AppLog.d(
+                TAG,
+                "electronic shutter read SilentMode failed code=0x%04X".format(Locale.US, response.code),
+            )
+            return null
+        }
+        if (response.data.isEmpty()) {
+            AppLog.d(TAG, "electronic shutter read SilentMode returned empty data")
+            return null
+        }
+        return response.data[0].toInt() and 0xFF
+    }
+
+    /** 写入 SilentMode Ex 属性；失败/异常只记录日志并返回 false。 */
+    private suspend fun writeSilentMode(value: Int, action: String): Boolean {
+        val response = try {
+            session.sendCommandWithData(
+                NkOps.SetDevicePropValueEx,
+                listOf(SILENT_MODE_PROPERTY),
+                byteArrayOf(value.toByte()),
+            )
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.d(TAG, "electronic shutter $action SilentMode=$value failed: ${e.message}")
+            return false
+        }
+        if (response.code != NkOps.OK) {
+            AppLog.d(
+                TAG,
+                "electronic shutter $action SilentMode=$value failed code=0x%04X"
+                    .format(Locale.US, response.code),
+            )
+            return false
+        }
+        return true
+    }
+
+    /** 恢复 SilentMode 原值；失败只记录日志，不抛异常。 */
+    private suspend fun restoreSilentMode(original: Int) {
+        if (writeSilentMode(original, "restore")) {
+            AppLog.d(TAG, "electronic shutter restored SilentMode=$original")
         }
     }
 
@@ -814,5 +899,6 @@ class IntervalShootingController(
     private companion object {
         const val TAG = "INTERVAL_SHOOT"
         const val CHUNK_MS = 20L
+        const val SILENT_MODE_PROPERTY = 0x0001D011
     }
 }

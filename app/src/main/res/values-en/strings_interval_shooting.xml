@@ -49,6 +49,7 @@
     <string name="intv_interval_unit_hours">%1$d h</string>
     <string name="intv_interval_unit_hours_min">%1$d h %2$d min</string>
     <string name="intv_interval_unit_hours_min_sec">%1$d h %2$d min %3$d s</string>
+    <string name="intv_builtin_opt_eshutter_sub">Turn on camera Silent mode (electronic shutter) before starting and restore it after completion or stop</string>
     <string name="intv_start">Start Interval Shooting</string>
     <string name="intv_setup_footer">The app starts the built-in camera interval shooting directly; photos stay on the camera card and can be viewed in the gallery</string>
 

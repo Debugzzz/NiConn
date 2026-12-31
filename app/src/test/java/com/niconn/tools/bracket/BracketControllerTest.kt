@@ -78,6 +78,13 @@ class BracketControllerTest {
         @Volatile var initiateThrow: Exception? = null
         @Volatile var deviceReadyThrow: Exception? = null
 
+        @Volatile var silentMode: Int = 0
+        @Volatile var silentModeReadCode: Int = NkOps.OK
+        @Volatile var silentModeWriteCode: Int = NkOps.OK
+        @Volatile var silentModeReadThrow: Exception? = null
+        @Volatile var silentModeWriteThrow: Exception? = null
+        @Volatile var silentModeReadDataOverride: ByteArray? = null
+
         fun set(code: Int, value: Long) {
             synchronized(lock) { values[code] = value }
         }
@@ -124,6 +131,15 @@ class BracketControllerTest {
                     val data = DevicePropValueCodec.encode(spec.type.mtoCode, value)
                     CommandResponse(NkOps.OK, 0, 0, data)
                 }
+                NkOps.GetDevicePropValueEx -> {
+                    silentModeReadThrow?.let { throw it }
+                    if (silentModeReadCode != NkOps.OK) {
+                        CommandResponse(silentModeReadCode, 0, 0)
+                    } else {
+                        val data = silentModeReadDataOverride ?: byteArrayOf(silentMode.toByte())
+                        CommandResponse(NkOps.OK, 0, 0, data)
+                    }
+                }
                 NkOps.InitiateCaptureRecInMedia -> {
                     initiateThrow?.let { throw it }
                     val code = synchronized(lock) {
@@ -152,6 +168,15 @@ class BracketControllerTest {
             data: ByteArray,
         ): CommandResponse {
             commands += Recorded(opcode, params, data.copyOf())
+            if (opcode == NkOps.SetDevicePropValueEx) {
+                silentModeWriteThrow?.let { throw it }
+                if (silentModeWriteCode != NkOps.OK) {
+                    return CommandResponse(silentModeWriteCode, 0, 0)
+                }
+                if (params.isEmpty()) return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
+                if (data.isNotEmpty()) silentMode = data[0].toInt() and 0xFF
+                return CommandResponse(NkOps.OK, 0, 0)
+            }
             if (opcode != NkOps.SetDevicePropValue) return CommandResponse(NkOps.OK, 0, 0)
             if (params.isEmpty()) return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
             val code = params.first()
@@ -817,5 +842,85 @@ class BracketControllerTest {
         fake.failReadCodes.clear()
         fake.throwReadCodes += PropSpecs.AE_BRACKETING_COUNT.code
         assertNull(controller.readNextIndex())
+    }
+
+    @Test
+    fun `silent mode read write and restore round trip`() = runBlocking {
+        val fake = FakeBracketSession()
+        fake.silentMode = 0
+        val controller = controller(fake)
+
+        assertEquals(0, controller.readSilentMode())
+        assertTrue(controller.writeSilentMode(1))
+        assertEquals(1, fake.silentMode)
+        controller.restoreSilentMode(0)
+        assertEquals(0, fake.silentMode)
+
+        val get = fake.commands.first { it.opcode == NkOps.GetDevicePropValueEx }
+        assertEquals(listOf(SILENT_MODE_PROPERTY), get.params)
+        val sets = fake.commands.filter { it.opcode == NkOps.SetDevicePropValueEx }
+        assertEquals(2, sets.size)
+        assertTrue(sets.all { it.params == listOf(SILENT_MODE_PROPERTY) })
+        assertEquals(1, sets[0].data[0].toInt())
+        assertEquals(0, sets[1].data[0].toInt())
+    }
+
+    @Test
+    fun `silent mode already on reads one and needs no write`() = runBlocking {
+        val fake = FakeBracketSession()
+        fake.silentMode = 1
+        val controller = controller(fake)
+
+        assertEquals(1, controller.readSilentMode())
+        assertEquals(0, fake.count(NkOps.SetDevicePropValueEx))
+    }
+
+    @Test
+    fun `readSilentMode returns null on failure empty or exception`() = runBlocking {
+        val failFake = FakeBracketSession().apply { silentModeReadCode = NkOps.ACCESS_DENIED }
+        assertNull(controller(failFake).readSilentMode())
+
+        val emptyFake = FakeBracketSession().apply { silentModeReadDataOverride = ByteArray(0) }
+        assertNull(controller(emptyFake).readSilentMode())
+
+        val throwFake = FakeBracketSession().apply { silentModeReadThrow = IOException("read failed") }
+        assertNull(controller(throwFake).readSilentMode())
+
+        val runtimeFake = FakeBracketSession().apply {
+            silentModeReadThrow = IllegalStateException("read boom")
+        }
+        assertNull(controller(runtimeFake).readSilentMode())
+    }
+
+    @Test
+    fun `writeSilentMode returns false on failure or exception`() = runBlocking {
+        val failFake = FakeBracketSession().apply { silentModeWriteCode = NkOps.ACCESS_DENIED }
+        assertFalse(controller(failFake).writeSilentMode(1))
+        assertEquals(0, failFake.silentMode)
+
+        val throwFake = FakeBracketSession().apply { silentModeWriteThrow = IOException("write failed") }
+        assertFalse(controller(throwFake).writeSilentMode(1))
+        assertEquals(0, throwFake.silentMode)
+    }
+
+    @Test
+    fun `restoreSilentMode does not throw on failure or exception`() = runBlocking {
+        val failFake = FakeBracketSession().apply {
+            silentMode = 1
+            silentModeWriteCode = NkOps.ACCESS_DENIED
+        }
+        controller(failFake).restoreSilentMode(0)
+        assertEquals(1, failFake.silentMode)
+
+        val throwFake = FakeBracketSession().apply {
+            silentMode = 1
+            silentModeWriteThrow = IOException("restore failed")
+        }
+        controller(throwFake).restoreSilentMode(0)
+        assertEquals(1, throwFake.silentMode)
+    }
+
+    private companion object {
+        const val SILENT_MODE_PROPERTY = 0x0001D011
     }
 }

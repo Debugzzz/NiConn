@@ -26,7 +26,7 @@
 
 With the phone running a hotspot and the camera joined to it via "Connect to smart device" (STA mode), NiConn handles discovery, pairing, live view, parameter adjustments, interval shooting, gallery management and photo watermarks in one workflow.
 
-> Current release: **v2.2.1**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v2.2.2**. This is an independent third-party compatibility tool and is not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -89,6 +89,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 - **Start / stop**: `InitiateOpenCaptureV (0x9445, [1])` and `TerminateOpenCaptureV (0x9446)`, listening for `OpenCaptureComplete (0xC10F)`
 - **Live progress**: remaining shots and seconds reported by the camera drive captured / total shots, percentage, elapsed / estimated remaining and estimated end time
 - **Disconnect safety**: shooting continues independently inside the camera; if the phone disconnects, the app keeps a notice that the camera may still be shooting instead of falsely reporting it stopped
+- **Shooting Options → Use Electronic Shutter** (off by default): before starting camera built-in interval shooting the app reads `SilentMode (0x0001D011)`, switches it to `1` (electronic shutter) if needed and keeps it for the whole sequence, then restores the original value after completion / stop / timeout / error; no redundant write when already `1`; read / write failures are only logged and never block starting; when the connection is lost no restore command is attempted (the connection is gone — check silent mode on the camera); camera menu interval parameters still cannot be modified by the app
 - **Protocol limit**: the app cannot open or modify camera menu parameters (interval, shot count, exposure smoothing, time-lapse video, etc.). Configure them in the camera menu first; the menu may be unavailable while connected to the phone, so set it before connecting
 
 ### Parameter Settings (Tools → Parameter Settings)
@@ -120,6 +121,7 @@ Configure interval shooting in the camera menu, then let the app start and stop 
 - Snapshots the original camera bracketing settings, writes the native bracketing properties and triggers frames one by one; the running page shows a progress ring, exposure-sequence filmstrip, restore snapshot and the actual camera model (`Z50II` fallback when unavailable); original settings are restored on completion, stop, cancellation or error
 - The running page keeps the screen on and requires the app to stay in the foreground; white balance bracketing requires a non-RAW format and Active D-Lighting bracketing requires SDR tone
 - Sync status is a single-line "Auto sync" capsule (previously "Live sync"; the "Just synced" second line is removed), matching Parameter Settings, and shows only "Offline" when disconnected; active green dots use the shared breathing-dot animation (Tools connection capsule, Parameter Settings sync capsule and footer dot, Auto Bracketing sync capsule and non-warning footer dot, and the two plan-card green dots on the interval shooting setup page), while gray / amber / inactive / warning states stay static
+- **Shooting Options → Use Electronic Shutter** (off by default): when enabled, before bracketing the app reads `SilentMode (0x0001D011)`, temporarily switches it to `1` (electronic shutter) if the original value is not `1`, and restores it after completion / stop / cancellation / error; no redundant write when already `1`; read / write / restore failures are only logged and do not affect bracketing, original-setting restore or the final state; the switch is disabled while disconnected / loading or blocked by mode / HDR; the existing snapshot / write / capture / restore flow is unchanged
 - Native bracketing properties follow the Z50II MTP spec; real-camera read/write, triggering and restore behaviour should still be verified on device
 
 ### Tools
@@ -179,18 +181,18 @@ Connect  /  Live View  /  Tools  /  Gallery  /  Watermark
 
 ## Download & Install
 
-- APK: [release/NiConn-v2.2.1.apk](release/NiConn-v2.2.1.apk)
-- Version: **v2.2.1** (versionCode 30, debug signed)
-- Upgrade: supports direct overwrite install from v2.2.0 (versionCode 28) and earlier versions
+- APK: [release/NiConn-v2.2.2.apk](release/NiConn-v2.2.2.apk)
+- Version: **v2.2.2** (versionCode 31, debug signed)
+- Upgrade: supports direct overwrite install from v2.2.1 (versionCode 30) and earlier versions
 - Build date: 2026-12-31
-- Unit tests: 483 passed (0 failures / 0 errors / 0 skipped)
-- Release notes: [docs/releases/v2.2.1.md](docs/releases/v2.2.1.md)
-- File size: 21,892,548 bytes (~20.88 MiB)
-- SHA-256: `39d2a23e42690fa13856943e4998751ead5b21401aba64442282d9a32da9b047`
+- Unit tests: 503 passed (0 failures / 0 errors / 0 skipped)
+- Release notes: [docs/releases/v2.2.2.md](docs/releases/v2.2.2.md)
+- File size: 21,910,800 bytes (~20.90 MiB)
+- SHA-256: `c8948a95ae50e7bfa737f91c7d60afdaf0c9a9cb23f99ecfbd9fd098ac6eb8d6`
 - Install: allow "Install unknown apps", or run:
 
 ```bash
-adb install -r release/NiConn-v2.2.1.apk
+adb install -r release/NiConn-v2.2.2.apk
 ```
 
 Previous versions: [Releases](https://github.com/Debugzzz/NiConn/releases).
@@ -273,7 +275,7 @@ release/          # Prebuilt APKs
 
 - The app cannot open or modify camera interval menu settings; Camera built-in mode only reads the current plan and starts / stops shooting. Configure the menu first.
 - App-controlled mode captures stills only; clip duration and fps are planning estimates, no video is encoded on the phone, and photos are not downloaded automatically.
-- **Use Electronic Shutter** toggles camera `SilentMode`. It may affect flash and other settings while active; the original value is restored after capture, but if the app is force-killed or the camera disconnects mid-shot, check whether silent mode is still on.
+- **Use Electronic Shutter** (Live View, App-controlled / camera built-in interval shooting and Auto Bracketing) uses camera `SilentMode`; it does not change exposure settings, may affect flash and other settings while active, and the camera may reject it in some shooting modes or flash sync situations (logged and ignored). The original value is restored after shooting, but if the app is force-killed or the connection drops unexpectedly, camera silent mode may stay on — check and restore it on the camera.
 - Gallery download / delete requires an active camera connection; interrupted downloads clean up temporary files automatically.
 - During camera built-in interval shooting, some camera menus and parameters are locked by the camera firmware.
 - Picture Control depends on camera PTP command support: Scene mode rejects `ActivePicCtrlItem`, a read-only camera (`GetSet=0`), HLG tone and unsupported commands grey out the card with a reason; available Picture Controls, order and camera registration names follow the camera's real-time response when the sheet is opened (no static guessed items, the current item is always kept, and failed queries retain existing data for retry); names and fields follow the current App language (built-in 1–11 and Creative 101–120 are always localized; Custom 201–209 show the camera registration name only when it matches the current language, otherwise 自定义 N / Custom N); available fields and auto options follow the camera's capability bits, while slider ranges use conservative spec-based bounds (actual acceptance depends on the camera); RAW files are unaffected (Picture Control applies only to JPEG / HEIF output and live preview); native properties still need Z50II on-device verification.

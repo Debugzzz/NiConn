@@ -1,5 +1,6 @@
 package com.niconn.tools.bracket
 
+import com.niconn.AppLog
 import com.niconn.app.AppLanguage
 import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpIpSession
@@ -276,6 +277,82 @@ class BracketController(
         null
     }
 
+    /** 读取 SilentMode（电子快门）：非 OK / 空数据 / 异常返回 null（取消仍抛出）。 */
+    suspend fun readSilentMode(): Int? = try {
+        val response = session.sendCommand(
+            NkOps.GetDevicePropValueEx,
+            listOf(SILENT_MODE_PROPERTY),
+        )
+        when {
+            response.code != NkOps.OK -> {
+                AppLog.d(
+                    TAG,
+                    "electronic shutter read SilentMode failed code=0x%04X"
+                        .format(Locale.US, response.code),
+                )
+                null
+            }
+            response.data.isEmpty() -> {
+                AppLog.d(TAG, "electronic shutter read SilentMode returned empty data")
+                null
+            }
+            else -> response.data[0].toInt() and 0xFF
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        AppLog.d(TAG, "electronic shutter read SilentMode failed: ${e.message}")
+        null
+    }
+
+    /** 写入 SilentMode（电子快门）：返回是否成功；异常记录日志并返回 false（取消仍抛出）。 */
+    suspend fun writeSilentMode(value: Int): Boolean = try {
+        val response = session.sendCommandWithData(
+            NkOps.SetDevicePropValueEx,
+            listOf(SILENT_MODE_PROPERTY),
+            byteArrayOf(value.toByte()),
+        )
+        if (response.code == NkOps.OK) {
+            true
+        } else {
+            AppLog.d(
+                TAG,
+                "electronic shutter set SilentMode=$value failed code=0x%04X"
+                    .format(Locale.US, response.code),
+            )
+            false
+        }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        AppLog.d(TAG, "electronic shutter set SilentMode=$value failed: ${e.message}")
+        false
+    }
+
+    /** 恢复 SilentMode 原值：失败仅记录日志，不抛出非取消异常。 */
+    suspend fun restoreSilentMode(original: Int) {
+        try {
+            val response = session.sendCommandWithData(
+                NkOps.SetDevicePropValueEx,
+                listOf(SILENT_MODE_PROPERTY),
+                byteArrayOf(original.toByte()),
+            )
+            if (response.code == NkOps.OK) {
+                AppLog.d(TAG, "electronic shutter restored SilentMode=$original")
+            } else {
+                AppLog.d(
+                    TAG,
+                    "electronic shutter restore SilentMode=$original failed code=0x%04X"
+                        .format(Locale.US, response.code),
+                )
+            }
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            AppLog.d(TAG, "electronic shutter restore SilentMode=$original failed: ${e.message}")
+        }
+    }
+
     /**
      * 恢复包围设置：先关闭包围；按类型分组恢复对应 Pattern/Step（每组先切换 BracketingType）；
      * 最后写回原 BracketingType 与 EnableBracketing。逐项容错不抛异常，任一实际尝试的写失败
@@ -394,5 +471,7 @@ class BracketController(
 
     private companion object {
         const val MAX_BUSY_RETRIES = 5
+        const val SILENT_MODE_PROPERTY = 0x0001D011
+        const val TAG = "BRACKET"
     }
 }

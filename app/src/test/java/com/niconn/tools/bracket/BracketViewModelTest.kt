@@ -1,8 +1,12 @@
 package com.niconn.tools.bracket
 
 import com.niconn.protocol.CommandResponse
+import com.niconn.protocol.DevicePropValueCodec
 import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpIpSession
+import com.niconn.service.PropSpecs
+import com.niconn.service.PropType
+import java.util.concurrent.CopyOnWriteArrayList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -29,6 +33,148 @@ class BracketViewModelTest {
             params: List<Int>,
             data: ByteArray,
         ): CommandResponse = CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+    }
+
+    private class FakeBracketCameraSession : PtpIpSession() {
+        data class Recorded(
+            val opcode: Int,
+            val params: List<Int>,
+            val data: ByteArray = ByteArray(0),
+        )
+
+        private val specs = listOf(
+            PropSpecs.EXPOSURE_MODE,
+            PropSpecs.HDR_MODE,
+            PropSpecs.EXPOSURE_EV_STEP,
+            PropSpecs.USER_MODE,
+            PropSpecs.ENABLE_BRACKETING,
+            PropSpecs.BRACKETING_TYPE,
+            PropSpecs.AE_BRACKETING_STEP,
+            PropSpecs.AE_BRACKETING_PATTERN,
+            PropSpecs.AE_BRACKETING_COUNT,
+            PropSpecs.WB_BRACKETING_STEP,
+            PropSpecs.WB_BRACKETING_PATTERN,
+            PropSpecs.ADL_BRACKETING_STEP,
+            PropSpecs.ADL_BRACKETING_PATTERN,
+            PropSpecs.SELECT_BRACKET_CHANGE_FACTOR,
+            PropSpecs.BRACKETING_ORDER,
+        ).associateBy { it.code }
+
+        val commands = CopyOnWriteArrayList<Recorded>()
+        private val lock = Any()
+        private val values = LinkedHashMap<Int, Long>()
+        private var silentModeWriteCount = 0
+
+        @Volatile var silentMode: Int = 0
+        @Volatile var silentModeReadCode: Int = NkOps.OK
+        @Volatile var silentModeWriteCode: Int = NkOps.OK
+        @Volatile var silentModeReadThrow: Exception? = null
+        @Volatile var silentModeWriteThrow: Exception? = null
+        @Volatile var failSecondSilentModeWrite: Boolean = false
+
+        init {
+            set(PropSpecs.EXPOSURE_MODE, 1L) // M
+            set(PropSpecs.HDR_MODE, 0L)
+            set(PropSpecs.EXPOSURE_EV_STEP, 2L)
+            set(PropSpecs.ENABLE_BRACKETING, 0L)
+            set(PropSpecs.BRACKETING_TYPE, 1L)
+            set(PropSpecs.AE_BRACKETING_PATTERN, 0x0405L)
+            set(PropSpecs.AE_BRACKETING_STEP, 6L)
+            set(PropSpecs.BRACKETING_ORDER, 1L)
+            set(PropSpecs.SELECT_BRACKET_CHANGE_FACTOR, 0L)
+            set(PropSpecs.AE_BRACKETING_COUNT, 1L)
+            set(PropSpecs.WB_BRACKETING_PATTERN, 0x0403L)
+            set(PropSpecs.WB_BRACKETING_STEP, 1L)
+            set(PropSpecs.ADL_BRACKETING_PATTERN, 3L)
+            set(PropSpecs.ADL_BRACKETING_STEP, 0xFFFFL)
+        }
+
+        fun set(spec: PropSpecs.PropSpec, value: Long) {
+            synchronized(lock) { values[spec.code] = value }
+        }
+
+        fun count(opcode: Int): Int = commands.count { it.opcode == opcode }
+
+        override suspend fun sendCommand(opcode: Int, params: List<Int>): CommandResponse {
+            commands += Recorded(opcode, params)
+            return when (opcode) {
+                NkOps.GetDevicePropValue -> {
+                    val code = params.firstOrNull()
+                        ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
+                    val spec = specs[code]
+                        ?: return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    val value = synchronized(lock) { values[code] }
+                        ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
+                    CommandResponse(
+                        NkOps.OK,
+                        0,
+                        0,
+                        DevicePropValueCodec.encode(spec.type.mtoCode, value),
+                    )
+                }
+                NkOps.GetDevicePropValueEx -> {
+                    silentModeReadThrow?.let { throw it }
+                    if (silentModeReadCode != NkOps.OK) {
+                        CommandResponse(silentModeReadCode, 0, 0)
+                    } else {
+                        CommandResponse(NkOps.OK, 0, 0, byteArrayOf(silentMode.toByte()))
+                    }
+                }
+                NkOps.InitiateCaptureRecInMedia,
+                NkOps.DeviceReady -> CommandResponse(NkOps.OK, 0, 0)
+                else -> CommandResponse(NkOps.OK, 0, 0)
+            }
+        }
+
+        override suspend fun sendCommandWithData(
+            opcode: Int,
+            params: List<Int>,
+            data: ByteArray,
+        ): CommandResponse {
+            commands += Recorded(opcode, params, data.copyOf())
+            return when (opcode) {
+                NkOps.SetDevicePropValueEx -> {
+                    silentModeWriteThrow?.let { throw it }
+                    val fail = synchronized(lock) {
+                        silentModeWriteCount += 1
+                        failSecondSilentModeWrite && silentModeWriteCount == 2
+                    }
+                    if (fail || silentModeWriteCode != NkOps.OK) {
+                        CommandResponse(
+                            if (fail) NkOps.ACCESS_DENIED else silentModeWriteCode,
+                            0,
+                            0,
+                        )
+                    } else {
+                        if (data.isNotEmpty()) silentMode = data[0].toInt() and 0xFF
+                        CommandResponse(NkOps.OK, 0, 0)
+                    }
+                }
+                NkOps.SetDevicePropValue -> {
+                    val code = params.firstOrNull()
+                        ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
+                    val spec = specs[code]
+                        ?: return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
+                    val value = when (spec.type) {
+                        PropType.UINT8 -> DevicePropValueCodec.decodeUInt8(data).toLong()
+                        PropType.UINT16 -> DevicePropValueCodec.decodeUInt16(data).toLong()
+                        PropType.INT16 -> DevicePropValueCodec.decodeInt16(data).toLong()
+                        PropType.INT32 -> DevicePropValueCodec.decodeInt32(data).toLong()
+                        PropType.UINT32 -> DevicePropValueCodec.decodeUInt32(data)
+                    }
+                    synchronized(lock) { values[code] = value }
+                    CommandResponse(NkOps.OK, 0, 0)
+                }
+                else -> CommandResponse(NkOps.OK, 0, 0)
+            }
+        }
+    }
+
+    private fun readyViewModel(session: FakeBracketCameraSession): BracketViewModel {
+        val vm = BracketViewModel { session }
+        vm.refresh()
+        assertNull(vm.state.value.blockReason)
+        return vm
     }
 
     @Before
@@ -188,6 +334,136 @@ class BracketViewModelTest {
     }
 
     @Test
+    fun setElectronicShutterUpdatesDraftAndSurvivesOtherEdits() {
+        val vm = BracketViewModel { null }
+        assertFalse(vm.state.value.draft.electronicShutter)
+
+        vm.setElectronicShutter(true)
+        assertTrue(vm.state.value.draft.electronicShutter)
+
+        vm.selectType(BracketType.ADL)
+        vm.selectAdlShots(5)
+        vm.selectAdlStep(3)
+        vm.selectAeCount(3)
+        assertTrue(vm.state.value.draft.electronicShutter)
+
+        vm.setElectronicShutter(false)
+        assertFalse(vm.state.value.draft.electronicShutter)
+    }
+
+    @Test
+    fun draftCopyPreservesElectronicShutter() {
+        val base = BracketDraft()
+        assertFalse(base.electronicShutter)
+        val enabled = base.copy(electronicShutter = true)
+        assertTrue(enabled.electronicShutter)
+        assertTrue(enabled.copy(aeCount = 3, type = BracketType.WB).electronicShutter)
+    }
+
+    @Test
+    fun electronicShutterAppliesBeforeCaptureAndRestoresOnCompletion() {
+        val session = FakeBracketCameraSession().apply { silentMode = 0 }
+        val vm = readyViewModel(session)
+        vm.setElectronicShutter(true)
+
+        assertTrue(vm.startBracket())
+        val state = vm.state.value
+        assertEquals(BracketPhase.COMPLETED, state.phase)
+        assertTrue(state.restored)
+        assertFalse(state.restoreFailed)
+        assertNull(state.restoreError)
+        assertEquals(0, session.silentMode)
+        assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+
+        val sets = session.commands.filter { it.opcode == NkOps.SetDevicePropValueEx }
+        assertEquals(2, sets.size)
+        assertTrue(sets.all { it.params == listOf(SILENT_MODE_PROPERTY) })
+        assertEquals(1, sets[0].data[0].toInt())
+        assertEquals(0, sets[1].data[0].toInt())
+
+        val firstCaptureIndex = session.commands.indexOfFirst {
+            it.opcode == NkOps.InitiateCaptureRecInMedia
+        }
+        val lastCaptureIndex = session.commands.indexOfLast {
+            it.opcode == NkOps.InitiateCaptureRecInMedia
+        }
+        val firstSetIndex = session.commands.indexOfFirst {
+            it.opcode == NkOps.SetDevicePropValueEx
+        }
+        val lastSetIndex = session.commands.indexOfLast {
+            it.opcode == NkOps.SetDevicePropValueEx
+        }
+        val enableBracketingIndex = session.commands.indexOfFirst {
+            it.opcode == NkOps.SetDevicePropValue &&
+                it.params == listOf(PropSpecs.ENABLE_BRACKETING.code) &&
+                DevicePropValueCodec.decodeUInt8(it.data).toLong() == 1L
+        }
+        assertTrue(enableBracketingIndex in 0 until firstSetIndex)
+        assertTrue(firstSetIndex in 0 until firstCaptureIndex)
+        assertTrue(lastSetIndex > lastCaptureIndex)
+    }
+
+    @Test
+    fun electronicShutterAlreadyOnNeedsNoWrite() {
+        val session = FakeBracketCameraSession().apply { silentMode = 1 }
+        val vm = readyViewModel(session)
+        vm.setElectronicShutter(true)
+
+        assertTrue(vm.startBracket())
+        assertEquals(BracketPhase.COMPLETED, vm.state.value.phase)
+        assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+        assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+        assertEquals(1, session.silentMode)
+    }
+
+    @Test
+    fun electronicShutterDisabledSendsNoSilentModeCommands() {
+        val session = FakeBracketCameraSession().apply { silentMode = 0 }
+        val vm = readyViewModel(session)
+
+        assertFalse(vm.state.value.draft.electronicShutter)
+        assertTrue(vm.startBracket())
+        assertEquals(BracketPhase.COMPLETED, vm.state.value.phase)
+        assertEquals(0, session.count(NkOps.GetDevicePropValueEx))
+        assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+        assertEquals(0, session.silentMode)
+    }
+
+    @Test
+    fun electronicShutterReadFailureSkipsApplyAndRestore() {
+        val session = FakeBracketCameraSession().apply {
+            silentMode = 0
+            silentModeReadCode = NkOps.GENERAL_ERROR
+        }
+        val vm = readyViewModel(session)
+        vm.setElectronicShutter(true)
+
+        assertTrue(vm.startBracket())
+        assertEquals(BracketPhase.COMPLETED, vm.state.value.phase)
+        assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+        assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+    }
+
+    @Test
+    fun electronicShutterRestoreFailureDoesNotAffectBracketTerminalState() {
+        val session = FakeBracketCameraSession().apply {
+            silentMode = 0
+            failSecondSilentModeWrite = true
+        }
+        val vm = readyViewModel(session)
+        vm.setElectronicShutter(true)
+
+        assertTrue(vm.startBracket())
+        val state = vm.state.value
+        assertEquals(BracketPhase.COMPLETED, state.phase)
+        assertTrue(state.restored)
+        assertFalse(state.restoreFailed)
+        assertNull(state.restoreError)
+        assertEquals(1, session.silentMode)
+        assertEquals(2, session.count(NkOps.SetDevicePropValueEx))
+    }
+
+    @Test
     fun refreshReadFailureKeepsConnectedButNotLoaded() {
         val session = FailingSession()
         val vm = BracketViewModel { session }
@@ -229,5 +505,9 @@ class BracketViewModelTest {
         assertEquals(BracketPhase.IDLE, vm.state.value.phase)
         vm.finish()
         assertEquals(BracketPhase.IDLE, vm.state.value.phase)
+    }
+
+    private companion object {
+        const val SILENT_MODE_PROPERTY = 0x0001D011
     }
 }

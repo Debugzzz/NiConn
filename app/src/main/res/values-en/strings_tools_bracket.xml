@@ -76,6 +76,11 @@
     <string name="bracket_hint_hdr_conflict">Conflicts with HDR</string>
     <string name="bracket_hint_state_unavailable">Unavailable now</string>
 
+    <!-- Shooting options -->
+    <string name="bracket_options_title">Shooting Options</string>
+    <string name="bracket_opt_eshutter_title">Use Electronic Shutter</string>
+    <string name="bracket_opt_eshutter_sub">Turn on camera Silent mode (electronic shutter) before shooting and restore it afterwards</string>
+
     <!-- Picker sheet -->
     <string name="bracket_sheet_eyebrow">ADJUST · %1$s</string>
     <string name="bracket_sheet_current">Current</string>

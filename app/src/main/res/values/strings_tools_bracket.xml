@@ -76,6 +76,11 @@
     <string name="bracket_hint_hdr_conflict">HDR 开启冲突</string>
     <string name="bracket_hint_state_unavailable">当前状态不可调</string>
 
+    <!-- 拍摄选项 -->
+    <string name="bracket_options_title">拍摄选项</string>
+    <string name="bracket_opt_eshutter_title">使用电子快门</string>
+    <string name="bracket_opt_eshutter_sub">开始前开启相机静音模式（电子快门），结束后恢复原设置</string>
+
     <!-- 选择面板 -->
     <string name="bracket_sheet_eyebrow">调整 · %1$s</string>
     <string name="bracket_sheet_current">当前值</string>

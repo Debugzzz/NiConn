@@ -67,7 +67,9 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.niconn.app.BreathingDot
 import com.niconn.app.Graphite
+import com.niconn.app.GraphiteCard
 import com.niconn.app.GraphiteIconButton
+import com.niconn.app.GraphiteSwitch
 import com.niconn.app.R
 import com.niconn.app.rememberPressScale
 import kotlin.math.abs
@@ -272,6 +274,14 @@ fun BracketSetupScreen(
             modifier = Modifier
                 .padding(horizontal = 18.dp)
                 .padding(top = 12.dp),
+        )
+
+        // ===== 拍摄选项 =====
+        BracketOptionsSection(
+            electronicShutter = state.draft.electronicShutter,
+            enabled = blockReason == null,
+            onElectronicShutterChange = { viewModel.setElectronicShutter(it) },
+            modifier = Modifier.padding(top = 12.dp),
         )
 
         // ===== 提示卡（仅 WB / ADL，未阻断时显示）=====
@@ -1849,6 +1859,78 @@ private fun PickerOptionRow(
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.padding(horizontal = 14.dp),
+        )
+    }
+}
+
+// =====================================================================
+// 拍摄选项
+// =====================================================================
+
+@Composable
+private fun BracketOptionsSection(
+    electronicShutter: Boolean,
+    enabled: Boolean,
+    onElectronicShutterChange: (Boolean) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.bracket_options_title),
+            color = Graphite.text,
+            fontSize = 13.5.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        )
+        GraphiteCard(Modifier.padding(horizontal = 18.dp)) {
+            Column(Modifier.padding(horizontal = 16.dp)) {
+                OptionSwitchRow(
+                    title = stringResource(R.string.bracket_opt_eshutter_title),
+                    subtitle = stringResource(R.string.bracket_opt_eshutter_sub),
+                    checked = electronicShutter,
+                    enabled = enabled,
+                    onCheckedChange = onElectronicShutterChange,
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun OptionSwitchRow(
+    title: String,
+    subtitle: String,
+    checked: Boolean,
+    enabled: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 10.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        Column(Modifier.weight(1f)) {
+            Text(
+                text = title,
+                color = Graphite.text,
+                fontSize = 13.sp,
+                fontWeight = FontWeight.SemiBold,
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                text = subtitle,
+                color = Graphite.muted,
+                fontSize = 10.5.sp,
+                lineHeight = 14.sp,
+            )
+        }
+        Spacer(Modifier.width(10.dp))
+        GraphiteSwitch(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            enabled = enabled,
         )
     }
 }

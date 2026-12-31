@@ -49,6 +49,7 @@
     <string name="intv_interval_unit_hours">%1$d 小时</string>
     <string name="intv_interval_unit_hours_min">%1$d 小时 %2$d 分</string>
     <string name="intv_interval_unit_hours_min_sec">%1$d 小时 %2$d 分 %3$d 秒</string>
+    <string name="intv_builtin_opt_eshutter_sub">开始前开启相机静音模式（电子快门），结束或停止后恢复原设置</string>
     <string name="intv_start">开始间隔拍摄</string>
     <string name="intv_setup_footer">App 直接调用相机内置间隔拍摄；照片保留在相机存储卡，可在相册查看</string>
 

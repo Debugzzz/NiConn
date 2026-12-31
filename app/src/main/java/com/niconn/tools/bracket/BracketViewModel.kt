@@ -220,6 +220,10 @@ class BracketViewModel(
         updateDraft { it.copy(adlStep = step) }
     }
 
+    fun setElectronicShutter(enabled: Boolean) {
+        updateDraft { it.copy(electronicShutter = enabled) }
+    }
+
     fun clearError() {
         _state.update { it.copy(error = null, restoreError = null) }
     }
@@ -478,6 +482,7 @@ class BracketViewModel(
         var missingSession = false
         var applyStarted = false
         var captureInFlight = false
+        var silentModeOriginal: Int? = null
         try {
             // 与状态轮询互斥：若开始前有一次状态读取在途，等它完成后再操作相机。
             statusMutex.withLock {
@@ -504,6 +509,31 @@ class BracketViewModel(
                 applyStarted = true
                 ctrl.apply(draft)
                 currentCoroutineContext().ensureActive()
+                if (draft.electronicShutter) {
+                    val original = ctrl.readSilentMode()
+                    when {
+                        original == null -> {
+                            AppLog.d("BRACKET", "electronic shutter skipped: SilentMode unavailable")
+                        }
+                        original == 1 -> {
+                            AppLog.d("BRACKET", "electronic shutter already on")
+                        }
+                        else -> {
+                            // 先记录原值再写入：即使写入期间被取消，finally 也能恢复。
+                            silentModeOriginal = original
+                            val applied = ctrl.writeSilentMode(1)
+                            AppLog.d(
+                                "BRACKET",
+                                if (applied) {
+                                    "electronic shutter enabled (original=$original)"
+                                } else {
+                                    "electronic shutter enable failed (original=$original)"
+                                },
+                            )
+                        }
+                    }
+                    currentCoroutineContext().ensureActive()
+                }
                 _state.update { state ->
                     if (state.phase == BracketPhase.STOPPING) state else state.copy(phase = BracketPhase.RUNNING)
                 }
@@ -563,6 +593,17 @@ class BracketViewModel(
                         false
                     } catch (_: Throwable) {
                         false
+                    }
+                }
+                val originalSilentMode = silentModeOriginal
+                if (ctrl != null && originalSilentMode != null) {
+                    // 电子快门恢复仅记录日志，不影响包围恢复结果与终态。
+                    try {
+                        ctrl.restoreSilentMode(originalSilentMode)
+                    } catch (e: CancellationException) {
+                        AppLog.d("BRACKET", "electronic shutter restore cancelled: ${e.message}")
+                    } catch (e: Throwable) {
+                        AppLog.d("BRACKET", "electronic shutter restore failed: ${e.message}")
                     }
                 }
                 val now = System.currentTimeMillis()

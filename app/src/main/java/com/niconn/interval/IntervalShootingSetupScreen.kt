@@ -86,6 +86,7 @@ fun IntervalShootingSetupScreen(
     val planLoading by viewModel.planLoading.collectAsState()
     val planError by viewModel.planError.collectAsState()
     val startError by viewModel.startError.collectAsState()
+    val cameraElectronicShutter by viewModel.cameraElectronicShutter.collectAsState()
 
     BackHandler(onBack = onBack)
 
@@ -237,6 +238,27 @@ fun IntervalShootingSetupScreen(
                 onReload = { viewModel.refreshCameraPlan() },
                 onGoConnect = onGoConnect,
             )
+
+            Spacer(Modifier.height(14.dp))
+
+            // ===== 拍摄选项 =====
+            Text(
+                text = stringResource(R.string.appint_options_title),
+                color = Graphite.text,
+                fontSize = 13.5.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+            )
+            GraphiteCard(Modifier.padding(horizontal = 18.dp)) {
+                Column(Modifier.padding(horizontal = 16.dp)) {
+                    OptionSwitchRow(
+                        title = stringResource(R.string.appint_opt_eshutter_title),
+                        subtitle = stringResource(R.string.intv_builtin_opt_eshutter_sub),
+                        checked = cameraElectronicShutter,
+                        onCheckedChange = viewModel::setCameraElectronicShutter,
+                    )
+                }
+            }
 
             // 启动失败提示
             AnimatedVisibility(visible = startError != null) {

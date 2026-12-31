@@ -969,7 +969,7 @@ private fun ClipDurationRow(
 }
 
 @Composable
-private fun OptionSwitchRow(
+internal fun OptionSwitchRow(
     title: String,
     subtitle: String,
     checked: Boolean,

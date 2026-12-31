@@ -5,6 +5,7 @@ import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpIpSession
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.runBlocking
+import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -18,7 +19,11 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 class IntervalShootingControllerTest {
     private class FakeIntervalSession : PtpIpSession() {
-        data class Recorded(val opcode: Int, val params: List<Int>)
+        data class Recorded(
+            val opcode: Int,
+            val params: List<Int>,
+            val data: ByteArray = ByteArray(0),
+        )
 
         private data class ScheduledEvent(
             val dueMs: Long,
@@ -41,6 +46,11 @@ class IntervalShootingControllerTest {
         @Volatile var infoDelayMs: Long = 0L
         @Volatile var infoThrow: Exception? = null
         @Volatile var eventThrow: Exception? = null
+        @Volatile var silentMode: Int = 0
+        @Volatile var silentModeCode: Int = NkOps.OK
+        @Volatile var silentModeReadThrow: Exception? = null
+        @Volatile var setSilentModeCode: Int = NkOps.OK
+        @Volatile var setSilentModeThrow: Exception? = null
 
         private val lock = Any()
         private val infoQueue = ArrayDeque<CommandResponse>()
@@ -77,6 +87,11 @@ class IntervalShootingControllerTest {
 
         fun commandParams(opcode: Int): List<List<Int>> =
             commands.filter { it.opcode == opcode }.map { it.params }
+
+        fun commandData(opcode: Int): List<ByteArray> =
+            commands.filter { it.opcode == opcode }.map { it.data }
+
+        fun firstIndex(opcode: Int): Int = commands.indexOfFirst { it.opcode == opcode }
 
         override suspend fun sendCommand(opcode: Int, params: List<Int>): CommandResponse {
             commands += Recorded(opcode, params)
@@ -120,6 +135,10 @@ class IntervalShootingControllerTest {
                     }
                     CommandResponse(code, 0, 0)
                 }
+                NkOps.GetDevicePropValueEx -> {
+                    silentModeReadThrow?.let { throw it }
+                    CommandResponse(silentModeCode, 0, 0, data = byteArrayOf(silentMode.toByte()))
+                }
                 NkOps.GetEventEx -> {
                     eventThrow?.let { throw it }
                     synchronized(lock) {
@@ -137,6 +156,25 @@ class IntervalShootingControllerTest {
                             )
                         }
                     }
+                }
+                else -> CommandResponse(NkOps.OK, 0, 0)
+            }
+        }
+
+        override suspend fun sendCommandWithData(
+            opcode: Int,
+            params: List<Int>,
+            data: ByteArray,
+        ): CommandResponse {
+            commands += Recorded(opcode, params, data.copyOf())
+            return when (opcode) {
+                NkOps.SetDevicePropValueEx -> {
+                    setSilentModeThrow?.let { throw it }
+                    val code = setSilentModeCode
+                    if (code == NkOps.OK) {
+                        silentMode = data.firstOrNull()?.toInt()?.and(0xFF) ?: silentMode
+                    }
+                    CommandResponse(code, 0, 0)
                 }
                 else -> CommandResponse(NkOps.OK, 0, 0)
             }
@@ -163,6 +201,7 @@ class IntervalShootingControllerTest {
         startRetryMs: Long = 20L,
         maxStartRetries: Int = 3,
         stopTimeoutMs: Long = 500L,
+        electronicShutter: Boolean = false,
     ): IntervalShootingController = IntervalShootingController(
         session = session,
         eventPollMs = eventPollMs,
@@ -171,6 +210,7 @@ class IntervalShootingControllerTest {
         startRetryMs = startRetryMs,
         maxStartRetries = maxStartRetries,
         stopTimeoutMs = stopTimeoutMs,
+        electronicShutter = electronicShutter,
     )
 
     private suspend fun awaitProgress(
@@ -673,7 +713,200 @@ class IntervalShootingControllerTest {
             controller.cancel()
         }
     }
+
+    @Test
+    fun `electronic shutter applies before initiate and restores after completion`() = runBlocking {
+        val session = FakeIntervalSession().apply { silentMode = 0 }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            awaitCondition { session.count(NkOps.SetDevicePropValueEx) == 2 }
+
+            assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+            assertEquals(
+                listOf(listOf(SILENT_MODE_PROPERTY)),
+                session.commandParams(NkOps.GetDevicePropValueEx),
+            )
+            val sets = session.commandData(NkOps.SetDevicePropValueEx)
+            assertEquals(2, sets.size)
+            assertArrayEquals(byteArrayOf(1), sets[0])
+            assertArrayEquals(byteArrayOf(0), sets[1])
+            assertEquals(
+                listOf(listOf(SILENT_MODE_PROPERTY), listOf(SILENT_MODE_PROPERTY)),
+                session.commandParams(NkOps.SetDevicePropValueEx),
+            )
+            assertEquals(0, session.silentMode)
+            assertTrue(
+                session.firstIndex(NkOps.GetDevicePropValueEx) <
+                    session.firstIndex(NkOps.SetDevicePropValueEx),
+            )
+            assertTrue(
+                session.firstIndex(NkOps.SetDevicePropValueEx) <
+                    session.firstIndex(NkOps.InitiateOpenCaptureV),
+            )
+            assertTrue(
+                session.firstIndex(NkOps.InitiateOpenCaptureV) <
+                    session.commands.indexOfLast { it.opcode == NkOps.SetDevicePropValueEx },
+            )
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter restores original when stopped`() = runBlocking {
+        val session = FakeIntervalSession().apply {
+            silentMode = 0
+            stopEventDelayMs = 30L
+            stopEventEndFactor = -1
+        }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            awaitCondition { session.count(NkOps.SetDevicePropValueEx) == 1 }
+            controller.stop()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.STOPPED }
+            awaitCondition { session.count(NkOps.SetDevicePropValueEx) == 2 }
+
+            val sets = session.commandData(NkOps.SetDevicePropValueEx)
+            assertEquals(2, sets.size)
+            assertArrayEquals(byteArrayOf(1), sets[0])
+            assertArrayEquals(byteArrayOf(0), sets[1])
+            assertEquals(0, session.silentMode)
+            assertEquals(1, session.count(NkOps.TerminateOpenCaptureV))
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter already on sends no Set commands`() = runBlocking {
+        val session = FakeIntervalSession().apply { silentMode = 1 }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            delay(40L)
+            assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+            assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+            assertEquals(1, session.silentMode)
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter read failure skips apply and restore and still starts`() = runBlocking {
+        val session = FakeIntervalSession().apply {
+            silentMode = 0
+            silentModeCode = NkOps.GENERAL_ERROR
+        }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            delay(40L)
+            assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+            assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+            assertEquals(1, session.count(NkOps.InitiateOpenCaptureV))
+            assertEquals(0, session.silentMode)
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter read exception skips apply and still starts`() = runBlocking {
+        val session = FakeIntervalSession().apply {
+            silentMode = 0
+            silentModeReadThrow = IOException("read failed")
+        }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            delay(40L)
+            assertEquals(1, session.count(NkOps.GetDevicePropValueEx))
+            assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+            assertEquals(1, session.count(NkOps.InitiateOpenCaptureV))
+            assertEquals(0, session.silentMode)
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter disabled sends no SilentMode commands`() = runBlocking {
+        val session = FakeIntervalSession().apply { silentMode = 0 }
+        val controller = newController(session, electronicShutter = false)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            delay(40L)
+            assertEquals(0, session.count(NkOps.GetDevicePropValueEx))
+            assertEquals(0, session.count(NkOps.SetDevicePropValueEx))
+            assertEquals(0, session.silentMode)
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter set failure does not block shooting`() = runBlocking {
+        val session = FakeIntervalSession().apply {
+            silentMode = 0
+            setSilentModeThrow = IOException("set failed")
+        }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            val done = awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            assertNull(done.error)
+            assertEquals(1, session.count(NkOps.InitiateOpenCaptureV))
+            assertEquals(0, session.silentMode)
+        } finally {
+            controller.cancel()
+        }
+    }
+
+    @Test
+    fun `electronic shutter restore failure does not alter terminal state`() = runBlocking {
+        val session = FakeIntervalSession().apply { silentMode = 0 }
+        val controller = newController(session, electronicShutter = true)
+        try {
+            controller.start()
+            awaitProgress(controller) { it.phase == IntervalShootingPhase.SHOOTING }
+            awaitCondition { session.count(NkOps.SetDevicePropValueEx) == 1 }
+            assertEquals(1, session.silentMode)
+            session.setSilentModeCode = NkOps.GENERAL_ERROR
+            session.scheduleEventAfter(0L, NkOps.OPEN_CAPTURE_COMPLETE, listOf(0xADL, 0L))
+            val done = awaitProgress(controller) { it.phase == IntervalShootingPhase.COMPLETED }
+            awaitCondition { session.count(NkOps.SetDevicePropValueEx) == 2 }
+            assertEquals(done, controller.progress.value)
+            assertEquals(IntervalShootingPhase.COMPLETED, controller.progress.value.phase)
+            assertNull(controller.progress.value.error)
+            assertEquals(1, session.silentMode)
+        } finally {
+            controller.cancel()
+        }
+    }
 }
+
+private const val SILENT_MODE_PROPERTY = 0x0001D011
 
 private fun nowRealMs(): Long = System.nanoTime() / 1_000_000L
 

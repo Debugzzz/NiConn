@@ -19,6 +19,7 @@ data class BracketDraft(
     val wbCount: Int = 3, val wbStep: Int = 1,
     // ADL 拍摄张数与效果：-1=自动, 2=低, 3=标准, 4=高, 5=极高
     val adlShots: Int = 3, val adlStep: Int = -1,
+    val electronicShutter: Boolean = false,
 )
 
 data class BracketAeStep(val ev: Double, val code: Int)

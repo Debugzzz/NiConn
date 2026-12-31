@@ -64,6 +64,9 @@ class IntervalShootingViewModel(
     private val _cameraPlan = MutableStateFlow<IntervalPlanInfo?>(null)
     val cameraPlan: StateFlow<IntervalPlanInfo?> = _cameraPlan
 
+    private val _cameraElectronicShutter = MutableStateFlow(false)
+    val cameraElectronicShutter: StateFlow<Boolean> = _cameraElectronicShutter
+
     private val _planLoading = MutableStateFlow(false)
     val planLoading: StateFlow<Boolean> = _planLoading
 
@@ -318,6 +321,11 @@ class IntervalShootingViewModel(
 
     // ---------------- 相机内置模式 ----------------
 
+    fun setCameraElectronicShutter(enabled: Boolean) {
+        _startError.value = null
+        _cameraElectronicShutter.value = enabled
+    }
+
     /**
      * 读取相机菜单当前间隔拍摄配置/状态（GetOpenCaptureInfo [1]）。
      * 空闲时返回配置的总张数/总时长；拍摄中返回剩余张数/剩余时间。
@@ -379,7 +387,10 @@ class IntervalShootingViewModel(
         lastNotifKey = null
         lastNotifAt = 0L
 
-        val newController = IntervalShootingController(session = session)
+        val newController = IntervalShootingController(
+            session = session,
+            electronicShutter = _cameraElectronicShutter.value,
+        )
         controller = newController
         progressJob = viewModelScope.launch {
             newController.progress.collect { p ->
