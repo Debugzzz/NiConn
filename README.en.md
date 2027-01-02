@@ -15,7 +15,7 @@
 <p align="center"><a href="README.md">中文</a> | <strong>English</strong></p>
 
 <p align="center">
-  📖 <a href="docs/USER_MANUAL.md">NiConn User Manual (Chinese, illustrated)</a> · <a href="docs/NiConn_User_Manual_v2.2.2.pdf">Download PDF</a>
+  📖 <a href="docs/USER_MANUAL.md">NiConn User Manual (Chinese, illustrated)</a> · <a href="docs/NiConn_User_Manual_v2.2.6.pdf">Download PDF</a>
 </p>
 
 ---
@@ -87,7 +87,7 @@ https://github.com/user-attachments/assets/facc7bbb-7a0e-4577-9b14-6c60436f7905
 
 - Latest APK: [Releases](https://github.com/Debugzzz/NiConn/releases)
 - Changelog: [CHANGELOG.md](CHANGELOG.md)
-- User manual: [illustrated Chinese](docs/USER_MANUAL.md) · [PDF](docs/NiConn_User_Manual_v2.2.2.pdf)
+- User manual: [illustrated Chinese](docs/USER_MANUAL.md) · [PDF](docs/NiConn_User_Manual_v2.2.6.pdf)
 - Technical manual: [usage guide + implementation & build appendices](docs/TECHNICAL_MANUAL.en.md)
 - Requires Android 8.0+; verified on Nikon Z50II (firmware V1.04)
 

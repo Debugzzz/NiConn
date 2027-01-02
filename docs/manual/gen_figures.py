@@ -1321,6 +1321,126 @@ def phone_params(sheet: bool = False) -> str:
     </div></div>"""
 
 
+def _param_tile(label, value, hint, locked=False, small=False, compact=True, mark=True):
+    cls = "ptile2 compact" if compact else "ptile2"
+    if locked:
+        cls += " locked"
+    right = f'<span class="lock">{ic("lock", 11)}</span>' if locked else (f'<span class="mark"><i></i></span>' if mark else "")
+    val_cls = "val sm" if small else "val"
+    return (
+        f'<div class="{cls}"><div class="top"><span class="lbl">{label}</span>{right}</div>'
+        f'<div class="{val_cls}">{value}</div><div class="hint">{hint}</div></div>'
+    )
+
+
+def params_extended_screen() -> str:
+    """参数设置页中部：v2.2.6 新增的曝光辅助 / 画质 / 镜头校正分组（紧凑两列）。"""
+    t = lambda label, value, hint="点击调整", **kw: _param_tile(label, value, hint, **kw)
+    exposure_aid = (
+        t("曝光步长", "1/3 档")
+        + t("ISO 步长", "1/3 档")
+        + t("曝光延迟", "关闭")
+        + t("闪烁减少", "开启")
+        + t("闪烁频率", "自动")
+    )
+    quality = (
+        t("图像尺寸", "大")
+        + t("图像品质", "RAW+JPEG 精细", small=True)
+        + t("RAW 压缩", "无损压缩")
+        + t("长曝光降噪", "开启")
+        + t("高 ISO 降噪", "标准")
+    )
+    lens = (
+        t("暗角控制", "标准")
+        + t("自动失真控制", "开启")
+        + t("衍射补偿", "开启")
+        + t("减震", "标准")
+    )
+    return f"""
+    <div class="subpage" style="position: relative;">
+      <div class="topbar">
+        <div class="back">{ic('chevL', 19)}</div>
+        <div class="tb-text">
+          <div class="crumb">TOOLBOX&nbsp;&nbsp;/&nbsp;&nbsp;CAMERA</div>
+          <div class="ttl">参数设置</div>
+        </div>
+      </div>
+      <div class="params-body adv-groups">
+        <div class="pmode-card">
+          <div class="pmode-glyph">A</div>
+          <div class="pmode-info">
+            <div class="pmode-eyebrow">相机当前模式</div>
+            <div class="pmode-title">光圈优先 A</div>
+            <div class="pmode-desc">你决定光圈，相机会匹配快门</div>
+          </div>
+          <div class="sync-capsule"><span class="dot"></span>自动同步</div>
+        </div>
+        <div class="pgroup-head compact"><span class="t">曝光辅助</span><span class="c">5 项可调</span></div>
+        <div class="pgrid compact">{exposure_aid}</div>
+        <div class="pgroup-head compact"><span class="t">画质</span><span class="c">5 项可调</span></div>
+        <div class="pgrid compact">{quality}</div>
+        <div class="pgroup-head compact"><span class="t">镜头校正</span><span class="c">4 项可调</span></div>
+        <div class="pgrid compact">{lens}</div>
+      </div>
+      <div class="fade-bottom"></div>
+    </div>"""
+
+
+def params_bottom_screen() -> str:
+    """参数设置页底部：对焦 / 闪光灯分组末尾 + 拍摄选项（持久电子快门开关）。"""
+    t = lambda label, value, hint="点击调整", **kw: _param_tile(label, value, hint, **kw)
+    focus = (
+        t("对焦模式", "AF-S")
+        + t("对焦区域", "单点 AF", small=True)
+        + t("对象侦测", "人物")
+        + t("AF-C 优先级", "释放")
+        + t("AF-S 优先级", "对焦")
+        + t("对焦锁定", "标准")
+        + t("宽区域 AF C1", "3 × 3", small=True)
+        + t("宽区域 AF C2", "3 × 3", small=True)
+    )
+    flash = (
+        t("内置闪光模式", "TTL 闪光", small=True)
+        + t("闪光补偿", "0.0 EV", "相机只读", locked=True)
+        + t("闪光同步速度", "1/200s")
+        + t("慢速闪光下限", "1/60s")
+    )
+    return f"""
+    <div class="subpage" style="position: relative;">
+      <div class="topbar">
+        <div class="back">{ic('chevL', 19)}</div>
+        <div class="tb-text">
+          <div class="crumb">TOOLBOX&nbsp;&nbsp;/&nbsp;&nbsp;CAMERA</div>
+          <div class="ttl">参数设置</div>
+        </div>
+      </div>
+      <div class="params-body bottom-view">
+        <div class="pmode-card">
+          <div class="pmode-glyph">A</div>
+          <div class="pmode-info">
+            <div class="pmode-eyebrow">相机当前模式</div>
+            <div class="pmode-title">光圈优先 A</div>
+            <div class="pmode-desc">你决定光圈，相机会匹配快门</div>
+          </div>
+          <div class="sync-capsule"><span class="dot"></span>自动同步</div>
+        </div>
+        <div class="pgroup-head compact"><span class="t">对焦</span><span class="c">8 项可调</span></div>
+        <div class="pgrid compact">{focus}</div>
+        <div class="pgroup-head compact"><span class="t">闪光灯</span><span class="c">3 项可调 · 1 项不可调</span></div>
+        <div class="pgrid compact">{flash}</div>
+        <div class="pgroup-head compact"><span class="t">拍摄选项</span></div>
+        <div class="popt-card">
+          <div class="txt">
+            <div class="ot">使用电子快门</div>
+            <div class="os">当前：机械快门</div>
+          </div>
+          <div class="switch"><i></i></div>
+        </div>
+        <div class="pfoot" style="margin-top: auto;"><span class="dot" style="width:5px;height:5px;"></span>相机参数实时回传 · 置灰项为当前模式不可调</div>
+      </div>
+    </div>"""
+
+
 # --------------------------------------------------------------------------- #
 # Screens: auto bracketing (v2.0.0+)
 # --------------------------------------------------------------------------- #
@@ -1616,15 +1736,15 @@ html, body {{ width: 1800px; height: 820px; overflow: hidden; }}
     <div class="cover-left">
       <div class="brandline"><img src="../assets/icon.png" alt=""><b>Ni</b>Conn&nbsp;&nbsp;·&nbsp;&nbsp;用户使用手册&nbsp;&nbsp;·&nbsp;&nbsp;USER MANUAL</div>
       <h1>NiConn<br><span class="hl">使用手册</span></h1>
-      <div class="csub">尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印<br>参数设置、优化校准、自动包围、间隔拍摄、相册与水印的完整指南。</div>
+      <div class="csub">尼康 Z50II 无线控制 · 连接 / 取景 / 工具 / 相册 / 水印<br>41 项参数设置、优化校准、自动包围、间隔拍摄、相册与水印的完整指南。</div>
       <div class="cover-pills">
-        <span class="cp hot">v2.2.2</span>
+        <span class="cp hot">v2.2.6</span>
         <span class="cp">Android 8.0+</span>
         <span class="cp">浅色模拟界面</span>
-        <span class="cp">16 张流程插图</span>
+        <span class="cp">17 张流程插图</span>
       </div>
       <div class="cover-meta">
-        <span>VERSION 2.2.2</span><span>2026-12-31</span><span>适用：Nikon Z50II（实测）</span>
+        <span>VERSION 2.2.6</span><span>2027-01-03</span><span>适用：Nikon Z50II（实测）</span>
       </div>
     </div>
     {cover_phones}
@@ -1798,7 +1918,7 @@ def fig_08_params() -> str:
         "工具页顶部摘要卡与参数设置页实时显示相机当前模式与拍摄参数；曝光、色彩与测光之后为优化校准整宽卡片，点击可调参数块弹出底部选择面板，置灰项保留实时读数并说明不可调原因。",
         stage,
         "FIG. 08 / 参数设置",
-        foot="<span><b>提示</b>：拍摄模式为只读展示（U1–U3 按 UserMode 解析实际模式），需在相机端切换；写入失败会提示并回读相机真实值。</span>",
+        foot="<span><b>提示</b>：拍摄模式为只读展示（U1–U3 按 UserMode 解析实际模式），需在相机端切换；写入失败会提示并回读相机真实值。</span><span>共 <b>8 个分组 / 41 项参数</b>，扩展分组与拍摄选项见 <b>图 17</b></span>",
         stage_top=180,
     )
 
@@ -1939,6 +2059,23 @@ def fig_16_picture_control() -> str:
     )
 
 
+def fig_17_params_advanced() -> str:
+    stage = f"""
+    <div class="parrow tight">
+      {pcol(phone(params_extended_screen(), tab=None), "1", "参数设置 · 扩展参数分组", "曝光辅助 / 画质 / 镜头校正等 33 项新参数")}
+      {pcol(phone(params_bottom_screen(), tab=None), "2", "参数设置 · 拍摄选项", "使用电子快门（持久开关）+ 当前快门状态")}
+    </div>"""
+    return board_html(
+        1480, 1160,
+        '参数设置：<span class="hl">33 项新增参数与拍摄选项</span>',
+        "参数扩展至 8 个分组 41 项（曝光 / 曝光辅助 / 色彩与测光 / 画质 / 镜头校正 / HDR / 对焦 / 闪光灯）；选项由相机实时返回，置灰项说明原因。底部<span style=\"white-space:nowrap;\">「拍摄选项 → 使用电子快门」</span>为持久开关，直接切换相机静音模式并显示当前快门状态。",
+        stage,
+        "FIG. 17 / 参数设置 · 扩展参数与拍摄选项",
+        foot="<span><b>提示</b>：置灰项会说明原因（模式 / 静音模式 / HDR / RAW / 相机只读等）；「使用电子快门」为持久开关，离开页面后保持开启，连接异常中断时请在相机端确认静音模式。</span><span>对应章节：<b>7.5 参数设置</b></span>",
+        stage_top=180,
+    )
+
+
 FIGURES = {
     "fig-00-cover": fig_00_cover,
     "fig-01-connect": fig_01_connect,
@@ -1957,6 +2094,7 @@ FIGURES = {
     "fig-14-viewer": fig_14_viewer,
     "fig-15-watermark": fig_15_watermark,
     "fig-16-picture-control": fig_16_picture_control,
+    "fig-17-params-advanced": fig_17_params_advanced,
 }
 
 
