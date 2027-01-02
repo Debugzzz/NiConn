@@ -62,6 +62,10 @@
     <string name="params_lock_mf_single">Fixed single-point in MF</string>
     <string name="params_lock_unavailable">Unavailable</string>
 
+    <!-- Shooting options -->
+    <string name="params_options_title">Shooting Options</string>
+    <string name="params_options_eshutter">Use Electronic Shutter</string>
+
     <!-- Footnote -->
     <string name="params_foot_live">Live camera readout · greyed items are locked in the current mode</string>
     <string name="params_foot_disconnected">Connect a camera first</string>

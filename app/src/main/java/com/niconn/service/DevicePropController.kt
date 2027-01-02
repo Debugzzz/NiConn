@@ -69,6 +69,8 @@ object PropSpecs {
     val HDR_MODE = PropSpec(0xD130, PropType.UINT16)
     /** 用户模式（U1/U2/U3）实际拍摄模式编码（0..18 场景，19=P，20=S，21=A，22=M，23=AUTO）。 */
     val USER_MODE = PropSpec(0xD0FC, PropType.UINT8)
+    /** 静音模式（电子快门，4 字节扩展属性码）：0=关 / 1=开，需用 0x943B/0x943C 读写。 */
+    val SILENT_MODE = PropSpec(0x0001D011, PropType.UINT8)
 }
 
 /**
@@ -106,6 +108,30 @@ class DevicePropController(private val session: PtpIpSession) {
         val payload = DevicePropValueCodec.encode(spec.type.mtoCode, value)
         // SnapBridge fb/cd/mb：写入用 0x1016 SetDevicePropValue（2 字节属性码 + 裸值数据）。
         return session.sendCommandWithData(NkOps.SetDevicePropValue, listOf(spec.code), payload)
+            .code == NkOps.OK
+    }
+
+    /** 4 字节扩展属性读取（0x943B GetDevicePropValueEx）；空数据/不支持返回 null。 */
+    suspend fun readEx(spec: PropSpecs.PropSpec): Long? {
+        val response = session.sendCommand(NkOps.GetDevicePropValueEx, listOf(spec.code))
+        if (response.code != NkOps.OK || response.data.isEmpty()) return null
+        return try {
+            when (spec.type) {
+                PropType.UINT8 -> DevicePropValueCodec.decodeUInt8(response.data).toLong()
+                PropType.UINT16 -> DevicePropValueCodec.decodeUInt16(response.data).toLong()
+                PropType.INT16 -> DevicePropValueCodec.decodeInt16(response.data).toLong()
+                PropType.INT32 -> DevicePropValueCodec.decodeInt32(response.data).toLong()
+                PropType.UINT32 -> DevicePropValueCodec.decodeUInt32(response.data)
+            }
+        } catch (_: Exception) {
+            null
+        }
+    }
+
+    /** 4 字节扩展属性写入（0x943C SetDevicePropValueEx）。 */
+    suspend fun writeEx(spec: PropSpecs.PropSpec, value: Long): Boolean {
+        val payload = DevicePropValueCodec.encode(spec.type.mtoCode, value)
+        return session.sendCommandWithData(NkOps.SetDevicePropValueEx, listOf(spec.code), payload)
             .code == NkOps.OK
     }
 

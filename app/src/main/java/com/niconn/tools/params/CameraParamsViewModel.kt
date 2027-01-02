@@ -138,6 +138,19 @@ class CameraParamsViewModel(
         }
     }
 
+    /** 直接切换相机静音模式（电子快门，SilentMode 0x0001D011）。 */
+    fun setElectronicShutter(enabled: Boolean) {
+        val state = _state.value
+        if (!state.connected) return
+        if (state.electronicShutter == enabled) return
+        launchWrite(
+            failureZh = "设置失败：相机拒绝了电子快门设置（部分模式或闪光同步下不可用）",
+            failureEn = "Set failed: the camera rejected the electronic shutter setting (possibly not allowed in this mode or with flash sync)",
+        ) { _, props ->
+            props.writeEx(PropSpecs.SILENT_MODE, if (enabled) 1L else 0L)
+        }
+    }
+
     /** 切换当前优化校准项（ActivePicCtrlItem）。锁定、未连接或与当前项相同时忽略。 */
     fun selectPictureControl(item: Int) {
         val state = _state.value
@@ -354,6 +367,14 @@ class CameraParamsViewModel(
             }
         }
 
+        // 静音模式（电子快门，4 字节扩展属性）：读取失败保留上次值，不支持时保持 null。
+        var electronicShutter = prev.electronicShutter
+        val silentRaw = readExSafe(props, PropSpecs.SILENT_MODE)
+        if (silentRaw != null) {
+            anySuccess = true
+            electronicShutter = silentRaw != 0L
+        }
+
         // 先提交普通 8 项参数：后续优化校准阶段即使超时/被外层取消，也不丢失已读结果。
         if (anySuccess) {
             _state.update { current ->
@@ -368,6 +389,7 @@ class CameraParamsViewModel(
                     lastSyncAtMs = System.currentTimeMillis(),
                     error = current.error,
                     pictureControl = current.pictureControl,
+                    electronicShutter = electronicShutter,
                 )
             }
         }
@@ -708,6 +730,17 @@ class CameraParamsViewModel(
         spec: PropSpecs.PropSpec,
     ): Long? = try {
         withTimeoutOrNull(COMMAND_TIMEOUT_MS) { props.read(spec) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    private suspend fun readExSafe(
+        props: DevicePropController,
+        spec: PropSpecs.PropSpec,
+    ): Long? = try {
+        withTimeoutOrNull(COMMAND_TIMEOUT_MS) { props.readEx(spec) }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {

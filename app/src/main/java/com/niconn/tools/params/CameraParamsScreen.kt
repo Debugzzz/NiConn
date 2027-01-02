@@ -73,7 +73,9 @@ import androidx.compose.ui.zIndex
 import com.niconn.app.AppLanguage
 import com.niconn.app.BreathingDot
 import com.niconn.app.Graphite
+import com.niconn.app.GraphiteCard
 import com.niconn.app.GraphiteIconButton
+import com.niconn.app.GraphiteSwitch
 import com.niconn.app.Motion
 import com.niconn.app.R
 import com.niconn.app.rememberPressScale
@@ -202,6 +204,14 @@ fun CameraParamsScreen(
                     )
                 }
             }
+
+            Spacer(Modifier.height(14.dp))
+
+            // ===== 拍摄选项 =====
+            ShootingOptionsSection(
+                state = state,
+                onElectronicShutterChange = viewModel::setElectronicShutter,
+            )
 
             Spacer(Modifier.height(16.dp))
 
@@ -833,6 +843,45 @@ private fun pcLockReason(lock: PictureControlLock?): String = when (lock) {
     PictureControlLock.CAMERA_READ_ONLY -> stringResource(R.string.params_pc_lock_camera_read_only)
     PictureControlLock.UNSUPPORTED -> stringResource(R.string.params_pc_lock_unsupported)
     null -> stringResource(R.string.params_pc_tap_to_adjust)
+}
+
+@Composable
+private fun ShootingOptionsSection(
+    state: ParamsUiState,
+    onElectronicShutterChange: (Boolean) -> Unit,
+) {
+    Column(Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(R.string.params_options_title),
+            color = Graphite.text,
+            fontSize = 13.5.sp,
+            lineHeight = 18.sp,
+            fontWeight = FontWeight.Bold,
+            modifier = Modifier.padding(start = 20.dp, end = 20.dp, bottom = 8.dp),
+        )
+        GraphiteCard(Modifier.padding(horizontal = 18.dp)) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                Text(
+                    text = stringResource(R.string.params_options_eshutter),
+                    color = Graphite.text,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    modifier = Modifier.weight(1f),
+                )
+                Spacer(Modifier.width(10.dp))
+                GraphiteSwitch(
+                    checked = state.electronicShutter == true,
+                    onCheckedChange = onElectronicShutterChange,
+                    enabled = state.connected && state.electronicShutter != null,
+                )
+            }
+        }
+    }
 }
 
 @Composable

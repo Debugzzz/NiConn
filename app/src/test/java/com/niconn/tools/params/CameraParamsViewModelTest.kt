@@ -58,7 +58,7 @@ class CameraParamsViewModelTest {
     private class FakeParamsSession : PtpIpSession() {
         private val userModeSpec = PropSpecs.PropSpec(0xD0FC, PropType.UINT8)
         private val specs: Map<Int, PropSpecs.PropSpec> =
-            (ParamKey.entries.map { it.spec } + PropSpecs.EXPOSURE_MODE + userModeSpec)
+            (ParamKey.entries.map { it.spec } + PropSpecs.EXPOSURE_MODE + userModeSpec + PropSpecs.SILENT_MODE)
                 .associateBy { it.code }
 
         val commands = CopyOnWriteArrayList<Pair<Int, List<Int>>>()
@@ -101,6 +101,7 @@ class CameraParamsViewModelTest {
             set(Specs.METERING.code, 0x0002L)
             set(PropSpecs.FOCUS_MODE.code, 0L)
             set(PropSpecs.AF_AREA_MODE.code, 0x8010L)
+            set(PropSpecs.SILENT_MODE.code, 0L)
         }
 
         fun countOpcode(opcode: Int): Int = commands.count { it.first == opcode }
@@ -148,7 +149,7 @@ class CameraParamsViewModelTest {
                         ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
                     CommandResponse(NkOps.OK, 0, 0, encodeDesc(spec, current))
                 }
-                NkOps.GetDevicePropValue -> {
+                NkOps.GetDevicePropValue, NkOps.GetDevicePropValueEx -> {
                     val code = params.firstOrNull() ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
                     if (code in failReadCodes) return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
                     val spec = specs[code] ?: return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
@@ -178,7 +179,9 @@ class CameraParamsViewModelTest {
             if (blockWritesForever) delay(Long.MAX_VALUE)
             if (throwCancellationOnWrite) throw CancellationException("cancelled")
             throwAll?.let { throw it }
-            if (opcode != NkOps.SetDevicePropValue) return CommandResponse(NkOps.OK, 0, 0)
+            if (opcode != NkOps.SetDevicePropValue && opcode != NkOps.SetDevicePropValueEx) {
+                return CommandResponse(NkOps.OK, 0, 0)
+            }
             val code = params.firstOrNull() ?: return CommandResponse(NkOps.GENERAL_ERROR, 0, 0)
             val spec = specs[code] ?: return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
             val value = when (spec.type) {
@@ -526,8 +529,8 @@ class CameraParamsViewModelTest {
         assertEquals(1, fake.callCount()) // 写入命令已发出并挂起
 
         val pollGate = CompletableDeferred<Unit>()
-        fake.blockCommandAt = 13
-        // 写入(1) + 写入内回读的 9 条 desc(2..10) + 优化校准读取(11..12) 后，轮询首条 desc
+        fake.blockCommandAt = 14
+        // 写入(1) + 写入内回读的 9 条 desc(2..10) + SilentMode(11) + 优化校准读取(12..13) 后，轮询首条 desc
         fake.blockCommandGate = pollGate
         val pollJob = launch(UnconfinedTestDispatcher(testScheduler)) { vm.refreshNow() }
 
@@ -622,5 +625,94 @@ class CameraParamsViewModelTest {
             listOf(800L, 1600L),
             fake.writeCalls.filter { it.code == PropSpecs.ISO.code }.map { it.value },
         )
+    }
+
+    @Test
+    fun refreshReadsElectronicShutterViaExProperty() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply {
+            seed(ShootMode.M.raw)
+            set(PropSpecs.SILENT_MODE.code, 1L)
+        }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+        val s = vm.state.value
+        assertTrue(s.connected)
+        assertEquals(true, s.electronicShutter)
+        val exReads = fake.commands.filter { it.first == NkOps.GetDevicePropValueEx }
+        assertEquals(1, exReads.size)
+        assertEquals(listOf(PropSpecs.SILENT_MODE.code), exReads.first().second)
+    }
+
+    @Test
+    fun setElectronicShutterWritesExPropertyAndUpdatesState() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+        assertEquals(false, vm.state.value.electronicShutter)
+
+        // 与当前值相同：不产生写入
+        val writesBefore = fake.writeCalls.size
+        vm.setElectronicShutter(false)
+        advanceUntilIdle()
+        assertEquals(writesBefore, fake.writeCalls.size)
+
+        vm.setElectronicShutter(true)
+        advanceUntilIdle()
+
+        assertEquals(true, vm.state.value.electronicShutter)
+        assertEquals(1L, fake.value(PropSpecs.SILENT_MODE.code))
+        val write = fake.writeCalls.last()
+        assertEquals(NkOps.SetDevicePropValueEx, write.opcode)
+        assertEquals(PropSpecs.SILENT_MODE.code, write.code)
+        assertEquals(1L, write.value)
+        assertFalse(vm.state.value.busy)
+        assertNull(vm.state.value.error)
+
+        vm.setElectronicShutter(false)
+        advanceUntilIdle()
+        assertEquals(false, vm.state.value.electronicShutter)
+        assertEquals(0L, fake.value(PropSpecs.SILENT_MODE.code))
+        assertEquals(NkOps.SetDevicePropValueEx, fake.writeCalls.last().opcode)
+        assertEquals(0L, fake.writeCalls.last().value)
+    }
+
+    @Test
+    fun rejectedElectronicShutterWriteShowsBilingualErrorAndKeepsValue() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+        fake.failWriteCodes += PropSpecs.SILENT_MODE.code
+
+        vm.setElectronicShutter(true)
+        runCurrent()
+        assertEquals(
+            "设置失败：相机拒绝了电子快门设置（部分模式或闪光同步下不可用）",
+            vm.state.value.error,
+        )
+        assertEquals(false, vm.state.value.electronicShutter)
+        assertEquals(0L, fake.value(PropSpecs.SILENT_MODE.code))
+        assertFalse(vm.state.value.busy)
+
+        AppLanguage.isEnglish.value = true
+        vm.setElectronicShutter(true)
+        runCurrent()
+        assertEquals(
+            "Set failed: the camera rejected the electronic shutter setting (possibly not allowed in this mode or with flash sync)",
+            vm.state.value.error,
+        )
+        assertEquals(false, vm.state.value.electronicShutter)
+    }
+
+    @Test
+    fun silentModeReadFailureLeavesElectronicShutterNullWithoutBreakingParams() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply { seed(ShootMode.M.raw) }
+        fake.failReadCodes += PropSpecs.SILENT_MODE.code
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+        val s = vm.state.value
+        assertTrue(s.connected)
+        assertTrue(s.loaded)
+        assertEquals(8, s.items.size)
+        assertNull(s.electronicShutter)
     }
 }

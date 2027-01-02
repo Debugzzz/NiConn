@@ -75,4 +75,6 @@ data class ParamsUiState(
     val lastSyncAtMs: Long = 0L,
     val error: String? = null,
     val pictureControl: PictureControlState = PictureControlState(),
+    /** 相机静音模式（电子快门，SilentMode 0x0001D011）：true=开 / false=关；未读取或相机不支持为 null。 */
+    val electronicShutter: Boolean? = null,
 )
