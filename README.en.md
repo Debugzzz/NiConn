@@ -26,7 +26,7 @@
 
 ## 🎬 Intro Video
 
-https://github.com/user-attachments/assets/facc7bbb-7a0e-4577-9b14-6c60436f7905
+https://github.com/user-attachments/assets/1205307a-0a52-43c4-bb64-d446d7152490
 
 ## Features
 
