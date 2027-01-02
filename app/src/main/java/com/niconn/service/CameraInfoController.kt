@@ -55,7 +55,49 @@ data class LensInfo(
     val mounted: Boolean? = null,
     val model: String? = null,
     val lensId: Int? = null,
+    /** LensID 未收录时的焦距 / 光圈规格兜底（如 `16-50mm f/3.5-6.3`）。 */
+    val fallbackLabel: String? = null,
 )
+
+/** 镜头焦距 / 光圈规格兜底格式化（LensID 未收录时使用）。 */
+internal object LensSpecFormat {
+    /**
+     * 将 0xD0E3–0xD0E6 原始值格式化为 `16-50mm f/3.5-6.3` / `25mm f/1.7`；
+     * 焦距单位为 ×100 mm，光圈单位为 ×100，无效值忽略。
+     */
+    fun format(
+        focalMin: Long?,
+        focalMax: Long?,
+        apertureMin: Long?,
+        apertureMax: Long?,
+    ): String? {
+        fun formatNumber(raw: Long): String {
+            val value = raw / 100.0
+            return if (value == value.toLong().toDouble()) {
+                value.toLong().toString()
+            } else {
+                String.format(java.util.Locale.US, "%.1f", value)
+            }
+        }
+        val fMin = focalMin?.takeIf { it in 100L..500000L }?.let(::formatNumber)
+        val fMax = focalMax?.takeIf { it in 100L..500000L }?.let(::formatNumber)
+        val focal = when {
+            fMin != null && fMax != null && fMax != fMin -> "${fMin}-${fMax}mm"
+            fMin != null -> "${fMin}mm"
+            fMax != null -> "${fMax}mm"
+            else -> null
+        }
+        val aMin = apertureMin?.takeIf { it in 50L..6400L }?.let(::formatNumber)
+        val aMax = apertureMax?.takeIf { it in 50L..6400L }?.let(::formatNumber)
+        val aperture = when {
+            aMin != null && aMax != null && aMax != aMin -> "f/${aMin}-${aMax}"
+            aMin != null -> "f/${aMin}"
+            aMax != null -> "f/${aMax}"
+            else -> null
+        }
+        return listOfNotNull(focal, aperture).joinToString(" ").takeIf { it.isNotBlank() }
+    }
+}
 
 /**
  * 连接后的相机信息读取：
@@ -175,7 +217,22 @@ class CameraInfoController(private val session: PtpIpSession) {
             ?.takeIf { mounted != false }
             ?.toInt()
             ?.let { NikonNames.lensName(it) }
-        return LensInfo(mounted = mounted, model = mapped, lensId = knownId?.toInt())
+        // 新镜头 / 第三方镜头可能不在 LensID 映射表中：读取焦距与光圈规格作为兜底显示。
+        val fallback = if (mounted != false && mapped == null) readLensSpecLabel() else null
+        return LensInfo(
+            mounted = mounted,
+            model = mapped,
+            lensId = knownId?.toInt(),
+            fallbackLabel = fallback,
+        )
+    }
+
+    private suspend fun readLensSpecLabel(): String? {
+        val focalMin = runCatching { props.read(PropSpecs.LENS_FOCAL_MIN) }.getOrNull()
+        val focalMax = runCatching { props.read(PropSpecs.LENS_FOCAL_MAX) }.getOrNull()
+        val apertureMin = runCatching { props.read(PropSpecs.LENS_APERTURE_MIN) }.getOrNull()
+        val apertureMax = runCatching { props.read(PropSpecs.LENS_APERTURE_MAX) }.getOrNull()
+        return LensSpecFormat.format(focalMin, focalMax, apertureMin, apertureMax)
     }
 
     /**

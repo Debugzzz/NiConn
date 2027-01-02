@@ -715,4 +715,28 @@ class CameraParamsViewModelTest {
         assertEquals(8, s.items.size)
         assertNull(s.electronicShutter)
     }
+
+    @Test
+    fun markDisconnectedClearsStaleStateForParamsPage() = runTest(dispatcher.scheduler) {
+        val fake = FakeParamsSession().apply {
+            seed(ShootMode.M.raw)
+            set(PropSpecs.SILENT_MODE.code, 1L)
+        }
+        val vm = CameraParamsViewModel { fake }
+        vm.refreshNow()
+        assertTrue(vm.state.value.connected)
+        assertTrue(vm.state.value.loaded)
+        assertEquals(true, vm.state.value.electronicShutter)
+
+        vm.stop()
+        vm.markDisconnected()
+        val s = vm.state.value
+        assertFalse(s.connected)
+        assertFalse(s.loaded)
+        assertTrue(s.items.isEmpty())
+        assertNull(s.electronicShutter)
+        assertNull(s.modeCode)
+        assertNull(s.error)
+        assertFalse(s.busy)
+    }
 }

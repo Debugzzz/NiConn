@@ -32,7 +32,16 @@ class NikonNamesTest {
     fun `maps z lens ids to model names`() {
         assertEquals("NIKKOR Z DX 16-50mm f/3.5-6.3 VR", NikonNames.lensName(11))
         assertEquals("NIKKOR Z 50mm f/1.8 S", NikonNames.lensName(9))
+        assertEquals("NIKKOR Z DX 16-50mm f/2.8 VR", NikonNames.lensName(53))
+        assertEquals("NIKKOR Z DX MC 35mm f/1.7", NikonNames.lensName(55))
         assertEquals("NIKKOR Z 600mm f/4 TC VR S + TC-1.4x", NikonNames.lensName(32769))
+        assertEquals("Viltrox AF 16mm F1.8 Z", NikonNames.lensName(2820))
+        assertEquals("Viltrox AF 20mm F2.8 Z", NikonNames.lensName(2822))
+        assertEquals("Viltrox AF 25mm F1.7 Z", NikonNames.lensName(2825))
+        assertEquals("Viltrox AF 35mm F1.7 Z", NikonNames.lensName(2826))
+        assertEquals("Sigma 56mm F1.4 DC DN | C", NikonNames.lensName(53251))
+        assertEquals("Tamron 35-150mm F/2-2.8 Di III VXD", NikonNames.lensName(57346))
+        assertEquals("Tamron 28-75mm F/2.8 Di III VXD G2", NikonNames.lensName(57348))
         assertNull(NikonNames.lensName(9999))
     }
 }

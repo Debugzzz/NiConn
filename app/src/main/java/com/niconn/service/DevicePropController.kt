@@ -33,6 +33,14 @@ object PropSpecs {
     val EXPOSURE_MODE = PropSpec(0x500E, PropType.UINT16)
     val LENS_ID = PropSpec(0xD0E0, PropType.UINT16)
     val LENS_SORT = PropSpec(0xD0E1, PropType.UINT8)
+    /** 镜头广角端焦距（×100 mm）。 */
+    val LENS_FOCAL_MIN = PropSpec(0xD0E3, PropType.UINT32)
+    /** 镜头长焦端焦距（×100 mm）。 */
+    val LENS_FOCAL_MAX = PropSpec(0xD0E4, PropType.UINT32)
+    /** 镜头广角端最大光圈（×100，如 350 = f/3.5）。 */
+    val LENS_APERTURE_MIN = PropSpec(0xD0E5, PropType.UINT16)
+    /** 镜头长焦端最大光圈（×100，如 630 = f/6.3）。 */
+    val LENS_APERTURE_MAX = PropSpec(0xD0E6, PropType.UINT16)
     /** 长曝光剩余曝光秒数（M 档扩展快门速度拍摄时 0–900 s）。 */
     val REMAINING_EXPOSURE_TIME = PropSpec(0xD0BE, PropType.UINT16)
     /** 相机水平旋转角（16.16 定点，0–360°，0xFFFFFFFF 无效）。 */

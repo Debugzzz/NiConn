@@ -92,6 +92,51 @@ class CameraInfoControllerTest {
     }
 
     @Test
+    fun `maps viltrox 35mm lens id to brand and model name`() = withServer(
+        MockCameraServer(
+            lensId = 2826,
+            lensFocalMin = 3500,
+            lensFocalMax = 3500,
+            lensApertureMin = 170,
+            lensApertureMax = 170,
+        ),
+    ) { session ->
+        val lens = CameraInfoController(session).readLens()
+        assertEquals(true, lens.mounted)
+        assertEquals(2826, lens.lensId)
+        assertEquals("Viltrox AF 35mm F1.7 Z", lens.model)
+        assertNull(lens.fallbackLabel)
+    }
+
+    @Test
+    fun `unknown lens id falls back to focal and aperture spec`() = withServer(
+        MockCameraServer(
+            lensId = 9999,
+            lensFocalMin = 2500,
+            lensFocalMax = 2500,
+            lensApertureMin = 170,
+            lensApertureMax = 170,
+        ),
+    ) { session ->
+        val lens = CameraInfoController(session).readLens()
+        assertEquals(true, lens.mounted)
+        assertEquals(9999, lens.lensId)
+        assertNull(lens.model)
+        assertEquals("25mm f/1.7", lens.fallbackLabel)
+    }
+
+    @Test
+    fun `formats zoom lens spec fallback`() {
+        assertEquals("16-50mm f/3.5-6.3", LensSpecFormat.format(1600, 5000, 350, 630))
+        assertEquals("70-200mm f/2.8", LensSpecFormat.format(7000, 20000, 280, 280))
+        assertEquals("40mm f/2", LensSpecFormat.format(4000, 4000, 200, 200))
+        assertEquals("50mm", LensSpecFormat.format(5000, 5000, null, null))
+        assertEquals("f/1.8", LensSpecFormat.format(null, null, 180, 180))
+        assertNull(LensSpecFormat.format(0, 0, 0, 0))
+        assertNull(LensSpecFormat.format(null, null, null, null))
+    }
+
+    @Test
     fun `reads shutter count and lens from latest photo exif`() = withServer(
         MockCameraServer(
             objects = listOf(MockObject(7, 0x3801)),

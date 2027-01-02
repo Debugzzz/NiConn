@@ -127,8 +127,17 @@ class CameraService(
 
             val lens = runCatching { controller.readLens() }.getOrNull()
             val exif = runCatching { controller.readLatestImageExif() }.getOrNull()
-            val lensModel = lens?.model
-                ?: exif?.lensModel?.takeIf { lens?.mounted != false }
+            val exifLens = exif?.lensModel?.takeIf { it.isNotBlank() }
+            // 相机明确报告已装镜头时不再回退到旧照片 EXIF（换镜头后会显示旧镜头型号）。
+            // 镜头 ID 未收录（新镜头 / 第三方镜头）时显示焦距/光圈规格兜底。
+            val lensModel = when {
+                lens == null -> exifLens
+                lens.mounted == false -> null
+                lens.model != null -> lens.model
+                lens.fallbackLabel != null -> lens.fallbackLabel
+                lens.mounted == true -> null
+                else -> exifLens
+            }
             details = details.copy(
                 lensModel = lensModel,
                 lensMounted = lens?.mounted ?: (lensModel != null),
@@ -139,7 +148,8 @@ class CameraService(
                 "INFO",
                 "camera info model=${details.model} firmware=${details.firmwareVersion} " +
                     "battery=${details.batteryPercent} cards=${cards?.size ?: -1} " +
-                    "lens=${details.lensModel} shutter=${details.shutterCount}",
+                    "lens=${details.lensModel} lensId=${lens?.lensId} mounted=${lens?.mounted} " +
+                    "shutter=${details.shutterCount}",
             )
             publish()
         } catch (e: CancellationException) {

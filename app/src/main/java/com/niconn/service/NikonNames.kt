@@ -4,8 +4,9 @@ package com.niconn.service
  * 尼康相机 / 镜头名称映射。
  *
  * - 相机型号：DeviceInfo 的 Model 是固件内部代码（如 `Z50_2`），展示时转成 `Nikon Z50II`。
- * - 镜头型号：PTP 属性 LensID（0xD0E0，UINT16）对应尼康 Z 卡口镜头 ID，
- *   映射表与 ExifTool Nikon.pm 的 Z 镜头 LensID 表保持一致（含增距镜组合）。
+ * - 镜头型号：PTP 属性 LensID（0xD0E0，UINT16）对应 Z 卡口镜头 ID，
+ *   映射表与 ExifTool Nikon.pm 的 Z 镜头 LensID 表保持一致（含增距镜组合），
+ *   并补充 exiv2 / dnglab 收录的第三方 Z 卡口镜头（Viltrox / Sigma / Tamron / Laowa）。
  */
 object NikonNames {
     private val zModelCode = Regex("^Z\\s*(\\d+)_(\\d+)([A-Za-z]*)$", RegexOption.IGNORE_CASE)
@@ -120,12 +121,21 @@ object NikonNames {
         50 to "NIKKOR Z 24-70mm f/2.8 S II",
         51 to "NIKKOR Z 35mm f/1.4",
         52 to "NIKKOR Z 50mm f/1.4",
+        53 to "NIKKOR Z DX 16-50mm f/2.8 VR",
         54 to "NIKKOR Z 70-200mm f/2.8 VR S II",
+        55 to "NIKKOR Z DX MC 35mm f/1.7",
         57 to "NIKKOR Z 24-105mm f/4-7.1",
         58 to "NIKKOR Z 120-300mm f/2.8 TC VR S",
         2305 to "Laowa FFII 10mm F2.8 C&D Dreamer",
+        2820 to "Viltrox AF 16mm F1.8 Z",
+        2822 to "Viltrox AF 20mm F2.8 Z",
+        2825 to "Viltrox AF 25mm F1.7 Z",
+        2826 to "Viltrox AF 35mm F1.7 Z",
         32768 to "NIKKOR Z 400mm f/2.8 TC VR S + TC-1.4x",
         32769 to "NIKKOR Z 600mm f/4 TC VR S + TC-1.4x",
         32770 to "NIKKOR Z 120-300mm f/2.8 TC VR S + TC-1.4x",
+        53251 to "Sigma 56mm F1.4 DC DN | C",
+        57346 to "Tamron 35-150mm F/2-2.8 Di III VXD",
+        57348 to "Tamron 28-75mm F/2.8 Di III VXD G2",
     )
 }

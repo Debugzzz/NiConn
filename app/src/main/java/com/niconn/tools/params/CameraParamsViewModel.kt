@@ -77,6 +77,11 @@ class CameraParamsViewModel(
         pollJob = null
     }
 
+    /** 相机未连接时清空相机数据，避免参数页展示上一次连接的过期状态。 */
+    fun markDisconnected() {
+        _state.update { ParamsUiState(connected = false, busy = it.busy) }
+    }
+
     /** 触发一次刷新（刷新按钮）；已有刷新进行中则合并忽略。 */
     fun refresh() {
         if (refreshJob?.isActive == true) return

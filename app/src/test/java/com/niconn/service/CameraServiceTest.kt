@@ -7,6 +7,7 @@ import com.niconn.protocol.CommandRequest
 import com.niconn.protocol.CommandResponse
 import com.niconn.protocol.ConnectionMode
 import com.niconn.protocol.MockCameraServer
+import com.niconn.protocol.MockObject
 import com.niconn.protocol.NkOps
 import com.niconn.protocol.PtpIpSession
 import com.niconn.protocol.SessionInfo
@@ -97,6 +98,57 @@ class CameraServiceTest {
             assertEquals(true, details.lensMounted)
             assertNull(details.shutterCount)
             service.disconnect()
+        }
+    }
+
+    @Test
+    fun `each connection reloads lens and unknown lens does not reuse stale exif lens`() = runBlocking {
+        MockCameraServer(lensId = 11).use { oldLensServer ->
+            val oldData = NikonExifFixtures.buildJpeg(
+                lensModel = "NIKKOR Z DX 16-50mm f/3.5-6.3 VR",
+                shutter = 100,
+            )
+            val service = CameraService(
+                discovery = FakeNoopDiscovery,
+                sessionFactory = { PtpIpSession() },
+                identity = ClientIdentity("NiConn", ByteArray(16)),
+            )
+            service.connect(
+                camera = camera.copy(host = "127.0.0.1", port = oldLensServer.port),
+                mode = ConnectionMode.COMPUTER,
+                identity = service.identity,
+                pairingPhase = false,
+            )
+            var session = awaitState(service) {
+                it is ConnectionState.Session && !it.details.loading
+            } as ConnectionState.Session
+            assertEquals("NIKKOR Z DX 16-50mm f/3.5-6.3 VR", session.details.lensModel)
+            service.disconnect()
+
+            // 换成新镜头（未收录的 LensID），卡内最新照片仍是旧镜头拍的照片。
+            MockCameraServer(
+                objects = listOf(MockObject(7, 0x3801)),
+                objectBytes = mapOf(7 to oldData),
+                lensId = 9999,
+                lensFocalMin = 2500,
+                lensFocalMax = 2500,
+                lensApertureMin = 170,
+                lensApertureMax = 170,
+            ).use { newLensServer ->
+                service.connect(
+                    camera = camera.copy(host = "127.0.0.1", port = newLensServer.port),
+                    mode = ConnectionMode.COMPUTER,
+                    identity = service.identity,
+                    pairingPhase = false,
+                )
+                session = awaitState(service) {
+                    it is ConnectionState.Session && !it.details.loading
+                } as ConnectionState.Session
+                assertEquals("25mm f/1.7", session.details.lensModel)
+                assertEquals(true, session.details.lensMounted)
+                assertEquals(100L, session.details.shutterCount)
+                service.disconnect()
+            }
         }
     }
 

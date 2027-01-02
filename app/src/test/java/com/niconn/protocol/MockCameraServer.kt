@@ -37,6 +37,10 @@ class MockCameraServer(
     private val batteryPercent: Int = 100,
     private val lensSort: Int = 1,
     private val lensId: Int = 11,
+    private val lensFocalMin: Int = 1600,
+    private val lensFocalMax: Int = 5000,
+    private val lensApertureMin: Int = 350,
+    private val lensApertureMax: Int = 630,
     private val photoCount: Long = 1428,
     /** 是否允许 GetNumObjects；false 时回 0x200A 以测试句柄计数回退。 */
     private val allowGetNumObjects: Boolean = true,
@@ -266,6 +270,18 @@ class MockCameraServer(
                                         ((lensId shr 8) and 0xFF).toByte(),
                                     )
                                     0xD0E1 -> byteArrayOf(lensSort.toByte())
+                                    0xD0E3 -> ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
+                                        .putInt(lensFocalMin).array()
+                                    0xD0E4 -> ByteBuffer.allocate(4).order(ByteOrder.LITTLE_ENDIAN)
+                                        .putInt(lensFocalMax).array()
+                                    0xD0E5 -> byteArrayOf(
+                                        (lensApertureMin and 0xFF).toByte(),
+                                        ((lensApertureMin shr 8) and 0xFF).toByte(),
+                                    )
+                                    0xD0E6 -> byteArrayOf(
+                                        (lensApertureMax and 0xFF).toByte(),
+                                        ((lensApertureMax shr 8) and 0xFF).toByte(),
+                                    )
                                     0x500F -> byteArrayOf(0x64, 0x00)
                                     0x500D -> byteArrayOf(0x10, 0x27, 0, 0)
                                     0x5007 -> byteArrayOf(0x20, 0x03)

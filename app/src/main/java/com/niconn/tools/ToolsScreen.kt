@@ -200,6 +200,7 @@ fun ToolsScreen(
             paramsViewModel.start()
         } else {
             paramsViewModel.stop()
+            if (!connected) paramsViewModel.markDisconnected()
         }
     }
     DisposableEffect(Unit) {
@@ -442,7 +443,7 @@ private fun ToolsHubScreen(
 
         ParamsHubSummary(
             state = paramsState,
-            onClick = { if (connected) onOpenParams() else onGoConnect() },
+            onClick = onOpenParams,
         )
 
         Spacer(Modifier.height(12.dp))
