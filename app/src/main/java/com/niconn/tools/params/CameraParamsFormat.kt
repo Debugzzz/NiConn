@@ -31,6 +31,16 @@ object ParamsFormat {
         }
     }
 
+    /** 参数设置「拍摄选项」中展示的当前快门状态（电子快门 = 相机静音模式开启）。 */
+    fun shutterStateLabel(
+        electronicShutter: Boolean?,
+        english: Boolean = AppLanguage.isEnglish.value,
+    ): String = when (electronicShutter) {
+        true -> pick(english, "当前：电子快门", "Current: Electronic shutter")
+        false -> pick(english, "当前：机械快门", "Current: Mechanical shutter")
+        null -> pick(english, "当前：--", "Current: --")
+    }
+
     private fun formatAperture(raw: Long): String {
         if (raw <= 0L || raw == 0xFFFFL) return "--"
         val f = raw / 100.0

@@ -22,7 +22,7 @@
 
 **NiConn** is an Android wireless control app for Nikon cameras. It brings live view, parameter controls, interval shooting, auto bracketing, photography tools, gallery management and photo watermarks together in one workflow.
 
-> Current release: **v2.2.3**. NiConn is an independent third-party tool, not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v2.2.4**. NiConn is an independent third-party tool, not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 

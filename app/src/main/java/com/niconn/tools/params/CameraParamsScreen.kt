@@ -210,6 +210,7 @@ fun CameraParamsScreen(
             // ===== 拍摄选项 =====
             ShootingOptionsSection(
                 state = state,
+                english = english,
                 onElectronicShutterChange = viewModel::setElectronicShutter,
             )
 
@@ -848,6 +849,7 @@ private fun pcLockReason(lock: PictureControlLock?): String = when (lock) {
 @Composable
 private fun ShootingOptionsSection(
     state: ParamsUiState,
+    english: Boolean,
     onElectronicShutterChange: (Boolean) -> Unit,
 ) {
     Column(Modifier.fillMaxWidth()) {
@@ -866,13 +868,21 @@ private fun ShootingOptionsSection(
                     .padding(horizontal = 16.dp, vertical = 10.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                Text(
-                    text = stringResource(R.string.params_options_eshutter),
-                    color = Graphite.text,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = stringResource(R.string.params_options_eshutter),
+                        color = Graphite.text,
+                        fontSize = 13.sp,
+                        fontWeight = FontWeight.SemiBold,
+                    )
+                    Spacer(Modifier.height(2.dp))
+                    Text(
+                        text = ParamsFormat.shutterStateLabel(state.electronicShutter, english),
+                        color = Graphite.muted,
+                        fontSize = 10.5.sp,
+                        lineHeight = 14.sp,
+                    )
+                }
                 Spacer(Modifier.width(10.dp))
                 GraphiteSwitch(
                     checked = state.electronicShutter == true,

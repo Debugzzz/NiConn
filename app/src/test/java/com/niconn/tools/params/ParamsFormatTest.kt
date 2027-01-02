@@ -43,6 +43,16 @@ class ParamsFormatTest {
     }
 
     @Test
+    fun shutterStateHintLabelsChineseAndEnglish() {
+        assertEquals("当前：电子快门", ParamsFormat.shutterStateLabel(true, english = false))
+        assertEquals("当前：机械快门", ParamsFormat.shutterStateLabel(false, english = false))
+        assertEquals("当前：--", ParamsFormat.shutterStateLabel(null, english = false))
+        assertEquals("Current: Electronic shutter", ParamsFormat.shutterStateLabel(true, english = true))
+        assertEquals("Current: Mechanical shutter", ParamsFormat.shutterStateLabel(false, english = true))
+        assertEquals("Current: --", ParamsFormat.shutterStateLabel(null, english = true))
+    }
+
+    @Test
     fun isoAndEvFormatting() {
         assertEquals("400", ParamsFormat.valueLabel(ParamKey.ISO, 400L))
         assertEquals("51200", ParamsFormat.valueLabel(ParamKey.ISO, 51200L))
