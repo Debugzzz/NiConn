@@ -20,6 +20,7 @@ object NkOps {
     const val GetPartialObjectEx = 0x9431
     const val GetPartialObjectHighSpeed = 0x9400
     const val DeleteObject = 0x100B
+    const val GetDevicePropDescEx = 0x943A
     const val SetDevicePropValueEx = 0x943C
     const val DeviceReady = 0x90C8
     const val ChangeCameraMode = 0x90C2

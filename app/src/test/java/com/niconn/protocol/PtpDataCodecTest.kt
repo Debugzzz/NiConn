@@ -1,5 +1,6 @@
 package com.niconn.protocol
 
+import java.io.ByteArrayOutputStream
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -281,5 +282,107 @@ class PtpDataCodecTest {
         assertEquals(0L, desc.defaultValue)
         assertEquals(5000L, desc.currentValue)
         assertEquals(listOf(333L, -333L), desc.values)
+    }
+
+    @Test
+    fun `parses string prop desc for image size`() {
+        // ImageSize(0x5003) STR：default/current "5568x3712"，枚举 3 个分辨率字符串
+        val out = ByteArrayOutputStream()
+        fun ptpString(text: String) {
+            val bytes = text.toByteArray(Charsets.UTF_16LE)
+            out.write(bytes.size / 2)
+            out.write(bytes)
+        }
+        out.write(0x03); out.write(0x50) // prop code 0x5003 (LE)
+        out.write(0xFF); out.write(0xFF) // dataType STR (0xFFFF)
+        out.write(0x01) // GetSet
+        ptpString("5568x3712") // default
+        ptpString("5568x3712") // current
+        out.write(0x02) // enumeration
+        out.write(0x03); out.write(0x00) // count 3
+        ptpString("5568x3712")
+        ptpString("4176x2784")
+        ptpString("2784x1856")
+
+        val desc = PtpDataCodec.parsePropDesc(out.toByteArray())!!
+        assertEquals(0x5003, desc.code)
+        assertEquals(0xFFFF, desc.dataType)
+        assertEquals(true, desc.getSet)
+        assertNull(desc.defaultValue)
+        assertNull(desc.currentValue)
+        assertEquals(emptyList<Long>(), desc.values)
+        assertEquals("5568x3712", desc.stringDefaultValue)
+        assertEquals("5568x3712", desc.stringCurrentValue)
+        assertEquals(
+            listOf("5568x3712", "4176x2784", "2784x1856"),
+            desc.stringValues,
+        )
+    }
+
+    @Test
+    fun `parses int8 prop desc with signed values`() {
+        // FlashCompensation(0xD124) INT8：default 0, current -6, 枚举 [-6, 0, 6]
+        val data = byteArrayOf(
+            0x24, 0xD1.toByte(), // prop code 0xD124
+            0x01, 0x00, // dataType INT8
+            0x01, // GetSet
+            0x00, // default 0
+            0xFA.toByte(), // current -6
+            0x02, // enumeration
+            0x03, 0x00, // count 3
+            0xFA.toByte(), // -6
+            0x00, // 0
+            0x06, // 6
+        )
+        val desc = PtpDataCodec.parsePropDesc(data)!!
+        assertEquals(0xD124, desc.code)
+        assertEquals(0x0001, desc.dataType)
+        assertEquals(true, desc.getSet)
+        assertEquals(0L, desc.defaultValue)
+        assertEquals(-6L, desc.currentValue)
+        assertEquals(listOf(-6L, 0L, 6L), desc.values)
+    }
+
+    @Test
+    fun `encodes and decodes strings and signs int8 values`() {
+        val encoded = DevicePropValueCodec.encodeString("5568x3712")
+        assertEquals(1 + 9 * 2, encoded.size)
+        assertEquals(9.toByte(), encoded[0])
+        assertEquals("5568x3712", DevicePropValueCodec.decodeString(encoded))
+
+        val cjk = DevicePropValueCodec.encodeString("照片")
+        assertEquals(2.toByte(), cjk[0])
+        assertEquals("照片", DevicePropValueCodec.decodeString(cjk))
+        assertNull(DevicePropValueCodec.decodeString(byteArrayOf(4, 0x41)))
+        assertNull(DevicePropValueCodec.decodeString(ByteArray(0)))
+
+        assertEquals(-6L, DevicePropValueCodec.decodeInt8(byteArrayOf((-6).toByte())))
+        assertEquals(-128L, DevicePropValueCodec.decodeInt8(byteArrayOf(0x80.toByte())))
+        assertEquals(127L, DevicePropValueCodec.decodeInt8(byteArrayOf(0x7F)))
+        assertArrayEquals(
+            byteArrayOf((-6).toByte()),
+            DevicePropValueCodec.encode(DevicePropValueCodec.TYPE_INT8, -6L),
+        )
+    }
+
+    @Test
+    fun `parses extended prop desc with 4-byte property code`() {
+        // ToneMode 0x0001D01C UINT8 GetSet=1 default 0 current 2 enum [0, 2]
+        val data = byteArrayOf(
+            0x1C, 0xD0.toByte(), 0x01, 0x00, // prop code 0x0001D01C (LE)
+            0x02, 0x00, // UINT8
+            0x01, // GetSet
+            0x00, // default 0
+            0x02, // current 2
+            0x02, // FormFlag: Enumeration
+            0x02, 0x00, // count 2
+            0x00, 0x02, // 0, 2
+        )
+        val desc = PtpDataCodec.parsePropDesc(data, extendedCode = true)!!
+        assertEquals(0x0001D01C, desc.code)
+        assertEquals(true, desc.getSet)
+        assertEquals(0L, desc.defaultValue)
+        assertEquals(2L, desc.currentValue)
+        assertEquals(listOf(0L, 2L), desc.values)
     }
 }

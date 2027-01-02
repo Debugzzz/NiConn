@@ -634,6 +634,13 @@ private fun lockHint(lock: ParamLock?, state: ParamsUiState): String {
         }
         ParamLock.BULB_LOCK -> stringResource(R.string.params_lock_bulb)
         ParamLock.MF_FIXED_SINGLE -> stringResource(R.string.params_lock_mf_single)
+        ParamLock.ISO_AUTO_OFF -> stringResource(R.string.params_lock_iso_auto_off)
+        ParamLock.HDR_OFF -> stringResource(R.string.params_lock_hdr_off)
+        ParamLock.SILENT_MODE_ON -> stringResource(R.string.params_lock_silent_mode_on)
+        ParamLock.HLG_TONE -> stringResource(R.string.params_lock_hlg_tone)
+        ParamLock.RAW_FORMAT -> stringResource(R.string.params_lock_raw_format)
+        ParamLock.HDR_ON -> stringResource(R.string.params_lock_hdr_on)
+        ParamLock.MF_LOCKED -> stringResource(R.string.params_lock_mf_locked)
         null -> stringResource(R.string.params_lock_unavailable)
     }
 }
@@ -1261,8 +1268,13 @@ internal fun paramsModeDesc(state: ParamsUiState): String {
 
 private fun groupTitleRes(group: ParamGroup): Int = when (group) {
     ParamGroup.EXPOSURE -> R.string.params_group_exposure
+    ParamGroup.EXPOSURE_AID -> R.string.params_group_exposure_aid
     ParamGroup.COLOR -> R.string.params_group_color
+    ParamGroup.QUALITY -> R.string.params_group_quality
+    ParamGroup.LENS -> R.string.params_group_lens
+    ParamGroup.HDR -> R.string.params_group_hdr
     ParamGroup.FOCUS -> R.string.params_group_focus
+    ParamGroup.FLASH -> R.string.params_group_flash
 }
 
 private fun paramLabelRes(key: ParamKey): Int = when (key) {
@@ -1274,4 +1286,37 @@ private fun paramLabelRes(key: ParamKey): Int = when (key) {
     ParamKey.METERING -> R.string.params_param_metering
     ParamKey.FOCUS_MODE -> R.string.params_param_focus_mode
     ParamKey.FOCUS_AREA -> R.string.params_param_focus_area
+    ParamKey.ISO_AUTO -> R.string.params_param_iso_auto
+    ParamKey.ISO_AUTO_HIGH_LIMIT -> R.string.params_param_iso_auto_limit
+    ParamKey.ISO_AUTO_MIN_SHUTTER -> R.string.params_param_iso_auto_min_shutter
+    ParamKey.SHUTTER_TYPE -> R.string.params_param_shutter_type
+    ParamKey.ACTIVE_D_LIGHTING -> R.string.params_param_active_d_lighting
+    ParamKey.COLOR_SPACE -> R.string.params_param_color_space
+    ParamKey.TONE_MODE -> R.string.params_param_tone_mode
+    ParamKey.HDR_MODE -> R.string.params_param_hdr_mode
+    ParamKey.HDR_STRENGTH -> R.string.params_param_hdr_strength
+    ParamKey.EXPOSURE_EV_STEP -> R.string.params_param_exposure_ev_step
+    ParamKey.ISO_STEP -> R.string.params_param_iso_step
+    ParamKey.EXPOSURE_DELAY -> R.string.params_param_exposure_delay
+    ParamKey.FLICKER_REDUCTION -> R.string.params_param_flicker_reduction
+    ParamKey.FLICKER_FREQUENCY -> R.string.params_param_flicker_frequency
+    ParamKey.IMAGE_SIZE -> R.string.params_param_image_size
+    ParamKey.COMPRESSION -> R.string.params_param_compression
+    ParamKey.RAW_COMPRESSION -> R.string.params_param_raw_compression
+    ParamKey.NOISE_REDUCTION -> R.string.params_param_noise_reduction
+    ParamKey.NOISE_REDUCTION_HI_ISO -> R.string.params_param_noise_reduction_hi_iso
+    ParamKey.VIGNETTE_CONTROL -> R.string.params_param_vignette_control
+    ParamKey.AUTO_DISTORTION -> R.string.params_param_auto_distortion
+    ParamKey.DIFFRACTION_COMPENSATION -> R.string.params_param_diffraction_compensation
+    ParamKey.VIBRATION_REDUCTION -> R.string.params_param_vibration_reduction
+    ParamKey.AF_SUBJECT_DETECTION -> R.string.params_param_af_subject_detection
+    ParamKey.AF_C_PRIORITY -> R.string.params_param_af_c_priority
+    ParamKey.AF_S_PRIORITY -> R.string.params_param_af_s_priority
+    ParamKey.AF_LOCK_ON -> R.string.params_param_af_lock_on
+    ParamKey.WIDE_AREA_AF_C1 -> R.string.params_param_wide_area_af_c1
+    ParamKey.WIDE_AREA_AF_C2 -> R.string.params_param_wide_area_af_c2
+    ParamKey.INTERNAL_FLASH_MODE -> R.string.params_param_internal_flash_mode
+    ParamKey.FLASH_COMPENSATION -> R.string.params_param_flash_compensation
+    ParamKey.FLASH_SYNC_SPEED -> R.string.params_param_flash_sync_speed
+    ParamKey.FLASH_SLOW_SPEED_LIMIT -> R.string.params_param_flash_slow_speed_limit
 }

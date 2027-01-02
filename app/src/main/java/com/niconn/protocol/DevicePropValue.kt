@@ -8,15 +8,41 @@ import java.nio.ByteOrder
  * （SnapBridge b2/cd/mb 逐字节对照；属性码与值语义见 refs/z50ii-mtp.txt 6.5）。
  */
 object DevicePropValueCodec {
+    const val TYPE_INT8 = 0x0001
     const val TYPE_UINT8 = 0x0002
     const val TYPE_INT16 = 0x0003
     const val TYPE_UINT16 = 0x0004
     const val TYPE_INT32 = 0x0005
     const val TYPE_UINT32 = 0x0006
+    const val TYPE_STRING = 0xFFFF
+
+    fun decodeInt8(data: ByteArray): Long {
+        require(data.isNotEmpty()) { "int8 prop value too short" }
+        return data[0].toLong()
+    }
 
     fun decodeUInt8(data: ByteArray): Int {
         require(data.isNotEmpty()) { "uint8 prop value too short" }
         return data[0].toInt() and 0xFF
+    }
+
+    /**
+     * 尼康字符串属性值：1 字节 UTF-16 码元数量 + UTF-16LE 字符数据。
+     * 例：`0a 35 00 35 00 ...` → "5568x3712"。
+     */
+    fun decodeString(data: ByteArray): String? {
+        if (data.isEmpty()) return null
+        val chars = data[0].toInt() and 0xFF
+        val end = 1 + chars * 2
+        if (end > data.size) return null
+        return String(data, 1, chars * 2, Charsets.UTF_16LE).trimEnd('\u0000')
+    }
+
+    fun encodeString(value: String): ByteArray {
+        val bytes = value.toByteArray(Charsets.UTF_16LE)
+        val chars = bytes.size / 2
+        require(chars in 0..255) { "string prop value too long" }
+        return byteArrayOf(chars.toByte()) + bytes
     }
 
     fun decodeUInt16(data: ByteArray): Int {
@@ -47,7 +73,7 @@ object DevicePropValueCodec {
 
     fun encode(type: Int, value: Long): ByteArray {
         return when (type) {
-            TYPE_UINT8 -> byteArrayOf(value.toByte())
+            TYPE_INT8, TYPE_UINT8 -> byteArrayOf(value.toByte())
             TYPE_UINT16, TYPE_INT16 -> ByteBuffer.allocate(2)
                 .order(ByteOrder.LITTLE_ENDIAN)
                 .putShort(value.toShort())

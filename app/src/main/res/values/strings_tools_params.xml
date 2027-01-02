@@ -36,8 +36,13 @@
 
     <!-- 参数分组 -->
     <string name="params_group_exposure">曝光</string>
+    <string name="params_group_exposure_aid">曝光辅助</string>
     <string name="params_group_color">色彩与测光</string>
+    <string name="params_group_quality">画质</string>
+    <string name="params_group_lens">镜头校正</string>
+    <string name="params_group_hdr">HDR</string>
     <string name="params_group_focus">对焦</string>
+    <string name="params_group_flash">闪光灯</string>
     <string name="params_group_count_all">%1$d 项可调</string>
     <string name="params_group_count_mixed">%1$d 项可调 · %2$d 项不可调</string>
 
@@ -50,6 +55,39 @@
     <string name="params_param_metering">测光</string>
     <string name="params_param_focus_mode">对焦模式</string>
     <string name="params_param_focus_area">对焦区域</string>
+    <string name="params_param_iso_auto">自动 ISO</string>
+    <string name="params_param_iso_auto_limit">自动 ISO 上限</string>
+    <string name="params_param_iso_auto_min_shutter">最低快门</string>
+    <string name="params_param_shutter_type">快门类型</string>
+    <string name="params_param_active_d_lighting">主动 D-Lighting</string>
+    <string name="params_param_color_space">色彩空间</string>
+    <string name="params_param_tone_mode">色调模式</string>
+    <string name="params_param_hdr_mode">HDR 模式</string>
+    <string name="params_param_hdr_strength">HDR 强度</string>
+    <string name="params_param_exposure_ev_step">曝光步长</string>
+    <string name="params_param_iso_step">ISO 步长</string>
+    <string name="params_param_exposure_delay">曝光延迟</string>
+    <string name="params_param_flicker_reduction">闪烁减少</string>
+    <string name="params_param_flicker_frequency">闪烁频率</string>
+    <string name="params_param_image_size">图像尺寸</string>
+    <string name="params_param_compression">图像品质</string>
+    <string name="params_param_raw_compression">RAW 压缩</string>
+    <string name="params_param_noise_reduction">长曝光降噪</string>
+    <string name="params_param_noise_reduction_hi_iso">高 ISO 降噪</string>
+    <string name="params_param_vignette_control">暗角控制</string>
+    <string name="params_param_auto_distortion">自动失真控制</string>
+    <string name="params_param_diffraction_compensation">衍射补偿</string>
+    <string name="params_param_vibration_reduction">减震</string>
+    <string name="params_param_af_subject_detection">对象侦测</string>
+    <string name="params_param_af_c_priority">AF-C 优先级</string>
+    <string name="params_param_af_s_priority">AF-S 优先级</string>
+    <string name="params_param_af_lock_on">对焦锁定</string>
+    <string name="params_param_wide_area_af_c1">宽区域 AF C1</string>
+    <string name="params_param_wide_area_af_c2">宽区域 AF C2</string>
+    <string name="params_param_internal_flash_mode">内置闪光模式</string>
+    <string name="params_param_flash_compensation">闪光补偿</string>
+    <string name="params_param_flash_sync_speed">闪光同步速度</string>
+    <string name="params_param_flash_slow_speed_limit">慢速闪光下限</string>
     <string name="params_tap_to_adjust">点击调整</string>
 
     <!-- 锁定原因 -->
@@ -60,6 +98,13 @@
     <string name="params_lock_mode_locked_scene">场景模式不可调</string>
     <string name="params_lock_bulb">B 门/Time 不可调</string>
     <string name="params_lock_mf_single">MF 下固定单点</string>
+    <string name="params_lock_iso_auto_off">自动 ISO 关闭时不可调</string>
+    <string name="params_lock_hdr_off">HDR 关闭时不可调</string>
+    <string name="params_lock_silent_mode_on">静音模式开启时不可调</string>
+    <string name="params_lock_hlg_tone">HLG 色调不可调</string>
+    <string name="params_lock_raw_format">RAW 格式下不可调</string>
+    <string name="params_lock_hdr_on">HDR 开启时不可调</string>
+    <string name="params_lock_mf_locked">MF 下不可调</string>
     <string name="params_lock_unavailable">暂不可用</string>
 
     <!-- 拍摄选项 -->

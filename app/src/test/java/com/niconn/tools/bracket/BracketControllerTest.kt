@@ -214,11 +214,13 @@ class BracketControllerTest {
         }
 
         private fun decodeValue(type: PropType, data: ByteArray): Long = when (type) {
+            PropType.INT8 -> DevicePropValueCodec.decodeInt8(data)
             PropType.UINT8 -> DevicePropValueCodec.decodeUInt8(data).toLong()
             PropType.UINT16 -> DevicePropValueCodec.decodeUInt16(data).toLong()
             PropType.INT16 -> DevicePropValueCodec.decodeInt16(data).toLong()
             PropType.INT32 -> DevicePropValueCodec.decodeInt32(data).toLong()
             PropType.UINT32 -> DevicePropValueCodec.decodeUInt32(data)
+            PropType.STR -> 0L
         }
     }
 

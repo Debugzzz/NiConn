@@ -156,11 +156,13 @@ class BracketViewModelTest {
                     val spec = specs[code]
                         ?: return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
                     val value = when (spec.type) {
+                        PropType.INT8 -> DevicePropValueCodec.decodeInt8(data)
                         PropType.UINT8 -> DevicePropValueCodec.decodeUInt8(data).toLong()
                         PropType.UINT16 -> DevicePropValueCodec.decodeUInt16(data).toLong()
                         PropType.INT16 -> DevicePropValueCodec.decodeInt16(data).toLong()
                         PropType.INT32 -> DevicePropValueCodec.decodeInt32(data).toLong()
                         PropType.UINT32 -> DevicePropValueCodec.decodeUInt32(data)
+                        PropType.STR -> return CommandResponse(NkOps.DEVICE_PROP_NOT_SUPPORTED, 0, 0)
                     }
                     synchronized(lock) { values[code] = value }
                     CommandResponse(NkOps.OK, 0, 0)

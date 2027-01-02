@@ -22,7 +22,7 @@
 
 **NiConn** is an Android wireless control app for Nikon cameras. It brings live view, parameter controls, interval shooting, auto bracketing, photography tools, gallery management and photo watermarks together in one workflow.
 
-> Current release: **v2.2.5**. NiConn is an independent third-party tool, not affiliated with or endorsed by Nikon Corporation.
+> Current release: **v2.2.6**. NiConn is an independent third-party tool, not affiliated with or endorsed by Nikon Corporation.
 
 ## 🎬 Intro Video
 
@@ -51,7 +51,7 @@ https://github.com/user-attachments/assets/facc7bbb-7a0e-4577-9b14-6c60436f7905
 ### Parameter Settings
 
 - Current shooting mode shown read-only
-- Eight shooting parameters synced automatically, locked items greyed out with a reason
+- 41 camera parameters (exposure, Auto ISO, white balance, metering, focus, HDR, tone mode, color space, image quality, lens correction, exposure aids, flash and more) synced automatically; choices come from live camera descriptors and locked items are greyed out with a reason
 - Picture Control selection, fine-tuning and reset to defaults
 - Shooting Options → Use Electronic Shutter (toggles camera silent mode directly; shows a notice if rejected)
 

@@ -36,8 +36,13 @@
 
     <!-- Parameter groups -->
     <string name="params_group_exposure">Exposure</string>
+    <string name="params_group_exposure_aid">Exposure Aid</string>
     <string name="params_group_color">Color &amp; Metering</string>
+    <string name="params_group_quality">Image Quality</string>
+    <string name="params_group_lens">Lens correction</string>
+    <string name="params_group_hdr">HDR</string>
     <string name="params_group_focus">Focus</string>
+    <string name="params_group_flash">Flash</string>
     <string name="params_group_count_all">%1$d adjustable</string>
     <string name="params_group_count_mixed">%1$d adjustable · %2$d locked</string>
 
@@ -50,6 +55,39 @@
     <string name="params_param_metering">Metering</string>
     <string name="params_param_focus_mode">Focus Mode</string>
     <string name="params_param_focus_area">Focus Area</string>
+    <string name="params_param_iso_auto">Auto ISO</string>
+    <string name="params_param_iso_auto_limit">Auto ISO limit</string>
+    <string name="params_param_iso_auto_min_shutter">Min. shutter</string>
+    <string name="params_param_shutter_type">Shutter type</string>
+    <string name="params_param_active_d_lighting">Active D-Lighting</string>
+    <string name="params_param_color_space">Color space</string>
+    <string name="params_param_tone_mode">Tone mode</string>
+    <string name="params_param_hdr_mode">HDR mode</string>
+    <string name="params_param_hdr_strength">HDR strength</string>
+    <string name="params_param_exposure_ev_step">EV step</string>
+    <string name="params_param_iso_step">ISO step</string>
+    <string name="params_param_exposure_delay">Exposure delay</string>
+    <string name="params_param_flicker_reduction">Flicker reduction</string>
+    <string name="params_param_flicker_frequency">Flicker frequency</string>
+    <string name="params_param_image_size">Image size</string>
+    <string name="params_param_compression">Image quality</string>
+    <string name="params_param_raw_compression">RAW compression</string>
+    <string name="params_param_noise_reduction">Long exposure NR</string>
+    <string name="params_param_noise_reduction_hi_iso">High ISO NR</string>
+    <string name="params_param_vignette_control">Vignette control</string>
+    <string name="params_param_auto_distortion">Auto distortion</string>
+    <string name="params_param_diffraction_compensation">Diffraction compensation</string>
+    <string name="params_param_vibration_reduction">Vibration reduction</string>
+    <string name="params_param_af_subject_detection">Subject detection</string>
+    <string name="params_param_af_c_priority">AF-C priority</string>
+    <string name="params_param_af_s_priority">AF-S priority</string>
+    <string name="params_param_af_lock_on">Focus lock-on</string>
+    <string name="params_param_wide_area_af_c1">Wide-area AF C1</string>
+    <string name="params_param_wide_area_af_c2">Wide-area AF C2</string>
+    <string name="params_param_internal_flash_mode">Flash mode</string>
+    <string name="params_param_flash_compensation">Flash comp.</string>
+    <string name="params_param_flash_sync_speed">Flash sync speed</string>
+    <string name="params_param_flash_slow_speed_limit">Flash slow limit</string>
     <string name="params_tap_to_adjust">Tap to adjust</string>
 
     <!-- Lock reasons -->
@@ -60,6 +98,13 @@
     <string name="params_lock_mode_locked_scene">Scene mode locked</string>
     <string name="params_lock_bulb">Bulb/Time locked</string>
     <string name="params_lock_mf_single">Fixed single-point in MF</string>
+    <string name="params_lock_iso_auto_off">Auto ISO is off</string>
+    <string name="params_lock_hdr_off">HDR is off</string>
+    <string name="params_lock_silent_mode_on">Silent mode is on</string>
+    <string name="params_lock_hlg_tone">HLG tone locked</string>
+    <string name="params_lock_raw_format">Not adjustable in RAW</string>
+    <string name="params_lock_hdr_on">HDR is on</string>
+    <string name="params_lock_mf_locked">Not available in MF</string>
     <string name="params_lock_unavailable">Unavailable</string>
 
     <!-- Shooting options -->

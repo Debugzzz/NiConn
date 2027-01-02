@@ -258,7 +258,21 @@ object PtpDataCodec {
         val defaultValue: Long?,
         val currentValue: Long?,
         val values: List<Long>,
+        /** STR（0xFFFF）属性的默认 / 当前 / 枚举字符串；数值属性为 null / 空。 */
+        val stringDefaultValue: String? = null,
+        val stringCurrentValue: String? = null,
+        val stringValues: List<String> = emptyList(),
     )
+
+    private fun readPropString(data: ByteArray, offset: Int): Pair<String, Int>? {
+        if (offset >= data.size) return null
+        val chars = data[offset].toInt() and 0xFF
+        val start = offset + 1
+        val end = start + chars * 2
+        if (end > data.size) return null
+        val text = String(data, start, chars * 2, Charsets.UTF_16LE).trimEnd('\u0000')
+        return text to end
+    }
 
     /**
      * 解析 GetDevicePropDesc(0x1014) 的完整数据集（规范 9.4/9.6.2）：
@@ -267,12 +281,46 @@ object PtpDataCodec {
      * 支持 UINT8/INT8/UINT16/INT16/UINT32/INT32；FormFlag=2 解析枚举值列表，
      * FormFlag=1（Range：min/max/step）跳过数据并返回空 values，其余 Form 返回空 values。
      */
-    fun parsePropDesc(data: ByteArray): PropDesc? {
-        if (data.size < 8) return null
+    fun parsePropDesc(data: ByteArray, extendedCode: Boolean = false): PropDesc? {
+        val codeBytes = if (extendedCode) 4 else 2
+        if (data.size < codeBytes + 6) return null
         var offset = 0
-        val code = littleEndianUShort(data, offset); offset += 2
+        val code = if (extendedCode) {
+            val value = littleEndianInt(data, 0)
+            offset = 4
+            value
+        } else {
+            val value = littleEndianUShort(data, 0)
+            offset = 2
+            value
+        }
         val dataType = littleEndianUShort(data, offset); offset += 2
         val getSet = (data[offset].toInt() and 0xFF) == 1; offset += 1
+        if (dataType == DevicePropValueCodec.TYPE_STRING) {
+            val defaultPair = readPropString(data, offset) ?: return null
+            offset = defaultPair.second
+            val currentPair = readPropString(data, offset) ?: return null
+            offset = currentPair.second
+            if (offset >= data.size) return null
+            val formFlag = data[offset].toInt() and 0xFF; offset += 1
+            val strings = ArrayList<String>()
+            if (formFlag == 2 && offset + 2 <= data.size) {
+                val count = littleEndianUShort(data, offset); offset += 2
+                repeat(count) {
+                    val pair = readPropString(data, offset)
+                        ?: return PropDesc(
+                            code, dataType, getSet, null, null, emptyList(),
+                            defaultPair.first, currentPair.first, strings,
+                        )
+                    strings += pair.first
+                    offset = pair.second
+                }
+            }
+            return PropDesc(
+                code, dataType, getSet, null, null, emptyList(),
+                defaultPair.first, currentPair.first, strings,
+            )
+        }
         val dts = when (dataType) {
             0x0001, 0x0002 -> 1 // INT8 / UINT8
             0x0003, 0x0004 -> 2 // INT16 / UINT16

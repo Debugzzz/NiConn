@@ -139,7 +139,14 @@ class CameraParamsViewModel(
             failureZh = "设置失败：相机拒绝了该参数（可能当前模式不允许）",
             failureEn = "Set failed: the camera rejected the value (possibly not allowed in the current mode)",
         ) { _, props ->
-            props.write(key.spec, rawValue)
+            when {
+                key.spec.type == PropType.STR -> {
+                    val text = _state.value.items[key]?.optionLabels?.get(rawValue)
+                    if (text == null) true else props.writeString(key.spec, text)
+                }
+                key.spec.code > 0xFFFF -> props.writeEx(key.spec, rawValue)
+                else -> props.write(key.spec, rawValue)
+            }
         }
     }
 
@@ -353,18 +360,41 @@ class CameraParamsViewModel(
         for (key in ParamKey.entries) {
             val spec = key.spec
             val old = prev.items[key] ?: ParamItemState()
-            val desc = descSafe(props, spec)
+            if (spec.type == PropType.STR) {
+                val desc = descSafe(props, spec)
+                if (desc != null) {
+                    anySuccess = true
+                    val texts = desc.stringValues
+                    val labels = texts.mapIndexed { index, text -> index.toLong() to text }.toMap()
+                    val currentIndex = desc.stringCurrentValue
+                        ?.let { current -> texts.indexOf(current).takeIf { it >= 0 }?.toLong() }
+                        ?: old.rawValue
+                    items = items + (key to ParamItemState(
+                        rawValue = currentIndex,
+                        options = texts.indices.map { it.toLong() },
+                        readOnlyByCamera = !desc.getSet,
+                        optionLabels = labels,
+                    ))
+                }
+                continue
+            }
+            val extended = spec.code > 0xFFFF
+            val desc = if (extended) descExSafe(props, spec) else descSafe(props, spec)
+            val readValue: suspend () -> Long? = {
+                if (extended) readExSafe(props, spec) else readSafe(props, spec)
+            }
             if (desc != null) {
                 anySuccess = true
-                val raw = desc.currentValue ?: readSafe(props, spec) ?: old.rawValue
+                val raw = desc.currentValue ?: readValue() ?: old.rawValue
                 val options = if (desc.values.isNotEmpty()) desc.values else old.options
                 items = items + (key to ParamItemState(
                     rawValue = raw,
                     options = options,
                     readOnlyByCamera = !desc.getSet,
+                    optionLabels = old.optionLabels,
                 ))
             } else {
-                val value = readSafe(props, spec)
+                val value = readValue()
                 if (value != null) {
                     anySuccess = true
                     items = items + (key to old.copy(rawValue = value))
@@ -746,6 +776,17 @@ class CameraParamsViewModel(
         spec: PropSpecs.PropSpec,
     ): Long? = try {
         withTimeoutOrNull(COMMAND_TIMEOUT_MS) { props.readEx(spec) }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
+
+    private suspend fun descExSafe(
+        props: DevicePropController,
+        spec: PropSpecs.PropSpec,
+    ): PtpDataCodec.PropDesc? = try {
+        withTimeoutOrNull(COMMAND_TIMEOUT_MS) { props.descEx(spec) }
     } catch (e: CancellationException) {
         throw e
     } catch (_: Exception) {
